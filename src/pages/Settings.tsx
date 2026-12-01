@@ -157,18 +157,20 @@ export function Settings() {
         setDonationConfig({ key: 'donation_popup', value: { is_active: false } });
       }
 
-      const locksRow = data.find((c: any) => c.key === 'screen_locks');
-      const locksVal = locksRow?.value || {};
+      const { data: lockRows } = await supabase
+        .from('screen_locks')
+        .select('*');
+
       const mergedScreens: Record<string, { locked: boolean; message: string }> = {};
       APP_SCREENS.forEach((s) => {
-        const existing = locksVal.screens?.[s.path];
+        const existing = (lockRows || []).find((r: any) => r.path === s.path);
         mergedScreens[s.path] = {
           locked: Boolean(existing?.locked),
           message: typeof existing?.message === 'string' ? existing.message : '',
         };
       });
       setScreenLocks({
-        default_message: locksVal.default_message || 'This feature is temporarily unavailable by admin.',
+        default_message: 'This feature is temporarily unavailable by admin.',
         screens: mergedScreens,
       });
     }
@@ -207,15 +209,54 @@ export function Settings() {
   };
 
   const handleScreenLocksSave = async (nextState = screenLocks) => {
+    const rows = APP_SCREENS.map((s) => {
+      const rule = nextState.screens[s.path] || { locked: false, message: '' };
+      return {
+        path: s.path,
+        label: s.label,
+        locked: rule.locked,
+        message: rule.message || nextState.default_message,
+        updated_at: new Date().toISOString(),
+      };
+    });
     const { error } = await supabase
-      .from('app_config')
-      .upsert({ key: 'screen_locks', value: nextState }, { onConflict: 'key' });
+      .from('screen_locks')
+      .upsert(rows, { onConflict: 'path' });
     if (error) {
       toast.error('Failed to save screen locks: ' + error.message);
       await fetchConfigs(true);
     } else {
-      toast.success('Screen access controls saved!');
+      toast.success('Screen access controls saved (live via Realtime)!');
       await fetchConfigs(true);
+    }
+  };
+
+  const handleToggleSingleScreenLock = async (path: string, label: string, nextLocked: boolean, message: string) => {
+    const nextState = {
+      ...screenLocks,
+      screens: {
+        ...screenLocks.screens,
+        [path]: { locked: nextLocked, message },
+      },
+    };
+    setScreenLocks(nextState);
+    const { error } = await supabase
+      .from('screen_locks')
+      .upsert(
+        {
+          path,
+          label,
+          locked: nextLocked,
+          message: message || screenLocks.default_message,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: 'path' }
+      );
+    if (error) {
+      toast.error('Failed to toggle screen lock: ' + error.message);
+      await fetchConfigs(true);
+    } else {
+      toast.success(`${label} ${nextLocked ? 'locked' : 'unlocked'} (live)`);
     }
   };
 
@@ -619,16 +660,7 @@ export function Settings() {
                         </div>
                         <button
                           type="button"
-                          onClick={() => {
-                            const next = {
-                              ...screenLocks,
-                              screens: {
-                                ...screenLocks.screens,
-                                [s.path]: { ...rule, locked: !rule.locked },
-                              },
-                            };
-                            setScreenLocks(next);
-                          }}
+                          onClick={() => handleToggleSingleScreenLock(s.path, s.label, !rule.locked, rule.message)}
                           className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer shrink-0 ${
                             rule.locked ? 'bg-red-500' : 'bg-gray-300 dark:bg-slate-700'
                           }`}
