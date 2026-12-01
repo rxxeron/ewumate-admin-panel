@@ -1,8 +1,31 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
-import { Settings as SettingsIcon, RefreshCw, Globe, Image as ImageIcon, Heart, Zap } from 'lucide-react';
+import { Settings as SettingsIcon, RefreshCw, Globe, Image as ImageIcon, Heart, Zap, ShieldAlert } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { cn } from '../lib/utils';
+
+const APP_SCREENS: Array<{ path: string; label: string }> = [
+  { path: '/advising-sniper', label: 'Advising Sniper Automation' },
+  { path: '/advising', label: 'Pre-Advising & Schedule Gen' },
+  { path: '/courses', label: 'Course Browser' },
+  { path: '/schedule-manager', label: 'Schedule Manager' },
+  { path: '/tasks', label: 'Tasks' },
+  { path: '/semester-progress', label: 'Semester Progress' },
+  { path: '/degree-progress', label: 'Degree Progress' },
+  { path: '/semester-summary', label: 'Semester Summary' },
+  { path: '/services', label: 'Services Hub' },
+  { path: '/services/cover-page', label: 'Cover Page Generator' },
+  { path: '/services/faculty-list', label: 'Faculty List' },
+  { path: '/services/faculty-directory', label: 'Faculty Directory' },
+  { path: '/services/faculty-assignment', label: 'Faculty Assignment' },
+  { path: '/services/study-vault', label: 'Study Vault' },
+  { path: '/portal-sync', label: 'Portal Sync' },
+  { path: '/results/grade-entry', label: 'Grade Entry' },
+  { path: '/notifications', label: 'Notifications' },
+  { path: '/profile', label: 'Profile' },
+  { path: '/feedback', label: 'Feedback' },
+  { path: '/tutorials', label: 'Tutorials' },
+];
 
 export function Settings() {
   const [loading, setLoading] = useState(true);
@@ -12,6 +35,10 @@ export function Settings() {
   const [adConfig, setAdConfig] = useState<any>(null);
   const [promoBanner, setPromoBanner] = useState<any>(null);
   const [donationConfig, setDonationConfig] = useState<any>({ key: 'donation_popup', value: { is_active: false } });
+  const [screenLocks, setScreenLocks] = useState<{ default_message: string; screens: Record<string, { locked: boolean; message: string }> }>({
+    default_message: 'This feature is temporarily unavailable by admin.',
+    screens: Object.fromEntries(APP_SCREENS.map((s) => [s.path, { locked: false, message: '' }])),
+  });
   const [bannerPreviewError, setBannerPreviewError] = useState(false);
 
   useEffect(() => {
@@ -129,6 +156,21 @@ export function Settings() {
       } else {
         setDonationConfig({ key: 'donation_popup', value: { is_active: false } });
       }
+
+      const locksRow = data.find((c: any) => c.key === 'screen_locks');
+      const locksVal = locksRow?.value || {};
+      const mergedScreens: Record<string, { locked: boolean; message: string }> = {};
+      APP_SCREENS.forEach((s) => {
+        const existing = locksVal.screens?.[s.path];
+        mergedScreens[s.path] = {
+          locked: Boolean(existing?.locked),
+          message: typeof existing?.message === 'string' ? existing.message : '',
+        };
+      });
+      setScreenLocks({
+        default_message: locksVal.default_message || 'This feature is temporarily unavailable by admin.',
+        screens: mergedScreens,
+      });
     }
     if (!silent) setLoading(false);
   }
@@ -162,6 +204,19 @@ export function Settings() {
       .upsert({ key: 'donation_popup', value: updatedValue }, { onConflict: 'key' });
     if (error) { toast.error('Failed to save donation config: ' + error.message); await fetchConfigs(true); }
     else { toast.success('Donation popup configuration saved!'); await fetchConfigs(true); }
+  };
+
+  const handleScreenLocksSave = async (nextState = screenLocks) => {
+    const { error } = await supabase
+      .from('app_config')
+      .upsert({ key: 'screen_locks', value: nextState }, { onConflict: 'key' });
+    if (error) {
+      toast.error('Failed to save screen locks: ' + error.message);
+      await fetchConfigs(true);
+    } else {
+      toast.success('Screen access controls saved!');
+      await fetchConfigs(true);
+    }
   };
 
   const handleUpdate = async (itemKey: string, updates: any) => {
@@ -507,6 +562,102 @@ export function Settings() {
                     donationConfig?.value?.is_active ? 'translate-x-6' : 'translate-x-1'
                   }`} />
                 </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Screen Access Controls (Kill Switch) */}
+          <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-200 dark:border-white/5 overflow-hidden">
+            <div className="p-6 bg-gradient-to-r from-amber-50 to-white dark:from-slate-900 dark:to-slate-800 border-b border-amber-100 dark:border-white/5 flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h3 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                  <ShieldAlert className="w-5 h-5 text-amber-500 dark:text-amber-400" />
+                  Screen Access Controls (Redirect to Dashboard)
+                </h3>
+                <p className="text-xs text-gray-500 dark:text-slate-500 mt-1">
+                  Lock any screen with a custom message. Users opening or viewing a locked screen are immediately redirected to Dashboard.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleScreenLocksSave()}
+                className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm transition-colors cursor-pointer"
+              >
+                Save Screen Controls
+              </button>
+            </div>
+            <div className="p-6 space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-gray-600 dark:text-slate-400 mb-1">
+                  Default Redirect Message (used when a locked screen has no custom message)
+                </label>
+                <input
+                  type="text"
+                  value={screenLocks.default_message}
+                  onChange={(e) => setScreenLocks((prev) => ({ ...prev, default_message: e.target.value }))}
+                  className="w-full px-3 py-2 text-sm rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white"
+                  placeholder="This feature is temporarily unavailable by admin."
+                />
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {APP_SCREENS.map((s) => {
+                  const rule = screenLocks.screens[s.path] || { locked: false, message: '' };
+                  return (
+                    <div
+                      key={s.path}
+                      className={cn(
+                        'p-3 rounded-xl border transition-colors space-y-2',
+                        rule.locked
+                          ? 'bg-red-50/50 dark:bg-red-500/10 border-red-200 dark:border-red-500/30'
+                          : 'bg-gray-50/50 dark:bg-slate-900/40 border-gray-200 dark:border-white/5'
+                      )}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-sm font-bold text-gray-900 dark:text-white truncate">{s.label}</p>
+                          <p className="text-[11px] font-mono text-gray-400 dark:text-slate-500 truncate">{s.path}</p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const next = {
+                              ...screenLocks,
+                              screens: {
+                                ...screenLocks.screens,
+                                [s.path]: { ...rule, locked: !rule.locked },
+                              },
+                            };
+                            setScreenLocks(next);
+                          }}
+                          className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer shrink-0 ${
+                            rule.locked ? 'bg-red-500' : 'bg-gray-300 dark:bg-slate-700'
+                          }`}
+                        >
+                          <span
+                            className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                              rule.locked ? 'translate-x-6' : 'translate-x-1'
+                            }`}
+                          />
+                        </button>
+                      </div>
+                      <input
+                        type="text"
+                        value={rule.message}
+                        onChange={(e) =>
+                          setScreenLocks((prev) => ({
+                            ...prev,
+                            screens: {
+                              ...prev.screens,
+                              [s.path]: { ...rule, message: e.target.value },
+                            },
+                          }))
+                        }
+                        className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-gray-200 dark:border-white/10 bg-white dark:bg-slate-900 text-gray-800 dark:text-slate-200"
+                        placeholder="Custom message when locked (optional)"
+                      />
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </div>
