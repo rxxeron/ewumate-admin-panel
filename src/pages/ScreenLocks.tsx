@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
-import { ShieldAlert, RefreshCw, Lock, Unlock, Save } from 'lucide-react';
+import { ShieldAlert, RefreshCw, Lock, Unlock, Save, UserCheck } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { cn } from '../lib/utils';
 
@@ -29,12 +29,26 @@ const APP_SCREENS: Array<{ path: string; label: string; group: string }> = [
   { path: '/tutorials', label: 'Tutorials', group: 'General' },
 ];
 
+type ScreenRule = {
+  locked: boolean;
+  message: string;
+  bypassText: string;
+};
+
+function parseBypassList(raw: string): string[] {
+  return raw
+    .split(/[\s,;]+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
 export function ScreenLocks() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [defaultMessage, setDefaultMessage] = useState('This feature is temporarily unavailable by admin.');
-  const [screens, setScreens] = useState<Record<string, { locked: boolean; message: string }>>(() =>
-    Object.fromEntries(APP_SCREENS.map((s) => [s.path, { locked: false, message: '' }]))
+  const [globalBypassText, setGlobalBypassText] = useState('');
+  const [screens, setScreens] = useState<Record<string, ScreenRule>>(() =>
+    Object.fromEntries(APP_SCREENS.map((s) => [s.path, { locked: false, message: '', bypassText: '' }]))
   );
 
   useEffect(() => {
@@ -47,12 +61,16 @@ export function ScreenLocks() {
     if (error) {
       toast.error('Failed to load screen locks: ' + error.message);
     } else {
-      const merged: Record<string, { locked: boolean; message: string }> = {};
+      const globalRow = (data || []).find((r: any) => r.path === '__global__');
+      setGlobalBypassText(Array.isArray(globalRow?.bypass_users) ? globalRow.bypass_users.join(', ') : '');
+
+      const merged: Record<string, ScreenRule> = {};
       APP_SCREENS.forEach((s) => {
         const existing = (data || []).find((r: any) => r.path === s.path);
         merged[s.path] = {
           locked: Boolean(existing?.locked),
           message: typeof existing?.message === 'string' ? existing.message : '',
+          bypassText: Array.isArray(existing?.bypass_users) ? existing.bypass_users.join(', ') : '',
         };
       });
       setScreens(merged);
@@ -61,10 +79,10 @@ export function ScreenLocks() {
   }
 
   async function toggleLock(path: string, label: string, nextLocked: boolean) {
-    const currentMsg = screens[path]?.message || '';
+    const current = screens[path] || { locked: false, message: '', bypassText: '' };
     setScreens((prev) => ({
       ...prev,
-      [path]: { locked: nextLocked, message: currentMsg },
+      [path]: { ...current, locked: nextLocked },
     }));
 
     const { error } = await supabase.from('screen_locks').upsert(
@@ -72,7 +90,8 @@ export function ScreenLocks() {
         path,
         label,
         locked: nextLocked,
-        message: currentMsg.trim() || defaultMessage,
+        message: current.message.trim() || defaultMessage,
+        bypass_users: parseBypassList(current.bypassText),
         updated_at: new Date().toISOString(),
       },
       { onConflict: 'path' }
@@ -88,23 +107,34 @@ export function ScreenLocks() {
 
   async function saveAll() {
     setSaving(true);
-    const rows = APP_SCREENS.map((s) => {
-      const rule = screens[s.path] || { locked: false, message: '' };
-      return {
-        path: s.path,
-        label: s.label,
-        locked: rule.locked,
-        message: rule.message.trim() || defaultMessage,
+    const rows = [
+      {
+        path: '__global__',
+        label: 'Global Bypass Users',
+        locked: false,
+        message: '',
+        bypass_users: parseBypassList(globalBypassText),
         updated_at: new Date().toISOString(),
-      };
-    });
+      },
+      ...APP_SCREENS.map((s) => {
+        const rule = screens[s.path] || { locked: false, message: '', bypassText: '' };
+        return {
+          path: s.path,
+          label: s.label,
+          locked: rule.locked,
+          message: rule.message.trim() || defaultMessage,
+          bypass_users: parseBypassList(rule.bypassText),
+          updated_at: new Date().toISOString(),
+        };
+      }),
+    ];
 
     const { error } = await supabase.from('screen_locks').upsert(rows, { onConflict: 'path' });
     setSaving(false);
     if (error) {
       toast.error('Failed to save screen locks: ' + error.message);
     } else {
-      toast.success('All screen locks & custom messages saved (live via Realtime)!');
+      toast.success('All screen locks, messages & bypass users saved (live via Realtime)!');
     }
   }
 
@@ -127,7 +157,7 @@ export function ScreenLocks() {
             Screen Locks (Realtime)
           </h2>
           <p className="text-sm text-gray-500 dark:text-slate-400 mt-1">
-            Toggle any screen or Advising Sniper tab ON/OFF in real time. Locked users are immediately redirected to Dashboard with your custom message.
+            Toggle any screen or Advising Sniper tab ON/OFF in real time. Exempted users (Student ID, Email, or User ID) bypass locks.
           </p>
         </div>
 
@@ -142,27 +172,43 @@ export function ScreenLocks() {
             className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-bold shadow-sm transition-colors cursor-pointer"
           >
             <Save className="w-4 h-4" />
-            {saving ? 'Saving...' : 'Save Messages'}
+            {saving ? 'Saving...' : 'Save All'}
           </button>
         </div>
       </div>
 
-      <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-200 dark:border-white/5 p-5">
-        <label className="block text-xs font-bold text-gray-600 dark:text-slate-400 mb-1.5">
-          Default Redirect Message (used if a screen has no custom message)
-        </label>
-        <input
-          type="text"
-          value={defaultMessage}
-          onChange={(e) => setDefaultMessage(e.target.value)}
-          className="w-full px-3.5 py-2 text-sm rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white"
-          placeholder="This feature is temporarily unavailable by admin."
-        />
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-200 dark:border-white/5 p-5">
+          <label className="block text-xs font-bold text-gray-600 dark:text-slate-400 mb-1.5">
+            Default Redirect Message (used if a screen has no custom message)
+          </label>
+          <input
+            type="text"
+            value={defaultMessage}
+            onChange={(e) => setDefaultMessage(e.target.value)}
+            className="w-full px-3.5 py-2 text-sm rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white"
+            placeholder="This feature is temporarily unavailable by admin."
+          />
+        </div>
+
+        <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-emerald-200 dark:border-emerald-500/20 p-5">
+          <label className="flex items-center gap-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-400 mb-1.5">
+            <UserCheck className="w-4 h-4" />
+            Global Bypass Users (overcome ALL screen locks — Student IDs, Emails, or User UUIDs)
+          </label>
+          <input
+            type="text"
+            value={globalBypassText}
+            onChange={(e) => setGlobalBypassText(e.target.value)}
+            className="w-full px-3.5 py-2 text-sm rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-white"
+            placeholder="e.g. 2025-2-50-009, tester@ewubd.edu"
+          />
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {APP_SCREENS.map((s) => {
-          const rule = screens[s.path] || { locked: false, message: '' };
+          const rule = screens[s.path] || { locked: false, message: '', bypassText: '' };
           return (
             <div
               key={s.path}
@@ -222,6 +268,19 @@ export function ScreenLocks() {
                 }
                 className="w-full px-3 py-1.5 text-xs rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-slate-900 text-gray-800 dark:text-slate-200"
                 placeholder="Custom redirect message (optional)"
+              />
+
+              <input
+                type="text"
+                value={rule.bypassText}
+                onChange={(e) =>
+                  setScreens((prev) => ({
+                    ...prev,
+                    [s.path]: { ...rule, bypassText: e.target.value },
+                  }))
+                }
+                className="w-full px-3 py-1.5 text-xs rounded-xl border border-emerald-200/70 dark:border-emerald-500/20 bg-emerald-50/30 dark:bg-slate-900 text-gray-800 dark:text-slate-200"
+                placeholder="Bypass users (Student ID, Email, UUID)"
               />
             </div>
           );
