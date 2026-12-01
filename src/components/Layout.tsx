@@ -3,7 +3,7 @@ import {
   Database, FileUp, Mail, CalendarDays, ShieldCheck, Globe,
   Menu, X, TrendingUp, Sun, Moon, Library, Clock, Heart,
   GraduationCap, ChevronDown, ChevronRight, Smartphone,
-  PanelLeftClose, PanelLeft, Search, Activity
+  PanelLeftClose, PanelLeft, Search, Activity, Lock
 } from 'lucide-react';
 import { useTheme } from './ThemeContext';
 import { supabase } from '../lib/supabase';
@@ -359,6 +359,7 @@ export function Layout() {
             {renderNavLink('/local-notifications', Smartphone, 'Local Alarms & Logs')}
             {renderNavLink('/parser', FileUp, 'File Sync')}
             {renderNavLink('/data-quality', ShieldCheck, 'Data Integrity')}
+            {renderNavLink('/screen-locks', Lock, 'Screen Locks')}
             {renderNavLink('/settings', Settings, 'App Config')}
           </div>
         </nav>

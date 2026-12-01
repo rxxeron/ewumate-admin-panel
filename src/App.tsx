@@ -25,6 +25,7 @@ const TutorialsManager = lazy(() => import('./pages/TutorialsManager').then(m =>
 const FacultyAssignmentsModeration = lazy(() => import('./pages/FacultyAssignmentsModeration').then(m => ({ default: m.FacultyAssignmentsModeration })));
 const CalendarEditor = lazy(() => import('./pages/CalendarEditor').then(m => ({ default: m.CalendarEditor })));
 const Settings = lazy(() => import('./pages/Settings').then(m => ({ default: m.Settings })));
+const ScreenLocks = lazy(() => import('./pages/ScreenLocks').then(m => ({ default: m.ScreenLocks })));
 const Feedbacks = lazy(() => import('./pages/Feedbacks').then(m => ({ default: m.Feedbacks })));
 const Donations = lazy(() => import('./pages/Donations').then(m => ({ default: m.Donations })));
 const DataQuality = lazy(() => import('./pages/DataQuality').then(m => ({ default: m.DataQuality })));
@@ -220,6 +221,14 @@ function App() {
                   element={
                     <Suspense fallback={<PageSkeleton />}>
                       <FacultyMaster />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="/screen-locks"
+                  element={
+                    <Suspense fallback={<PageSkeleton />}>
+                      <ScreenLocks />
                     </Suspense>
                   }
                 />
