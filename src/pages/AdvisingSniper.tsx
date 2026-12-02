@@ -22,6 +22,9 @@ import {
   X,
   Copy,
   ExternalLink,
+  Bell,
+  Send,
+  Zap,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { cn } from '../lib/utils';
@@ -126,6 +129,15 @@ export function AdvisingSniper() {
   // Detail modal
   const [selectedJob, setSelectedJob] = useState<AdvisingSniperJob | null>(null);
   const [detailTab, setDetailTab] = useState<DetailTab>('enrolled');
+
+  // Custom notification modal
+  const [notifyJob, setNotifyJob] = useState<AdvisingSniperJob | null>(null);
+  const [notifTitle, setNotifTitle] = useState('Advising Sniper Action Needed');
+  const [notifBody, setNotifBody] = useState(
+    'Your scheduled advising time does not match your completed credits. Please turn off automation from Advising Sniper and update your schedule.'
+  );
+  const [notifLink, setNotifLink] = useState('/advising-sniper');
+  const [sendingNotif, setSendingNotif] = useState(false);
 
   useEffect(() => {
     loadAll();
@@ -235,31 +247,98 @@ export function AdvisingSniper() {
     }
   }
 
-  async function handleDisarmJob(job: AdvisingSniperJob) {
+  async function handleToggleArmJob(job: AdvisingSniperJob) {
+    const nextArmed = !job.is_armed;
     const ok = await confirm({
-      title: 'Disarm Sniper Job?',
-      description: `Turn off armed sniper for ${job.profile?.full_name || job.student_id} (${job.student_id})?`,
-      confirmText: 'Disarm Job',
-      variant: 'destructive',
+      title: nextArmed ? 'Arm Sniper Job?' : 'Disarm Sniper Job?',
+      description: nextArmed
+        ? `Arm automated sniper for ${job.profile?.full_name || job.student_id} (${job.student_id})?`
+        : `Turn off armed sniper for ${job.profile?.full_name || job.student_id} (${job.student_id})?`,
+      confirmText: nextArmed ? 'Arm Job' : 'Disarm Job',
+      variant: nextArmed ? 'default' : 'destructive',
     });
     if (!ok) return;
 
+    const nextState = nextArmed ? 'ARMED' : 'DISARMED';
+    const updatePayload: Record<string, any> = {
+      is_armed: nextArmed,
+      state: nextState,
+    };
+    if (nextArmed) {
+      updatePayload.last_run_at = null;
+    }
+
     const { error } = await supabase
       .from('advising_sniper_jobs')
-      .update({ is_armed: false, state: 'CANCELLED' })
+      .update(updatePayload)
       .eq('id', job.id);
 
     if (error) {
-      toast.error('Failed to disarm job: ' + error.message);
+      toast.error(`Failed to ${nextArmed ? 'arm' : 'disarm'} job: ` + error.message);
       return;
     }
 
-    toast.success(`Disarmed sniper for ${job.student_id}`);
+    toast.success(`${nextArmed ? 'Armed' : 'Disarmed'} sniper for ${job.student_id}`);
     setJobs((prev) =>
-      prev.map((j) => (j.id === job.id ? { ...j, is_armed: false, state: 'CANCELLED' } : j))
+      prev.map((j) =>
+        j.id === job.id
+          ? {
+              ...j,
+              is_armed: nextArmed,
+              state: nextState,
+              last_run_at: nextArmed ? null : j.last_run_at,
+            }
+          : j
+      )
     );
     if (selectedJob?.id === job.id) {
-      setSelectedJob((prev) => (prev ? { ...prev, is_armed: false, state: 'CANCELLED' } : null));
+      setSelectedJob((prev) =>
+        prev
+          ? {
+              ...prev,
+              is_armed: nextArmed,
+              state: nextState,
+              last_run_at: nextArmed ? null : prev.last_run_at,
+            }
+          : null
+      );
+    }
+  }
+
+  function openNotifyModal(job: AdvisingSniperJob) {
+    setNotifyJob(job);
+    setNotifTitle('Advising Sniper Action Needed');
+    setNotifBody(
+      'Your scheduled advising time does not match your completed credits. Please turn off automation from Advising Sniper and update your schedule.'
+    );
+    setNotifLink('/advising-sniper');
+  }
+
+  async function handleSendNotification(e: React.FormEvent) {
+    e.preventDefault();
+    if (!notifyJob) return;
+    if (!notifTitle.trim() || !notifBody.trim()) {
+      toast.error('Title and message are required');
+      return;
+    }
+
+    setSendingNotif(true);
+    try {
+      const { error } = await supabase.functions.invoke('broadcast', {
+        body: {
+          title: notifTitle.trim(),
+          body: notifBody.trim(),
+          link: notifLink.trim() || undefined,
+          targetUserId: notifyJob.user_id,
+        },
+      });
+      if (error) throw error;
+      toast.success(`Notification sent to ${notifyJob.profile?.full_name || notifyJob.student_id}`);
+      setNotifyJob(null);
+    } catch (err: any) {
+      toast.error('Failed to send notification: ' + (err.message || 'Unknown error'));
+    } finally {
+      setSendingNotif(false);
     }
   }
 
@@ -643,17 +722,39 @@ export function AdvisingSniper() {
                             Inspect
                           </button>
 
-                          {job.is_armed && (
-                            <button
-                              type="button"
-                              onClick={() => handleDisarmJob(job)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20 font-semibold transition-colors cursor-pointer"
-                              title="Disarm / turn off this job"
-                            >
-                              <Ban className="w-3.5 h-3.5" />
-                              Disarm
-                            </button>
-                          )}
+                          <button
+                            type="button"
+                            onClick={() => handleToggleArmJob(job)}
+                            className={cn(
+                              'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer',
+                              job.is_armed
+                                ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20'
+                                : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20'
+                            )}
+                            title={job.is_armed ? 'Disarm / turn off this job' : 'Arm / turn on this job'}
+                          >
+                            {job.is_armed ? (
+                              <>
+                                <Ban className="w-3.5 h-3.5" />
+                                Disarm
+                              </>
+                            ) : (
+                              <>
+                                <Zap className="w-3.5 h-3.5" />
+                                Arm
+                              </>
+                            )}
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => openNotifyModal(job)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/20 font-semibold transition-colors cursor-pointer"
+                            title="Send custom push notification to this user"
+                          >
+                            <Bell className="w-3.5 h-3.5" />
+                            Notify
+                          </button>
 
                           <button
                             type="button"
@@ -953,6 +1054,137 @@ export function AdvisingSniper() {
                 </div>
               )}
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Custom User Notification Modal */}
+      {notifyJob && (
+        <div
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => !sendingNotif && setNotifyJob(null)}
+        >
+          <div
+            className="bg-card border border-border rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-6 py-4 border-b border-border flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="p-2 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400">
+                  <Bell className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold text-foreground">
+                    Send Notification to User
+                  </h3>
+                  <p className="text-xs text-muted-foreground">
+                    {notifyJob.profile?.full_name || 'Unknown Student'} ·{' '}
+                    <span className="font-mono">{notifyJob.student_id}</span>
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={sendingNotif}
+                onClick={() => setNotifyJob(null)}
+                className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSendNotification} className="p-6 space-y-4">
+              {/* Quick Presets */}
+              <div className="space-y-1.5">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  Quick Presets
+                </span>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setNotifTitle('Advising Sniper Action Needed');
+                      setNotifBody(
+                        'Your scheduled advising time does not match your completed credits. Please turn off automation from Advising Sniper and update your schedule.'
+                      );
+                      setNotifLink('/advising-sniper');
+                    }}
+                    className="px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20 text-[11px] font-semibold hover:bg-amber-500/20 transition-colors cursor-pointer"
+                  >
+                    Credit / Time Mismatch (Turn Off Automation)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setNotifTitle('Advising Sniper Disarmed');
+                      setNotifBody(
+                        'Your Advising Sniper automation has been turned off by an administrator. Please review your advising settings.'
+                      );
+                      setNotifLink('/advising-sniper');
+                    }}
+                    className="px-2.5 py-1 rounded-lg bg-muted text-muted-foreground hover:text-foreground border border-border text-[11px] font-semibold transition-colors cursor-pointer"
+                  >
+                    Disarmed Notice
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-foreground">Title</label>
+                <input
+                  type="text"
+                  required
+                  value={notifTitle}
+                  onChange={(e) => setNotifTitle(e.target.value)}
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  placeholder="Notification title..."
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-foreground">Message</label>
+                <textarea
+                  required
+                  rows={4}
+                  value={notifBody}
+                  onChange={(e) => setNotifBody(e.target.value)}
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 resize-y"
+                  placeholder="Write custom notification message..."
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-foreground">
+                  Deep Link Route <span className="text-muted-foreground font-normal">(optional)</span>
+                </label>
+                <input
+                  type="text"
+                  value={notifLink}
+                  onChange={(e) => setNotifLink(e.target.value)}
+                  className="w-full px-3 py-2 text-xs font-mono rounded-xl border border-border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  placeholder="/advising-sniper"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  disabled={sendingNotif}
+                  onClick={() => setNotifyJob(null)}
+                  className="px-4 py-2 rounded-xl border border-border text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={sendingNotif}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-60"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  {sendingNotif ? 'Sending...' : 'Send Notification'}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
