@@ -432,6 +432,14 @@ DROP POLICY IF EXISTS "authenticated_read" ON public.semesters;
 CREATE POLICY "authenticated_read" ON public.semesters
 FOR SELECT TO authenticated USING (true);
 
+-- ── advising_sniper_jobs ─────────────────────────────────────
+ALTER TABLE public.advising_sniper_jobs ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "admin_full_access" ON public.advising_sniper_jobs;
+CREATE POLICY "admin_full_access" ON public.advising_sniper_jobs
+FOR ALL TO authenticated
+USING (public.is_admin())
+WITH CHECK (public.is_admin());
+
 -- ──────────────────────────────────────────────────────────────
 -- DONE ✅
 -- Admin users now have full SELECT/INSERT/UPDATE/DELETE on ALL tables

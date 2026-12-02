@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Search, User, BookOpen, Settings, Globe, Bell, ShieldCheck, 
   Terminal, CalendarDays, TrendingUp, Library, Clock, 
-  Heart, Mail, FileUp, Smartphone, GraduationCap, X, ArrowRight
+  Heart, Mail, FileUp, Smartphone, GraduationCap, X, ArrowRight, Crosshair
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
@@ -41,6 +41,7 @@ const ADMIN_PAGES: PaletteItem[] = [
   { id: 'donations', name: 'Developer Support & Donations', category: 'Community & Moderation', path: '/donations', icon: Heart },
 
   // DevOps & Automation
+  { id: 'advising-sniper', name: 'Advising Sniper Users & Toggle', category: 'DevOps & Automation', path: '/advising-sniper', icon: Crosshair },
   { id: 'scraper', name: 'Portal Automation Scraper', category: 'DevOps & Automation', path: '/scraper', icon: Globe },
   { id: 'notifications', name: 'Cloud Push Broadcaster', category: 'DevOps & Automation', path: '/notifications', icon: Bell },
   { id: 'local-notifications', name: 'Local Alarms & Logs', category: 'DevOps & Automation', path: '/local-notifications', icon: Smartphone },

@@ -430,4 +430,54 @@ export interface FacultyReview {
   };
 }
 
+// --- Advising Sniper ---
+export interface AdvisingSniperEnrolledCourse {
+  section?: string;
+  section_id?: string | number | null;
+  timing?: string;
+  faculty?: string;
+  [key: string]: any;
+}
+
+export interface AdvisingSniperComboCourse {
+  course_code?: string;
+  section?: string | number;
+  faculty?: string;
+  timing?: string;
+  [key: string]: any;
+}
+
+export interface AdvisingSniperCombination {
+  tier?: number;
+  courses?: AdvisingSniperComboCourse[];
+  [key: string]: any;
+}
+
+export interface AdvisingSniperJob {
+  id: string;
+  user_id: string;
+  student_id: string;
+  credits_completed: number | null;
+  scheduled_time: string | null;
+  course_preferences: Record<string, any>;
+  combinations: AdvisingSniperCombination[];
+  anti_bot_stealth: boolean;
+  is_armed: boolean;
+  state: string;
+  active_tier: number | null;
+  enrolled: Record<string, AdvisingSniperEnrolledCourse>;
+  logs: string[];
+  last_run_at: string | null;
+  created_at: string;
+  updated_at: string;
+  profile?: {
+    full_name: string | null;
+    student_id: string | null;
+    department_name: string | null;
+    program_code: string | null;
+    cgpa: number | null;
+  } | null;
+}
+
+
 

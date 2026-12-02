@@ -3,7 +3,7 @@ import {
   Database, FileUp, Mail, CalendarDays, ShieldCheck, Globe,
   Menu, X, TrendingUp, Sun, Moon, Library, Clock, Heart,
   GraduationCap, ChevronDown, ChevronRight, Smartphone,
-  PanelLeftClose, PanelLeft, Search, Activity, Lock
+  PanelLeftClose, PanelLeft, Search, Activity, Lock, Crosshair
 } from 'lucide-react';
 import { useTheme } from './ThemeContext';
 import { supabase } from '../lib/supabase';
@@ -167,7 +167,9 @@ export function Layout() {
       faculty: 'Faculty Directory',
       notifications: 'Push Broadcaster',
       'local-notifications': 'Local Alarms & Logs',
-      parser: 'File Sync'
+      parser: 'File Sync',
+      'screen-locks': 'Screen Locks',
+      'advising-sniper': 'Advising Sniper'
     };
 
     return segments.map((seg, idx) => {
@@ -354,6 +356,7 @@ export function Layout() {
                 Automation & DevOps
               </p>
             )}
+            {renderNavLink('/advising-sniper', Crosshair, 'Advising Sniper')}
             {renderNavLink('/scraper', Globe, 'Portal Scraper')}
             {renderNavLink('/notifications', BellRing, 'Push Broadcaster')}
             {renderNavLink('/local-notifications', Smartphone, 'Local Alarms & Logs')}
