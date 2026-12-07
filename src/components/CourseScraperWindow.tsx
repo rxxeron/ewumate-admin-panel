@@ -21,6 +21,52 @@ function dhakaToday(): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka' }).format(new Date());
 }
 
+// Milliseconds until the next Dhaka midnight (Dhaka is UTC+6, no DST).
+function msToDhakaMidnight(): number {
+  const dhakaNow = Date.now() + 6 * 3600_000;
+  const dayMs = 24 * 3600_000;
+  return dayMs - (dhakaNow % dayMs) + 1000;
+}
+
+// The current Dhaka date, kept current across midnight and when the tab comes back.
+function useDhakaToday(): string {
+  const [today, setToday] = useState(dhakaToday);
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    const refresh = () => setToday(dhakaToday());
+    const arm = () => {
+      timer = setTimeout(() => {
+        refresh();
+        arm();
+      }, msToDhakaMidnight());
+    };
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') refresh();
+    };
+    arm();
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, []);
+  return today;
+}
+
+function changedAtOf(value: unknown): string | null {
+  let v = value;
+  if (typeof v === 'string') {
+    try {
+      v = JSON.parse(v);
+    } catch {
+      return null;
+    }
+  }
+  if (!v || typeof v !== 'object') return null;
+  const c = (v as Record<string, unknown>).changed_at;
+  return typeof c === 'string' ? c : null;
+}
+
 function parse(value: unknown): ScraperWindow {
   let v = value;
   if (typeof v === 'string') {
@@ -44,6 +90,9 @@ export default function CourseScraperWindow() {
   const [draft, setDraft] = useState<ScraperWindow>(EMPTY);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  // changed_at of the row this editor loaded, to catch another admin's save.
+  const [loadedChangedAt, setLoadedChangedAt] = useState<string | null>(null);
+  const today = useDhakaToday();
 
   useEffect(() => {
     const load = async () => {
@@ -55,18 +104,19 @@ export default function CourseScraperWindow() {
       const w = parse(data?.value);
       setSaved(w);
       setDraft(w);
+      setLoadedChangedAt(changedAtOf(data?.value));
     };
     load().catch((e: unknown) => setLoadError((e as Error).message));
   }, []);
 
-  const today = dhakaToday();
   const datesValid = !!draft.start_date && !!draft.end_date && draft.start_date <= draft.end_date;
   const isActiveNow = (w: ScraperWindow | null) =>
     !!w && w.enabled && !!w.start_date && !!w.end_date && w.start_date <= today && today <= w.end_date;
   const activeNow = isActiveNow(saved);
-  let statusText = 'Off: runs only when started manually';
-  if (activeNow) statusText = `Active today (${today}): runs at 05:00 and 17:00`;
-  else if (saved?.enabled) statusText = `Scheduled ${saved.start_date} to ${saved.end_date}; not active today (${today})`;
+  // This shows the saved window; the backend timer applies it on its 05:00 and 17:00 runs.
+  let statusText = 'Off: automatic runs not allowed';
+  if (activeNow) statusText = `Window open today (${today})`;
+  else if (saved?.enabled) statusText = `Window ${saved.start_date} to ${saved.end_date}; closed today (${today})`;
 
   const dirty = saved !== null && JSON.stringify(saved) !== JSON.stringify(draft);
 
@@ -76,15 +126,37 @@ export default function CourseScraperWindow() {
       return;
     }
     setSaving(true);
-    const value = { ...draft, changed_at: new Date().toISOString() };
-    const { error } = await supabase.from('app_config').upsert({ key: KEY, value }, { onConflict: 'key' });
-    setSaving(false);
-    if (error) {
-      toast.error('Could not save the scraper window: ' + error.message);
-      return;
+    try {
+      // Another admin may have saved since this card loaded: show their window
+      // instead of silently overwriting it (for example re-enabling a window
+      // they just turned off).
+      const current = await supabase.from('app_config').select('value').eq('key', KEY).maybeSingle();
+      if (current.error) {
+        toast.error('Could not save the scraper window: ' + current.error.message);
+        return;
+      }
+      const currentChangedAt = changedAtOf(current.data?.value);
+      if (currentChangedAt !== loadedChangedAt) {
+        const w = parse(current.data?.value);
+        setSaved(w);
+        setDraft(w);
+        setLoadedChangedAt(currentChangedAt);
+        toast.error('Someone else changed the scraper window. Their version is shown now; review it and save again.');
+        return;
+      }
+      const changedAt = new Date().toISOString();
+      const value = { ...draft, changed_at: changedAt };
+      const { error } = await supabase.from('app_config').upsert({ key: KEY, value }, { onConflict: 'key' });
+      if (error) {
+        toast.error('Could not save the scraper window: ' + error.message);
+        return;
+      }
+      setSaved(draft);
+      setLoadedChangedAt(changedAt);
+      toast.success('Course scraper window saved');
+    } finally {
+      setSaving(false);
     }
-    setSaved(draft);
-    toast.success(draft.enabled ? 'Course scraper window saved' : 'Automatic course scraping turned off');
   };
 
   const inputClass =
@@ -108,8 +180,9 @@ export default function CourseScraperWindow() {
         )}
       </div>
       <p className="text-sm text-muted-foreground mb-6">
-        Inside this window (Dhaka dates, inclusive) the course scraper also runs automatically at 05:00 and 17:00.
-        Outside it, courses update only when you click Execute Extraction below. Faculty sync is always manual.
+        Inside this window (Dhaka dates, inclusive) the backend timer also runs the course scraper automatically at
+        05:00 and 17:00. Outside it, update courses by hand below: click Execute Extraction to get a preview, check the
+        results, then click SYNC TO DB to write them. Faculty sync is always manual.
       </p>
       {loadError && <p className="text-sm text-red-500">Could not load the current window: {loadError}</p>}
       {!loadError && saved === null && <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />}
