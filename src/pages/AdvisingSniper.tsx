@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { AdvisingSniperJob } from '../types';
 import { useConfirm } from '../components/ConfirmProvider';
@@ -121,8 +121,11 @@ export function AdvisingSniper() {
   const [featureEnabled, setFeatureEnabled] = useState<boolean>(true);
   const [lockMessage, setLockMessage] = useState<string>(DEFAULT_LOCK_MSG);
   const [togglingFeature, setTogglingFeature] = useState(false);
-  const [automationEnabled, setAutomationEnabled] = useState(false);
+  // null until the stored status has been read once; the button stays disabled until then.
+  const [automationEnabled, setAutomationEnabled] = useState<boolean | null>(null);
   const [togglingAutomation, setTogglingAutomation] = useState(false);
+  // Bumped on every automation write, so a Refresh that started earlier cannot overwrite it.
+  const automationWriteSeq = useRef(0);
 
   // Filters
   const [search, setSearch] = useState('');
@@ -150,14 +153,20 @@ export function AdvisingSniper() {
     else setRefreshing(true);
 
     try {
+      const seqAtStart = automationWriteSeq.current;
       const automationRes = await supabase
         .from('app_config')
         .select('value')
         .eq('key', 'sniper_automation')
         .maybeSingle();
-      const automationValue = automationRes.data?.value as { enabled?: boolean } | string | null | undefined;
-      const automationParsed = typeof automationValue === 'string' ? JSON.parse(automationValue) : automationValue;
-      setAutomationEnabled(automationParsed?.enabled === true);
+      if (automationRes.error) {
+        // Keep the last known status; a failed read is not "stopped".
+        toast.error('Could not read automation status: ' + automationRes.error.message);
+      } else if (seqAtStart === automationWriteSeq.current) {
+        const automationValue = automationRes.data?.value as { enabled?: boolean } | string | null | undefined;
+        const automationParsed = typeof automationValue === 'string' ? JSON.parse(automationValue) : automationValue;
+        setAutomationEnabled(automationParsed?.enabled === true);
+      }
 
       const [lockRes, jobsRes] = await Promise.all([
         supabase
@@ -260,7 +269,9 @@ export function AdvisingSniper() {
 
   // The Azure sniper timer only launches armed jobs while this is on.
   async function handleToggleAutomation() {
+    if (automationEnabled === null) return;
     const next = !automationEnabled;
+    automationWriteSeq.current += 1;
     setTogglingAutomation(true);
     const { error } = await supabase.from('app_config').upsert(
       { key: 'sniper_automation', value: { enabled: next, changed_at: new Date().toISOString() } },
@@ -271,6 +282,7 @@ export function AdvisingSniper() {
       toast.error('Failed to update automation: ' + error.message);
       return;
     }
+    automationWriteSeq.current += 1;
     setAutomationEnabled(next);
     toast.success(next ? 'Sniper automation started: armed jobs will run at their scheduled times' : 'Sniper automation stopped: no jobs will run');
   }
@@ -544,7 +556,7 @@ export function AdvisingSniper() {
           </button>
           <button
             type="button"
-            disabled={togglingAutomation}
+            disabled={togglingAutomation || automationEnabled === null}
             onClick={handleToggleAutomation}
             title="Armed jobs run at their scheduled times only while automation is running"
             className={cn(
