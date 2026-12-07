@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
-import { Settings as SettingsIcon, RefreshCw, Globe, Image as ImageIcon, Heart, Zap, ShieldAlert } from 'lucide-react';
+import { Settings as SettingsIcon, RefreshCw, Globe, Image as ImageIcon, Heart, ShieldAlert } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { cn } from '../lib/utils';
 
@@ -283,22 +283,6 @@ export function Settings() {
     }
   };
 
-  const handleFlushCache = async () => {
-    const toastId = toast.loading('Flushing global user cache...');
-    try {
-      const newVersion = Date.now();
-      const val = { version: newVersion, updated_at: new Date().toISOString() };
-
-      const { error } = await supabase
-        .from('app_config')
-        .upsert({ key: 'catalog_cache_version', value: val }, { onConflict: 'key' });
-      if (error) throw error;
-      toast.success('Global user cache flushed! Mobile apps will re-sync.', { id: toastId });
-    } catch (e: any) {
-      toast.error('Failed to flush cache: ' + e.message, { id: toastId });
-    }
-  };
-
   if (loading) return (
     <div className="flex items-center justify-center p-12">
       <RefreshCw className="w-8 h-8 text-indigo-500 animate-spin" />
@@ -313,13 +297,6 @@ export function Settings() {
           App Config & Version CMS
         </h2>
         <div className="flex items-center gap-3">
-          <button
-            onClick={handleFlushCache}
-            className="bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-lg shadow-sm text-sm font-medium flex items-center gap-2 transition-all cursor-pointer"
-            title="Force all mobile app users to clear local course cache and re-download fresh data"
-          >
-            <Zap className="w-4 h-4" /> Flush All Users' Cache
-          </button>
           <button
             onClick={() => { fetchConfigs(); fetchVersionStats(); }}
             className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-white/5 px-4 py-2 rounded-lg shadow-sm text-sm font-medium hover:bg-gray-50 dark:hover:bg-white/10 flex items-center gap-2 transition-all text-slate-700 dark:text-slate-300"
