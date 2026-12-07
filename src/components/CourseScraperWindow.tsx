@@ -92,6 +92,7 @@ export default function CourseScraperWindow() {
   const [saving, setSaving] = useState(false);
   // changed_at of the row this editor loaded, to catch another admin's save.
   const [loadedChangedAt, setLoadedChangedAt] = useState<string | null>(null);
+  const [loadedExists, setLoadedExists] = useState(false);
   const today = useDhakaToday();
 
   useEffect(() => {
@@ -105,6 +106,7 @@ export default function CourseScraperWindow() {
       setSaved(w);
       setDraft(w);
       setLoadedChangedAt(changedAtOf(data?.value));
+      setLoadedExists(data != null);
     };
     load().catch((e: unknown) => setLoadError((e as Error).message));
   }, []);
@@ -127,32 +129,46 @@ export default function CourseScraperWindow() {
     }
     setSaving(true);
     try {
-      // Another admin may have saved since this card loaded: show their window
-      // instead of silently overwriting it (for example re-enabling a window
-      // they just turned off).
-      const current = await supabase.from('app_config').select('value').eq('key', KEY).maybeSingle();
-      if (current.error) {
-        toast.error('Could not save the scraper window: ' + current.error.message);
-        return;
-      }
-      const currentChangedAt = changedAtOf(current.data?.value);
-      if (currentChangedAt !== loadedChangedAt) {
-        const w = parse(current.data?.value);
-        setSaved(w);
-        setDraft(w);
-        setLoadedChangedAt(currentChangedAt);
-        toast.error('Someone else changed the scraper window. Their version is shown now; review it and save again.');
-        return;
-      }
+      // Write only if the row is still the one this card loaded (same
+      // changed_at), checked by the database in the same statement, so another
+      // admin's save (for example turning the window off) is never silently
+      // overwritten.
       const changedAt = new Date().toISOString();
       const value = { ...draft, changed_at: changedAt };
-      const { error } = await supabase.from('app_config').upsert({ key: KEY, value }, { onConflict: 'key' });
-      if (error) {
-        toast.error('Could not save the scraper window: ' + error.message);
+      let written = false;
+      if (!loadedExists) {
+        // No row yet: insert. A row created meanwhile makes this fail on the key.
+        const { error } = await supabase.from('app_config').insert({ key: KEY, value });
+        if (error && error.code !== '23505') {
+          toast.error('Could not save the scraper window: ' + error.message);
+          return;
+        }
+        written = !error;
+      } else {
+        let q = supabase.from('app_config').update({ value }).eq('key', KEY);
+        q = loadedChangedAt === null ? q.is('value->>changed_at', null) : q.eq('value->>changed_at', loadedChangedAt);
+        const { data, error } = await q.select('key');
+        if (error) {
+          toast.error('Could not save the scraper window: ' + error.message);
+          return;
+        }
+        written = (data?.length ?? 0) > 0;
+      }
+      if (!written) {
+        const current = await supabase.from('app_config').select('value').eq('key', KEY).maybeSingle();
+        if (!current.error) {
+          const w = parse(current.data?.value);
+          setSaved(w);
+          setDraft(w);
+          setLoadedChangedAt(changedAtOf(current.data?.value));
+          setLoadedExists(current.data != null);
+        }
+        toast.error('Someone else changed the scraper window. Their version is shown now; review it and save again.');
         return;
       }
       setSaved(draft);
       setLoadedChangedAt(changedAt);
+      setLoadedExists(true);
       toast.success('Course scraper window saved');
     } finally {
       setSaving(false);
