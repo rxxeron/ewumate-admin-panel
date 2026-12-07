@@ -121,6 +121,8 @@ export function AdvisingSniper() {
   const [featureEnabled, setFeatureEnabled] = useState<boolean>(true);
   const [lockMessage, setLockMessage] = useState<string>(DEFAULT_LOCK_MSG);
   const [togglingFeature, setTogglingFeature] = useState(false);
+  const [automationEnabled, setAutomationEnabled] = useState(false);
+  const [togglingAutomation, setTogglingAutomation] = useState(false);
 
   // Filters
   const [search, setSearch] = useState('');
@@ -148,6 +150,15 @@ export function AdvisingSniper() {
     else setRefreshing(true);
 
     try {
+      const automationRes = await supabase
+        .from('app_config')
+        .select('value')
+        .eq('key', 'sniper_automation')
+        .maybeSingle();
+      const automationValue = automationRes.data?.value as { enabled?: boolean } | string | null | undefined;
+      const automationParsed = typeof automationValue === 'string' ? JSON.parse(automationValue) : automationValue;
+      setAutomationEnabled(automationParsed?.enabled === true);
+
       const [lockRes, jobsRes] = await Promise.all([
         supabase
           .from('screen_locks')
@@ -245,6 +256,23 @@ export function AdvisingSniper() {
           : 'Advising Sniper is now OFF (locked for users)'
       );
     }
+  }
+
+  // The Azure sniper timer only launches armed jobs while this is on.
+  async function handleToggleAutomation() {
+    const next = !automationEnabled;
+    setTogglingAutomation(true);
+    const { error } = await supabase.from('app_config').upsert(
+      { key: 'sniper_automation', value: { enabled: next, changed_at: new Date().toISOString() } },
+      { onConflict: 'key' }
+    );
+    setTogglingAutomation(false);
+    if (error) {
+      toast.error('Failed to update automation: ' + error.message);
+      return;
+    }
+    setAutomationEnabled(next);
+    toast.success(next ? 'Sniper automation started: armed jobs will run at their scheduled times' : 'Sniper automation stopped: no jobs will run');
   }
 
   async function handleToggleArmJob(job: AdvisingSniperJob) {
@@ -513,6 +541,21 @@ export function AdvisingSniper() {
           >
             <Power className="w-4 h-4" />
             {featureEnabled ? 'Turn OFF Feature' : 'Turn ON Feature'}
+          </button>
+          <button
+            type="button"
+            disabled={togglingAutomation}
+            onClick={handleToggleAutomation}
+            title="Armed jobs run at their scheduled times only while automation is running"
+            className={cn(
+              'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer shadow-sm disabled:opacity-60',
+              automationEnabled
+                ? 'bg-amber-600 hover:bg-amber-700 text-white'
+                : 'bg-indigo-600 hover:bg-indigo-700 text-white'
+            )}
+          >
+            <Power className="w-4 h-4" />
+            {automationEnabled ? 'Stop Automation' : 'Start Automation'}
           </button>
         </div>
       </div>
