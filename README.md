@@ -173,7 +173,6 @@ VITE_SUPABASE_URL=https://your-project.supabase.co
 VITE_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 
 # Backend Scraper Microservices Host
-VITE_AZURE_FUNCTION_URL=https://your-azure-functions.azurewebsites.net
 ```
 
 ### 4. Run Development Server
@@ -198,7 +197,6 @@ Set these secrets under **Settings → Secrets and variables → Actions**:
 
 * `VITE_SUPABASE_URL`: Public Supabase Project URL.
 * `VITE_SUPABASE_ANON_KEY`: Public Supabase Anon API Key.
-* `VITE_AZURE_FUNCTION_URL`: Azure automation endpoints URL.
 
 ### GitHub Pages Settings
 1. Go to **Settings → Pages**.
