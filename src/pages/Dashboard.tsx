@@ -676,13 +676,14 @@ export function Dashboard() {
               <thead className="bg-muted/50">
                 <tr>
                   <th className="px-8 py-4 text-left text-xs text-muted-foreground dark:text-slate-500">User</th>
-                  <th className="px-8 py-4 text-center text-xs text-muted-foreground dark:text-slate-500">Total Opens</th>
+                  <th className="px-8 py-4 text-center text-xs text-muted-foreground dark:text-slate-500">Active Days</th>
                   <th className="px-8 py-4 text-left text-xs text-muted-foreground dark:text-slate-500">Last Active</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-50 dark:divide-white/5">
                 {activeUsers.map((user) => {
-                  const totalOpens = (user.app_open_count || 0) + (user.phSessions || 0);
+                  // app_open_count counts days with an app open; PostHog sessions are shown beside it.
+                  const activeDays = user.app_open_count || 0;
                   const lastTs = user.phLastSeen || user.last_active_at;
                   return (
                     <tr key={user.id} className="hover:bg-accent hover:text-accent-foreground cursor-pointer transition-colors group" onClick={() => navigate(`/users/${user.id}`)}>
@@ -692,8 +693,8 @@ export function Dashboard() {
                       </td>
                       <td className="px-8 py-5 text-center">
                         <span className="px-3 py-1 bg-muted rounded-lg text-xs font-semibold text-foreground border border-border">
-                          {totalOpens}
-                          {user.phSessions ? <span className="ml-1 text-[10px] text-emerald-500">+{user.phSessions}</span> : null}
+                          {activeDays}
+                          {user.phSessions ? <span className="ml-1 text-[10px] text-emerald-500" title="PostHog sessions">{user.phSessions} sessions</span> : null}
                         </span>
                       </td>
                       <td className="px-8 py-5">
