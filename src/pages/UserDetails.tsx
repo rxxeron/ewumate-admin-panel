@@ -584,7 +584,7 @@ export function UserDetails() {
                     </div>
                     <div className='flex items-center justify-between p-3 bg-muted/30 rounded-2xl border border-border'>
                       <span className='text-[10px] font-black text-muted-foreground uppercase tracking-widest'>Engagement</span>
-                      <span className='text-sm font-black text-foreground'>{user.app_open_count || 0} Sessions</span>
+                      <span className='text-sm font-black text-foreground'>{user.app_open_count || 0} Active Days</span>
                     </div>
                     <div className='flex items-center justify-between p-3 bg-muted/30 rounded-2xl border border-border'>
                       <span className='text-[10px] font-black text-muted-foreground uppercase tracking-widest'>Last Sync</span>

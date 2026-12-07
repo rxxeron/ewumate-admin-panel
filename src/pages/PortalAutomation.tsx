@@ -47,6 +47,8 @@ interface SyncLog {
 
 export function PortalAutomation() {
   const [id, setId] = useState('Loading...');
+  const [newPassword, setNewPassword] = useState('');
+  const [savingCreds, setSavingCreds] = useState(false);
   const [semester, setSemester] = useState('');
   const [availableSemesters, setAvailableSemesters] = useState<string[]>([]);
   const [status, setStatus] = useState<'idle' | 'running' | 'success' | 'error'>('idle');
@@ -61,7 +63,7 @@ export function PortalAutomation() {
   useEffect(() => {
     async function init() {
       // 1. Fetch Config
-      const { data: config } = await supabase.from('scraper_config').select('*').single();
+      const { data: config } = await supabase.from('scraper_config').select('id, student_id, target_semesters, last_run').single();
       if (config) {
         setId(config.student_id);
       }
@@ -97,6 +99,28 @@ export function PortalAutomation() {
       else setIsAzureLive('down');
     } catch {
       setIsAzureLive('down');
+    }
+  };
+
+  // The password is never read back: Azure stores it encrypted and only uses it to log in.
+  const handleSaveCredentials = async () => {
+    if (!id.trim() || !newPassword) {
+      addLog('Enter the Student ID and a new portal password to save.', 'error');
+      return;
+    }
+    setSavingCreds(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('azure-admin-proxy', {
+        body: { action: 'set_scraper_credentials', payload: { student_id: id.trim(), password: newPassword } }
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      setNewPassword('');
+      addLog('Scraper credentials saved.', 'success');
+    } catch (err: unknown) {
+      addLog(`Could not save credentials: ${(err as Error).message}`, 'error');
+    } finally {
+      setSavingCreds(false);
     }
   };
 
@@ -514,18 +538,23 @@ export function PortalAutomation() {
             <h2 className="text-lg font-bold text-foreground">Mission Configuration</h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-            <div className="space-y-2 opacity-60 pointer-events-none">
-              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider ml-1">Student ID (Auto)</label>
+            <div className="space-y-2">
+              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider ml-1">Student ID</label>
               <div className="relative">
                 <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-300" />
-                <input type="text" value={id} disabled className="w-full bg-background border border-slate-100 dark:border-border rounded-xl pl-11 pr-4 py-3 text-sm font-bold text-foreground" />
+                <input type="text" value={id} onChange={(e) => setId(e.target.value)} className="w-full bg-background border border-slate-100 dark:border-border rounded-xl pl-11 pr-4 py-3 text-sm font-bold text-foreground" />
               </div>
             </div>
-            <div className="space-y-2 opacity-60 pointer-events-none">
-              <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider ml-1">Portal Password (Auto)</label>
-              <div className="relative">
-                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-300 dark:text-slate-600" />
-                <input type="password" value="********" disabled className="w-full bg-background border border-slate-100 dark:border-border rounded-xl pl-11 pr-4 py-3 text-sm font-bold text-foreground" />
+            <div className="space-y-2">
+              <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider ml-1">Portal Password (saved encrypted, not shown)</label>
+              <div className="relative flex gap-2">
+                <div className="relative flex-1">
+                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-300 dark:text-slate-600" />
+                  <input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="New password" autoComplete="new-password" className="w-full bg-background border border-slate-100 dark:border-border rounded-xl pl-11 pr-4 py-3 text-sm font-bold text-foreground" />
+                </div>
+                <button onClick={handleSaveCredentials} disabled={savingCreds || !newPassword} className="px-4 py-3 bg-primary rounded-xl text-xs font-semibold text-white disabled:opacity-50">
+                  {savingCreds ? 'Saving...' : 'Save'}
+                </button>
               </div>
             </div>
             <div className="space-y-2">
