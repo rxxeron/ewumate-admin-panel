@@ -46,7 +46,7 @@ export default function CourseScraperWindow() {
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    (async () => {
+    const load = async () => {
       const { data, error } = await supabase.from('app_config').select('value').eq('key', KEY).maybeSingle();
       if (error) {
         setLoadError(error.message);
@@ -55,13 +55,19 @@ export default function CourseScraperWindow() {
       const w = parse(data?.value);
       setSaved(w);
       setDraft(w);
-    })();
+    };
+    load().catch((e: unknown) => setLoadError((e as Error).message));
   }, []);
 
   const today = dhakaToday();
   const datesValid = !!draft.start_date && !!draft.end_date && draft.start_date <= draft.end_date;
   const isActiveNow = (w: ScraperWindow | null) =>
     !!w && w.enabled && !!w.start_date && !!w.end_date && w.start_date <= today && today <= w.end_date;
+  const activeNow = isActiveNow(saved);
+  let statusText = 'Off: runs only when started manually';
+  if (activeNow) statusText = `Active today (${today}): runs at 05:00 and 17:00`;
+  else if (saved?.enabled) statusText = `Scheduled ${saved.start_date} to ${saved.end_date}; not active today (${today})`;
+
   const dirty = saved !== null && JSON.stringify(saved) !== JSON.stringify(draft);
 
   const handleSave = async () => {
@@ -94,14 +100,10 @@ export default function CourseScraperWindow() {
         {saved && (
           <span
             className={`px-3 py-1 rounded-full text-xs font-semibold ${
-              isActiveNow(saved) ? 'bg-emerald-500/15 text-emerald-600' : 'bg-muted text-muted-foreground'
+              activeNow ? 'bg-emerald-500/15 text-emerald-600' : 'bg-muted text-muted-foreground'
             }`}
           >
-            {isActiveNow(saved)
-              ? `Active today (${today}): runs at 05:00 and 17:00`
-              : saved.enabled
-                ? `Scheduled ${saved.start_date} to ${saved.end_date}; not active today (${today})`
-                : 'Off: runs only when started manually'}
+            {statusText}
           </span>
         )}
       </div>
@@ -109,11 +111,9 @@ export default function CourseScraperWindow() {
         Inside this window (Dhaka dates, inclusive) the course scraper also runs automatically at 05:00 and 17:00.
         Outside it, courses update only when you click Execute Extraction below. Faculty sync is always manual.
       </p>
-      {loadError ? (
-        <p className="text-sm text-red-500">Could not load the current window: {loadError}</p>
-      ) : saved === null ? (
-        <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
-      ) : (
+      {loadError && <p className="text-sm text-red-500">Could not load the current window: {loadError}</p>}
+      {!loadError && saved === null && <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />}
+      {!loadError && saved !== null && (
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
           <label htmlFor="scraper-window-enabled" className="flex items-center gap-3 text-sm font-semibold text-foreground">
             <input
@@ -123,7 +123,7 @@ export default function CourseScraperWindow() {
               disabled={saving}
               onChange={(e) => setDraft({ ...draft, enabled: e.target.checked })}
               className="w-4 h-4"
-            />
+            />{' '}
             Enabled
           </label>
           <div className="space-y-2">
