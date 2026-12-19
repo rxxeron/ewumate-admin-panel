@@ -206,7 +206,7 @@ export function CalendarEditor() {
 
         <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
           {tracks.length > 1 && (
-            <div className="flex bg-muted p-1.5 rounded-lg border border-slate-200 dark:border-border shadow-inner w-full sm:w-auto">
+            <div className="flex flex-wrap bg-muted p-1.5 rounded-lg border border-slate-200 dark:border-border shadow-inner w-full sm:w-auto">
               {tracks.map(t => (
                 <button
                   key={t.track}

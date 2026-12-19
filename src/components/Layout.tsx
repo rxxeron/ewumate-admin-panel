@@ -420,12 +420,12 @@ export function Layout() {
           </div>
 
           {/* Center: Command Palette Trigger */}
-          <div className="flex-1 max-w-md mx-2">
+          <div className="flex-1 min-w-0 max-w-md sm:mx-2">
             <button
               onClick={() => window.dispatchEvent(new CustomEvent('open-command-palette'))}
               className="w-full h-9 px-3 bg-muted/60 hover:bg-muted border border-border/80 rounded-lg text-xs text-muted-foreground flex items-center justify-between transition-colors shadow-sm"
             >
-              <span className="flex items-center gap-2 truncate">
+              <span className="flex items-center gap-2 min-w-0">
                 <Search className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
                 <span className="truncate">Search commands, pages, or students...</span>
               </span>

@@ -362,7 +362,7 @@ export function Notifications({ defaultView }: { defaultView?: 'composer' | 'loc
             Sync Stats
           </button>
 
-          <div className="bg-gray-100 dark:bg-slate-800/80 p-1.5 rounded-2xl border border-gray-200/60 dark:border-white/5 flex gap-1">
+          <div className="bg-gray-100 dark:bg-slate-800/80 p-1.5 rounded-2xl border border-gray-200/60 dark:border-white/5 flex flex-wrap gap-1">
             <button
               onClick={() => setMainView('composer')}
               className={cn(

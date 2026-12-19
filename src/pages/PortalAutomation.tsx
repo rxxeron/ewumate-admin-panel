@@ -491,12 +491,24 @@ export function PortalAutomation() {
     );
   });
 
+  // What the last extraction really contains.
+  const total = scrapedData.length;
+  const withTeacher = scrapedData.filter((c) => c.faculty_initials && c.faculty_initials.toUpperCase() !== 'TBA').length;
+  const withoutTime = scrapedData.filter((c) => !c.schedule_data?.length || c.schedule_data.some((x) => !x.startTime || !x.endTime)).length;
+  const keys = scrapedData.map((c) => `${c.course_code}|${c.section_number}`);
+  const repeated = total - new Set(keys).size;
+  const quality = [
+    { t: 'Teachers', d: total ? `${withTeacher} of ${total}` : 'Not run yet', c: !total ? 'bg-slate-400' : withTeacher ? 'bg-emerald-500' : 'bg-amber-500' },
+    { t: 'No class time', d: total ? `${withoutTime}` : 'Not run yet', c: !total ? 'bg-slate-400' : withoutTime ? 'bg-amber-500' : 'bg-emerald-500' },
+    { t: 'Repeated', d: total ? `${repeated}` : 'Not run yet', c: !total ? 'bg-slate-400' : repeated ? 'bg-amber-500' : 'bg-emerald-500' },
+  ];
+
   return (
     <div className="min-h-screen bg-[#F8FAFC] dark:bg-slate-950 p-4 md:p-8 font-sans animate-in fade-in duration-500 transition-colors duration-300">
       <div className="max-w-[1400px] mx-auto space-y-6">
         
         {/* Header */}
-        <div className="bg-card rounded-3xl p-8 shadow-sm border border-border flex items-center justify-between transition-colors">
+        <div className="bg-card rounded-3xl p-5 sm:p-8 shadow-sm border border-border flex flex-wrap gap-4 items-center justify-between transition-colors">
           <div className="flex items-center gap-6">
             <div className="p-4 bg-primary rounded-lg shadow-lg">
               <Globe className="w-8 h-8 text-white" />
@@ -517,14 +529,10 @@ export function PortalAutomation() {
         {/* Top Systems Row (Horizontal Layout) */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="bg-card rounded-3xl p-6 shadow-sm border border-border transition-colors">
-            <h3 className="font-bold text-foreground mb-4 flex items-center gap-3"><ShieldCheck className="w-5 h-5 text-primary dark:text-primary" /> QA Protocol</h3>
+            <h3 className="font-bold text-foreground mb-4 flex items-center gap-3"><ShieldCheck className="w-5 h-5 text-primary dark:text-primary" /> Extraction Check</h3>
             <div className="flex items-center justify-between gap-4">
-              {[
-                { t: 'Faculty', d: 'Initials Ok', c: 'bg-primary' },
-                { t: 'Timing', d: 'Slots Ok', c: 'bg-primary' },
-                { t: 'Conflict', d: 'Checked', c: 'bg-primary' }
-              ].map((item, i) => (
-                <div key={i} className="flex-1 flex gap-3 bg-muted p-3 rounded-lg border border-border">
+              {quality.map((item, i) => (
+                <div key={i} className="flex-1 min-w-0 flex gap-3 bg-muted p-3 rounded-lg border border-border">
                   <div className={`w-1 h-full rounded-full ${item.c}`} />
                   <div>
                     <h4 className="text-[9px] font-semibold text-foreground uppercase tracking-wider">{item.t}</h4>
@@ -634,7 +642,7 @@ export function PortalAutomation() {
               </div>
 
               <div className="flex items-center gap-3">
-                <button onClick={handleGeneratePDF} className="px-5 py-3.5 bg-violet-500 hover:bg-violet-600 rounded-lg text-xs font-semibold text-white transition-all shadow-lg active:scale-95 flex items-center gap-2">
+                <button onClick={handleGeneratePDF} disabled={withTeacher === 0} title={withTeacher === 0 ? 'No teachers in this extraction' : undefined} className="disabled:opacity-50 px-5 py-3.5 bg-violet-500 hover:bg-violet-600 rounded-lg text-xs font-semibold text-white transition-all shadow-lg active:scale-95 flex items-center gap-2">
                   <FileText className="w-4 h-4" /> PDF
                 </button>
                 <button onClick={handlePushToSupabase} disabled={isPushing} className="px-8 py-3.5 bg-primary hover:bg-primary rounded-lg text-xs font-semibold text-white transition-all shadow-lg active:scale-95 flex items-center gap-2">
@@ -642,6 +650,11 @@ export function PortalAutomation() {
                 </button>
               </div>
             </div>
+              {withTeacher === 0 && (
+                <p className="px-6 py-3 text-xs text-amber-600 dark:text-amber-400 bg-amber-500/10 border-b border-border">
+                  The portal does not list teachers here any more. SYNC TO DB updates times, rooms and seats, and keeps the teachers you already have.
+                </p>
+              )}
               <div className="overflow-x-auto">
                 <table className="w-full text-left">
                   <thead className="bg-card sticky top-0 z-20 border-b-2 border-border shadow-sm text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
@@ -744,7 +757,7 @@ export function PortalAutomation() {
               </div>
             ) : (
               syncHistory.map((h, i) => (
-                <div key={i} className="flex items-center justify-between p-4 bg-card/50 rounded-lg border border-border hover:border-primary/20 dark:hover:border-primary/20 hover:shadow-md transition-all group">
+                <div key={i} className="flex flex-wrap gap-3 items-center justify-between p-4 bg-card/50 rounded-lg border border-border hover:border-primary/20 dark:hover:border-primary/20 hover:shadow-md transition-all group">
                   <div className="flex items-center gap-5">
                     <div className="w-12 h-12 flex items-center justify-center bg-muted rounded-xl group-hover:bg-primary/10 dark:group-hover:bg-primary/10 transition-colors">
                       <Database className="w-6 h-6 text-slate-400 dark:text-slate-600 group-hover:text-primary dark:group-hover:text-primary transition-colors" />
