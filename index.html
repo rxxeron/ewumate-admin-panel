@@ -12,13 +12,12 @@
       // converts it back into the correct url and adds it to the
       // browser's history using window.history.replaceState(...).
       (function(l) {
-        if (l.search[1] === '/' ) {
-          var decoded = l.search.slice(1).split('&').map(function(s) { 
-            return s.replace(/~and~/g, '&')
-          }).join('?');
-          window.history.replaceState(null, null,
-              l.pathname.slice(0, -1) + decoded + l.hash
-          );
+        var params = new URLSearchParams(l.search);
+        var path = params.get('p'); // written by 404.html
+        if (path && /^\/(?![\/\\])/.test(path)) {
+          var query = params.get('q');
+          var decode = function(s) { return s.replace(/~and~/g, '&'); };
+          window.history.replaceState(null, '', decode(path) + (query ? '?' + decode(query) : '') + l.hash);
         }
       }(window.location))
     </script>

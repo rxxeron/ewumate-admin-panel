@@ -49,7 +49,9 @@ interface PostHogPayload {
     platform: string;
     hits: number;
     lastSeen: string;
+    users?: number;
   }>;
+  offlineErrors?: { hits: number; users: number };
   onboardingFunnel?: Array<{ step: string; users: number }>;
   retentionCohorts?: {
     totalCohort: number;
@@ -601,6 +603,11 @@ export function PostHogTelemetryPanel() {
               <AlertTriangle className="w-4 h-4 text-rose-500" />
               Recent Errors & Exceptions
             </h4>
+            {!!data.offlineErrors?.hits && (
+              <p className="text-xs text-muted-foreground">
+                Not listed: {data.offlineErrors.hits.toLocaleString()} errors from {data.offlineErrors.users.toLocaleString()} users whose device was offline.
+              </p>
+            )}
             {(data.recentErrors ?? []).length === 0 ? (
               <p className="text-xs text-muted-foreground">No client errors recorded in the last {days} days.</p>
             ) : (
@@ -613,10 +620,10 @@ export function PostHogTelemetryPanel() {
                         <span className="px-1.5 py-0.5 rounded bg-muted text-[10px] font-mono text-muted-foreground">{err.context}</span>
                         <span className="px-1.5 py-0.5 rounded bg-muted text-[10px] text-muted-foreground">v{err.appVersion} • {err.platform}</span>
                       </div>
-                      <p className="text-xs text-foreground mt-1 truncate">{err.message}</p>
+                      <p className="text-xs text-foreground mt-1 line-clamp-2 break-words" title={err.message}>{err.message}</p>
                     </div>
                     <div className="text-right shrink-0">
-                      <span className="px-2 py-1 rounded-md bg-rose-500/10 text-rose-500 text-xs font-semibold">{err.hits} hits</span>
+                      <span className="px-2 py-1 rounded-md bg-rose-500/10 text-rose-500 text-xs font-semibold">{err.hits} hits{err.users ? ` • ${err.users} users` : ''}</span>
                     </div>
                   </div>
                 ))}
