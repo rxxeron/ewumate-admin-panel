@@ -284,7 +284,7 @@ export function AdvisingSniper() {
     }
     automationWriteSeq.current += 1;
     setAutomationEnabled(next);
-    toast.success(next ? 'Sniper automation started: armed jobs will run at their scheduled times' : 'Sniper automation stopped: no jobs will run');
+    toast.success(next ? 'Advising Sniper is ON: armed jobs will run at their scheduled times' : 'Advising Sniper is OFF: no jobs will run');
   }
 
   async function handleToggleArmJob(job: AdvisingSniperJob) {
@@ -495,6 +495,44 @@ export function AdvisingSniper() {
         </div>
       </div>
 
+      {/* Master switch: no sniper run starts, and running ones stop, while this is off */}
+      <div
+        className={cn(
+          'rounded-2xl border p-5 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4',
+          automationEnabled ? 'bg-emerald-500/5 border-emerald-500/25' : 'bg-rose-500/5 border-rose-500/25'
+        )}
+      >
+        <div>
+          <h2 className="text-sm font-bold text-foreground">
+            Advising Sniper is {automationEnabled === null ? '...' : automationEnabled ? 'ON' : 'OFF'}
+          </h2>
+          <p className="text-xs text-muted-foreground mt-1">
+            {automationEnabled
+              ? 'Armed jobs run at their scheduled times, and students can start one by hand.'
+              : 'No sniper job runs, not even one a student starts by hand. Students can still save and arm jobs.'}
+          </p>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={automationEnabled === true}
+          aria-label="Advising Sniper"
+          disabled={togglingAutomation || automationEnabled === null}
+          onClick={handleToggleAutomation}
+          className={cn(
+            'relative h-8 w-14 shrink-0 rounded-full transition-colors cursor-pointer disabled:opacity-60',
+            automationEnabled ? 'bg-emerald-600' : 'bg-slate-400 dark:bg-slate-600'
+          )}
+        >
+          <span
+            className={cn(
+              'absolute left-1 top-1 h-6 w-6 rounded-full bg-white shadow transition-transform',
+              automationEnabled && 'translate-x-6'
+            )}
+          />
+        </button>
+      </div>
+
       {/* Feature ON / OFF Control Banner */}
       <div
         className={cn(
@@ -518,7 +556,7 @@ export function AdvisingSniper() {
           <div>
             <div className="flex items-center gap-2.5">
               <h2 className="text-sm font-bold text-foreground">
-                Advising Sniper Feature Access
+                Sniper screen in the app
               </h2>
               <span
                 className={cn(
@@ -552,22 +590,7 @@ export function AdvisingSniper() {
             )}
           >
             <Power className="w-4 h-4" />
-            {featureEnabled ? 'Turn OFF Feature' : 'Turn ON Feature'}
-          </button>
-          <button
-            type="button"
-            disabled={togglingAutomation || automationEnabled === null}
-            onClick={handleToggleAutomation}
-            title="Armed jobs run at their scheduled times only while automation is running"
-            className={cn(
-              'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer shadow-sm disabled:opacity-60',
-              automationEnabled
-                ? 'bg-amber-600 hover:bg-amber-700 text-white'
-                : 'bg-indigo-600 hover:bg-indigo-700 text-white'
-            )}
-          >
-            <Power className="w-4 h-4" />
-            {automationEnabled ? 'Stop Automation' : 'Start Automation'}
+            {featureEnabled ? 'Lock screen' : 'Unlock screen'}
           </button>
         </div>
       </div>

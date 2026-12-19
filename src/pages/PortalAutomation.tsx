@@ -46,6 +46,18 @@ interface SyncLog {
   updated?: number;
 }
 
+// The proxy passes on Azure's error text, which supabase-js hides behind a generic message.
+async function functionError(err: unknown): Promise<string> {
+  const context = (err as { context?: unknown }).context;
+  if (context instanceof Response) {
+    try {
+      const body = await context.clone().json();
+      if (body?.error) return String(body.error);
+    } catch { /* not JSON */ }
+  }
+  return (err as Error).message;
+}
+
 export function PortalAutomation() {
   const [id, setId] = useState('');
   const [configLoaded, setConfigLoaded] = useState(false);
@@ -121,7 +133,7 @@ export function PortalAutomation() {
       setNewPassword('');
       addLog('Scraper credentials saved.', 'success');
     } catch (err: unknown) {
-      addLog(`Could not save credentials: ${(err as Error).message}`, 'error');
+      addLog(`Could not save credentials: ${await functionError(err)}`, 'error');
     } finally {
       setSavingCreds(false);
     }
@@ -157,8 +169,7 @@ export function PortalAutomation() {
         setStatus('error');
       }
     } catch (err: unknown) { 
-      const error = err as Error;
-      addLog(`Network error: ${error.message}`, 'error');
+      addLog(`Extraction failed: ${await functionError(err)}`, 'error');
       setStatus('error'); 
     }
   };
@@ -202,6 +213,7 @@ export function PortalAutomation() {
 
         const payload = {
           semester: semester,
+          from_portal: true, // scraped from the portal, so a changed teacher is taken over
           is_chunk: totalBatches > 1,
           is_last_chunk: b === totalBatches - 1,
           courses: batchCourses
