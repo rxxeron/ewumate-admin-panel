@@ -5,7 +5,7 @@ import { supabase } from '../lib/supabase';
 
 // app_config key read by the Azure timer (05:00 and 17:00 Dhaka). The course
 // scraper runs automatically only when enabled and today (Dhaka date) is
-// between start_date and end_date, inclusive. Anything else: no automatic runs.
+// between start_date and end_date, inclusive. An empty date is no limit.
 const KEY = 'course_scraper_window';
 
 interface ScraperWindow {
@@ -111,19 +111,19 @@ export default function CourseScraperWindow() {
     load().catch((e: unknown) => setLoadError((e as Error).message));
   }, []);
 
-  const datesValid = !!draft.start_date && !!draft.end_date && draft.start_date <= draft.end_date;
+  const datesValid = !draft.start_date || !draft.end_date || draft.start_date <= draft.end_date;
   const isActiveNow = (w: ScraperWindow | null) =>
-    !!w && w.enabled && !!w.start_date && !!w.end_date && w.start_date <= today && today <= w.end_date;
+    !!w && w.enabled && (!w.start_date || w.start_date <= today) && (!w.end_date || today <= w.end_date);
   const activeNow = isActiveNow(saved);
   // This shows the saved window; the backend timer applies it on its 05:00 and 17:00 runs.
-  let statusText = 'Off: automatic runs not allowed';
-  if (activeNow) statusText = `Window open today (${today})`;
-  else if (saved?.enabled) statusText = `Window ${saved.start_date} to ${saved.end_date}; closed today (${today})`;
+  let statusText = 'OFF';
+  if (activeNow) statusText = 'ON';
+  else if (saved?.enabled) statusText = `ON, but today (${today}) is outside the dates`;
 
   const dirty = saved !== null && JSON.stringify(saved) !== JSON.stringify(draft);
 
-  const handleSave = async () => {
-    if (draft.enabled && !datesValid) {
+  const handleSave = async (next: ScraperWindow) => {
+    if (!datesValid) {
       toast.error('Pick a start date on or before the end date.');
       return;
     }
@@ -134,7 +134,7 @@ export default function CourseScraperWindow() {
       // admin's save (for example turning the window off) is never silently
       // overwritten.
       const changedAt = new Date().toISOString();
-      const value = { ...draft, changed_at: changedAt };
+      const value = { ...next, changed_at: changedAt };
       let written = false;
       if (!loadedExists) {
         // No row yet: insert. A row created meanwhile makes this fail on the key.
@@ -166,10 +166,11 @@ export default function CourseScraperWindow() {
         toast.error('Someone else changed the scraper window. Their version is shown now; review it and save again.');
         return;
       }
-      setSaved(draft);
+      setSaved(next);
+      setDraft((d) => ({ ...d, enabled: next.enabled }));
       setLoadedChangedAt(changedAt);
       setLoadedExists(true);
-      toast.success('Course scraper window saved');
+      toast.success(next.enabled ? 'Automatic scraper is ON' : 'Automatic scraper is OFF');
     } finally {
       setSaving(false);
     }
@@ -183,7 +184,7 @@ export default function CourseScraperWindow() {
       <div className="flex items-center justify-between gap-3 mb-6 flex-wrap">
         <div className="flex items-center gap-3">
           <CalendarClock className="w-5 h-5 text-primary" />
-          <h2 className="text-lg font-bold text-foreground">Automatic Course Scraper Window</h2>
+          <h2 className="text-lg font-bold text-foreground">Automatic Course Scraper</h2>
         </div>
         {saved && (
           <span
@@ -196,28 +197,37 @@ export default function CourseScraperWindow() {
         )}
       </div>
       <p className="text-sm text-muted-foreground mb-6">
-        Inside this window (Dhaka dates, inclusive) the backend timer also runs the course scraper automatically at
-        05:00 and 17:00. Outside it, update courses by hand below: click Execute Extraction to get a preview, check the
-        results, then click SYNC TO DB to write them. Faculty sync is always manual.
+        While this is on, courses update from the portal every day at 05:00 and 17:00. Dates are optional: set them to
+        limit it to a period. You can also update by hand below: Execute Extraction, check the preview, then SYNC TO DB.
+        Faculty sync is always manual.
       </p>
       {loadError && <p className="text-sm text-red-500">Could not load the current window: {loadError}</p>}
       {!loadError && saved === null && <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />}
       {!loadError && saved !== null && (
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
-          <label htmlFor="scraper-window-enabled" className="flex items-center gap-3 text-sm font-semibold text-foreground">
-            <input
-              id="scraper-window-enabled"
-              type="checkbox"
-              checked={draft.enabled}
-              disabled={saving}
-              onChange={(e) => setDraft({ ...draft, enabled: e.target.checked })}
-              className="w-4 h-4"
-            />{' '}
-            Enabled
-          </label>
+          <div className="flex items-center gap-3 py-2">
+            <button
+              type="button"
+              role="switch"
+              aria-checked={saved.enabled}
+              aria-label="Automatic course scraper"
+              disabled={saving || !datesValid}
+              onClick={() => handleSave({ ...draft, enabled: !saved.enabled })}
+              className={`relative h-8 w-14 shrink-0 rounded-full transition-colors cursor-pointer disabled:opacity-60 ${
+                saved.enabled ? 'bg-emerald-600' : 'bg-slate-400 dark:bg-slate-600'
+              }`}
+            >
+              <span
+                className={`absolute left-1 top-1 h-6 w-6 rounded-full bg-white shadow transition-transform ${
+                  saved.enabled ? 'translate-x-6' : ''
+                }`}
+              />
+            </button>
+            <span className="text-sm font-semibold text-foreground">{saved.enabled ? 'On' : 'Off'}</span>
+          </div>
           <div className="space-y-2">
             <label htmlFor="scraper-window-start" className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider ml-1">
-              Start date
+              Start date (optional)
             </label>
             <input
               id="scraper-window-start"
@@ -230,7 +240,7 @@ export default function CourseScraperWindow() {
           </div>
           <div className="space-y-2">
             <label htmlFor="scraper-window-end" className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider ml-1">
-              End date
+              End date (optional)
             </label>
             <input
               id="scraper-window-end"
@@ -243,11 +253,11 @@ export default function CourseScraperWindow() {
             />
           </div>
           <button
-            onClick={handleSave}
-            disabled={saving || !dirty || (draft.enabled && !datesValid)}
+            onClick={() => handleSave(draft)}
+            disabled={saving || !dirty || !datesValid}
             className="px-5 py-3 bg-primary rounded-xl text-xs font-semibold text-white disabled:opacity-50"
           >
-            {saving ? 'Saving...' : 'Save window'}
+            {saving ? 'Saving...' : 'Save dates'}
           </button>
         </div>
       )}
