@@ -6,6 +6,7 @@ import {
   Terminal, History, Database
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import CourseScraperWindow from '../components/CourseScraperWindow';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 
@@ -532,6 +533,8 @@ export function PortalAutomation() {
             <button onClick={checkAzureHealth} className="p-2 bg-white/10 hover:bg-white/20 rounded-xl transition-all"><Zap className="w-4 h-4" /></button>
           </div>
         </div>
+
+        <CourseScraperWindow />
 
         {/* Mission Configuration */}
         <div className="bg-card rounded-3xl p-8 shadow-sm border border-border transition-colors">
