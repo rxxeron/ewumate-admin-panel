@@ -254,7 +254,7 @@ export function StudyVaultManager() {
                         onChange={e => setPicked(new Set(e.target.checked ? files.map(f => f.id) : []))}
                       />
                     </th>
-                    <th className="py-3.5 font-medium">File</th>
+                    <th className="py-3.5 font-medium w-full">File</th>
                     <th className="hidden md:table-cell py-3.5 px-4 font-medium w-52">Shared by</th>
                     <th className="hidden md:table-cell py-3.5 px-4 font-medium w-36">Sent</th>
                     <th className="hidden md:table-cell py-3.5 pr-6 w-44" />
