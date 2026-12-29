@@ -464,13 +464,8 @@ export function FacultyReviewsModeration() {
       {/* Top Banner */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border/40 pb-5">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2.5">
-            <GraduationCap className="w-7 h-7 text-primary" />
-            Faculty Reviews & Academic Ratings
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Moderate individual student course evaluations and analyze aggregate faculty performance metrics across EWU.
-          </p>
+          <h1 className="page-title">Student Reviews</h1>
+          <p className="page-sub">Look for names, insults or anything that points to one student</p>
         </div>
 
         <button
@@ -484,7 +479,7 @@ export function FacultyReviewsModeration() {
       </div>
 
       {/* Primary Section Switcher Tabs */}
-      <div className="flex items-center gap-2 border-b border-border/60 pb-px">
+      <div className="flex items-center gap-2 border-b border-border/60 pb-px overflow-x-auto">
         <button
           onClick={() => setMainTab('moderation')}
           className={`pb-3 px-4 text-sm font-semibold border-b-2 flex items-center gap-2 transition-all cursor-pointer ${
@@ -496,7 +491,7 @@ export function FacultyReviewsModeration() {
           <GraduationCap className="w-4 h-4" />
           <span>Individual Reviews Moderation</span>
           {counts.pending > 0 && (
-            <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-500 border border-amber-500/30">
+            <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-500 border border-amber-500/30">
               {counts.pending} pending
             </span>
           )}
@@ -512,7 +507,7 @@ export function FacultyReviewsModeration() {
         >
           <BarChart3 className="w-4 h-4" />
           <span>Faculty Overall Ratings & Scorecards</span>
-          <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-muted text-muted-foreground border border-border">
+          <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-muted text-muted-foreground border border-border">
             {facultyScorecards.length} faculty
           </span>
         </button>
@@ -526,7 +521,7 @@ export function FacultyReviewsModeration() {
           {/* Filter Tabs & Search */}
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             {/* Status Tabs */}
-            <div className="flex items-center gap-1.5 p-1 bg-muted/40 border border-border/60 rounded-xl w-full md:w-auto">
+            <div className="flex items-center gap-1.5 p-1 bg-muted/40 border border-border/60 rounded-xl w-full md:w-auto overflow-x-auto">
               {(['pending', 'approved', 'rejected', 'all'] as const).map(tab => (
                 <button
                   key={tab}
@@ -538,7 +533,7 @@ export function FacultyReviewsModeration() {
                   }`}
                 >
                   <span>{tab}</span>
-                  <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
+                  <span className={`px-1.5 py-0.2 rounded-full text-xs font-bold ${
                     tab === 'pending' && counts.pending > 0
                       ? 'bg-amber-500/20 text-amber-500 border border-amber-500/30'
                       : 'bg-muted text-muted-foreground'
@@ -572,12 +567,12 @@ export function FacultyReviewsModeration() {
                 <div className="space-y-1">
                   <h3 className="text-base font-bold text-foreground flex items-center gap-2">
                     Database Table Activation Needed
-                    <span className="text-[11px] px-2 py-0.5 bg-amber-500/20 text-amber-600 dark:text-amber-400 font-semibold rounded-full border border-amber-500/30">
+                    <span className="text-xs px-2 py-0.5 bg-amber-500/20 text-amber-600 dark:text-amber-400 font-semibold rounded-full border border-amber-500/30">
                       PostgREST PGRST205
                     </span>
                   </h3>
                   <p className="text-xs text-muted-foreground leading-relaxed">
-                    The <code className="text-amber-500 font-mono px-1 py-0.5 bg-amber-500/10 rounded">public.faculty_reviews</code> table hasn't been created in your Supabase project yet.
+                    The <code className="text-amber-500 tabular-nums px-1 py-0.5 bg-amber-500/10 rounded">public.faculty_reviews</code> table hasn't been created in your Supabase project yet.
                   </p>
                 </div>
               </div>
@@ -585,7 +580,7 @@ export function FacultyReviewsModeration() {
           ) : loading ? (
             <div className="py-24 text-center">
               <RefreshCw className="w-8 h-8 animate-spin text-primary mx-auto mb-3" />
-              <p className="text-sm text-muted-foreground font-medium">Loading faculty evaluations...</p>
+              <p className="text-sm text-muted-foreground font-medium">Loading reviews</p>
             </div>
           ) : filteredReviews.length === 0 ? (
             <div className="text-center py-20 bg-card/50 border border-border/60 rounded-2xl p-8">
@@ -630,14 +625,14 @@ export function FacultyReviewsModeration() {
                               <h3 className="text-base font-bold text-foreground">
                                 {review.faculty_name || review.faculty_initials}
                               </h3>
-                              <span className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-muted text-muted-foreground border border-border">
+                              <span className="px-2 py-0.5 rounded-md text-xs font-semibold bg-muted text-muted-foreground border border-border">
                                 {review.course_code}
                               </span>
-                              <span className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-sky-500/10 text-sky-500 border border-sky-500/20 uppercase">
+                              <span className="px-2 py-0.5 rounded-md text-xs font-semibold bg-sky-500/10 text-sky-500 border border-sky-500/20 first-letter:uppercase">
                                 {review.delivery_type}
                               </span>
                               {review.grade_received && (
-                                <span className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
+                                <span className="px-2 py-0.5 rounded-md text-xs font-semibold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
                                   Grade: {review.grade_received}
                                 </span>
                               )}
@@ -663,23 +658,23 @@ export function FacultyReviewsModeration() {
                           <div className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-500 text-xs font-bold">
                             <Star className="w-3.5 h-3.5 fill-amber-500" />
                             <span>{avgRating}</span>
-                            <span className="text-[10px] text-muted-foreground font-normal">/5</span>
+                            <span className="text-xs text-muted-foreground font-normal">/5</span>
                           </div>
 
                           {review.would_take_again ? (
-                            <div className="flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 text-[11px] font-semibold">
+                            <div className="flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 text-xs font-semibold">
                               <ThumbsUp className="w-3 h-3" />
                               <span>Would retake</span>
                             </div>
                           ) : (
-                            <div className="flex items-center gap-1 px-2 py-1 rounded-lg bg-rose-500/10 text-rose-500 border border-rose-500/20 text-[11px] font-semibold">
+                            <div className="flex items-center gap-1 px-2 py-1 rounded-lg bg-rose-500/10 text-rose-500 border border-rose-500/20 text-xs font-semibold">
                               <ThumbsDown className="w-3 h-3" />
                               <span>Wouldn't retake</span>
                             </div>
                           )}
 
                           <span
-                            className={`px-2.5 py-1 rounded-lg text-xs font-bold uppercase tracking-wider ${
+                            className={`px-2.5 py-1 rounded-lg text-xs font-bold first-letter:uppercase ${
                               review.status === 'approved'
                                 ? 'bg-emerald-500/15 text-emerald-500 border border-emerald-500/30'
                                 : review.status === 'rejected'
@@ -713,11 +708,11 @@ export function FacultyReviewsModeration() {
                           { label: 'Strictness', val: review.attendance_strictness },
                         ].map(metric => (
                           <div key={metric.label} className="p-2.5 bg-muted/40 border border-border/60 rounded-xl text-center">
-                            <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider block">
+                            <span className="text-xs first-letter:uppercase font-bold text-muted-foreground block">
                               {metric.label}
                             </span>
-                            <span className="text-sm font-extrabold text-foreground mt-0.5 block">
-                              {Number(metric.val).toFixed(1)} <span className="text-[10px] text-muted-foreground font-normal">/5</span>
+                            <span className="text-sm font-bold text-foreground mt-0.5 block">
+                              {Number(metric.val).toFixed(1)} <span className="text-xs text-muted-foreground font-normal">/5</span>
                             </span>
                           </div>
                         ))}
@@ -741,7 +736,7 @@ export function FacultyReviewsModeration() {
                         {review.traits && review.traits.length > 0 && (
                           <div className="flex flex-wrap gap-1.5 ml-auto">
                             {review.traits.map((t: string) => (
-                              <span key={t} className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-primary/10 text-primary border border-primary/20">
+                              <span key={t} className="px-2 py-0.5 rounded-md text-xs font-semibold bg-primary/10 text-primary border border-primary/20">
                                 #{t}
                               </span>
                             ))}
@@ -822,47 +817,47 @@ export function FacultyReviewsModeration() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="bg-card border border-border/80 rounded-2xl p-5 shadow-sm space-y-2">
               <div className="flex items-center justify-between text-muted-foreground">
-                <span className="text-xs font-bold uppercase tracking-wider">Evaluated Faculty</span>
+                <span className="text-xs font-bold first-letter:uppercase ">Evaluated Faculty</span>
                 <GraduationCap className="w-4 h-4 text-primary" />
               </div>
-              <div className="text-2xl font-black text-foreground">
+              <div className="text-2xl font-bold text-foreground">
                 {uniStats.evaluatedFaculty}
               </div>
-              <p className="text-[11px] text-muted-foreground">Professors with at least one evaluation</p>
+              <p className="text-xs text-muted-foreground">Teachers with a review</p>
             </div>
 
             <div className="bg-card border border-border/80 rounded-2xl p-5 shadow-sm space-y-2">
               <div className="flex items-center justify-between text-muted-foreground">
-                <span className="text-xs font-bold uppercase tracking-wider">Approved Reviews</span>
+                <span className="text-xs font-bold first-letter:uppercase ">Approved Reviews</span>
                 <CheckCircle2 className="w-4 h-4 text-emerald-500" />
               </div>
-              <div className="text-2xl font-black text-emerald-500">
+              <div className="text-2xl font-bold text-emerald-500">
                 {uniStats.totalApproved}
               </div>
-              <p className="text-[11px] text-muted-foreground">Live reviews visible to students in app</p>
+              <p className="text-xs text-muted-foreground">Live reviews visible to students in app</p>
             </div>
 
             <div className="bg-card border border-border/80 rounded-2xl p-5 shadow-sm space-y-2">
               <div className="flex items-center justify-between text-muted-foreground">
-                <span className="text-xs font-bold uppercase tracking-wider">University Average</span>
+                <span className="text-xs font-bold first-letter:uppercase ">University Average</span>
                 <Star className="w-4 h-4 text-amber-500 fill-amber-500" />
               </div>
-              <div className="text-2xl font-black text-amber-500 flex items-baseline gap-1">
+              <div className="text-2xl font-bold text-amber-500 flex items-baseline gap-1">
                 {uniStats.avgScore}
                 <span className="text-sm text-muted-foreground font-normal">/ 5.0</span>
               </div>
-              <p className="text-[11px] text-muted-foreground">Across all evaluated course sections</p>
+              <p className="text-xs text-muted-foreground">Across all evaluated course sections</p>
             </div>
 
             <div className="bg-card border border-border/80 rounded-2xl p-5 shadow-sm space-y-2">
               <div className="flex items-center justify-between text-muted-foreground">
-                <span className="text-xs font-bold uppercase tracking-wider">Overall Retake %</span>
+                <span className="text-xs font-bold first-letter:uppercase ">Overall Retake %</span>
                 <ThumbsUp className="w-4 h-4 text-sky-500" />
               </div>
-              <div className="text-2xl font-black text-sky-500">
+              <div className="text-2xl font-bold text-sky-500">
                 {uniStats.retakePct}%
               </div>
-              <p className="text-[11px] text-muted-foreground">Students willing to take again</p>
+              <p className="text-xs text-muted-foreground">Students willing to take again</p>
             </div>
           </div>
 
@@ -900,7 +895,7 @@ export function FacultyReviewsModeration() {
           {filteredScorecards.length === 0 ? (
             <div className="text-center py-20 bg-card/50 border border-border/60 rounded-2xl p-8">
               <AlertCircle className="w-10 h-10 text-muted-foreground/60 mx-auto mb-3" />
-              <h3 className="text-base font-semibold text-foreground">No faculty evaluations found</h3>
+              <h3 className="text-base font-semibold text-foreground">No reviews yet</h3>
               <p className="text-xs text-muted-foreground mt-1 max-w-sm mx-auto">
                 {overallSearch ? 'No faculty matches your search filter.' : 'No faculty reviews have been submitted yet.'}
               </p>
@@ -928,7 +923,7 @@ export function FacultyReviewsModeration() {
                             <span>•</span>
                             <span>{scorecard.totalReviews} total evaluation{scorecard.totalReviews > 1 ? 's' : ''}</span>
                             {scorecard.pendingCount > 0 && (
-                              <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-500 border border-amber-500/30">
+                              <span className="px-1.5 py-0.2 rounded-full text-xs font-bold bg-amber-500/20 text-amber-500 border border-amber-500/30">
                                 {scorecard.pendingCount} pending
                               </span>
                             )}
@@ -938,12 +933,12 @@ export function FacultyReviewsModeration() {
 
                       {/* Overall Rating Badge */}
                       <div className="text-right shrink-0">
-                        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-500 font-extrabold text-base">
+                        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-500 font-bold text-base">
                           <Star className="w-4 h-4 fill-amber-500" />
                           <span>{scorecard.overallRating}</span>
                           <span className="text-xs text-muted-foreground font-normal">/5.0</span>
                         </div>
-                        <div className="text-[11px] text-muted-foreground mt-1">
+                        <div className="text-xs text-muted-foreground mt-1">
                           {scorecard.wouldTakeAgainPct}% Would retake
                         </div>
                       </div>
@@ -981,7 +976,7 @@ export function FacultyReviewsModeration() {
 
                     {/* Course Breakdown Pills */}
                     <div className="pt-2 border-t border-border/40">
-                      <span className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider block mb-2">
+                      <span className="text-xs font-bold text-muted-foreground first-letter:uppercase block mb-2">
                         Evaluated Courses:
                       </span>
                       <div className="flex flex-wrap gap-2">
@@ -993,7 +988,7 @@ export function FacultyReviewsModeration() {
                             <BookOpen className="w-3 h-3 text-primary" />
                             <span>{code}</span>
                             <span className="text-amber-500 font-bold">{info.avgRating} ★</span>
-                            <span className="text-[10px] text-muted-foreground">({info.count})</span>
+                            <span className="text-xs text-muted-foreground">({info.count})</span>
                           </span>
                         ))}
                       </div>
@@ -1003,7 +998,7 @@ export function FacultyReviewsModeration() {
                     {scorecard.topTraits.length > 0 && (
                       <div className="flex flex-wrap gap-1.5 pt-1">
                         {scorecard.topTraits.map(t => (
-                          <span key={t} className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-primary/10 text-primary border border-primary/20">
+                          <span key={t} className="px-2 py-0.5 rounded-md text-xs font-semibold bg-primary/10 text-primary border border-primary/20">
                             #{t}
                           </span>
                         ))}
@@ -1017,7 +1012,7 @@ export function FacultyReviewsModeration() {
                       onClick={() => setSelectedDrilldownInitials(scorecard.initials)}
                       className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold rounded-xl bg-muted/60 hover:bg-muted text-foreground border border-border/80 transition-all cursor-pointer shadow-xs"
                     >
-                      <span>View Individual Reviews & Full Scorecard</span>
+                      <span>See reviews and scores</span>
                       <ChevronRight className="w-3.5 h-3.5 text-primary" />
                     </button>
                   </div>
@@ -1043,7 +1038,7 @@ export function FacultyReviewsModeration() {
               {/* Modal Header */}
               <div className="flex items-start justify-between gap-4 border-b border-border/60 pb-4">
                 <div className="flex items-center gap-3.5">
-                  <div className="w-14 h-14 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center font-extrabold text-primary text-xl">
+                  <div className="w-14 h-14 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center font-bold text-primary text-xl">
                     {drilldownFaculty.initials}
                   </div>
                   <div>
@@ -1054,7 +1049,7 @@ export function FacultyReviewsModeration() {
                       </span>
                     </div>
                     <p className="text-xs text-muted-foreground mt-0.5">
-                      Comprehensive faculty evaluation scorecard & individual student submissions
+                      All scores and reviews
                     </p>
                   </div>
                 </div>
@@ -1070,10 +1065,10 @@ export function FacultyReviewsModeration() {
               {/* Overall Summary Row */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 <div className="p-4 bg-muted/30 border border-border/60 rounded-2xl text-center">
-                  <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block mb-1">
+                  <span className="text-xs font-bold text-muted-foreground first-letter:uppercase block mb-1">
                     Overall Rating
                   </span>
-                  <div className="text-3xl font-black text-amber-500 flex items-center justify-center gap-1.5">
+                  <div className="text-3xl font-bold text-amber-500 flex items-center justify-center gap-1.5">
                     <Star className="w-6 h-6 fill-amber-500" />
                     <span>{drilldownFaculty.overallRating}</span>
                   </div>
@@ -1081,10 +1076,10 @@ export function FacultyReviewsModeration() {
                 </div>
 
                 <div className="p-4 bg-muted/30 border border-border/60 rounded-2xl text-center">
-                  <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block mb-1">
+                  <span className="text-xs font-bold text-muted-foreground first-letter:uppercase block mb-1">
                     Would Retake Ratio
                   </span>
-                  <div className="text-3xl font-black text-emerald-500 flex items-center justify-center gap-1.5">
+                  <div className="text-3xl font-bold text-emerald-500 flex items-center justify-center gap-1.5">
                     <ThumbsUp className="w-6 h-6" />
                     <span>{drilldownFaculty.wouldTakeAgainPct}%</span>
                   </div>
@@ -1092,10 +1087,10 @@ export function FacultyReviewsModeration() {
                 </div>
 
                 <div className="p-4 bg-muted/30 border border-border/60 rounded-2xl text-center">
-                  <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block mb-1">
+                  <span className="text-xs font-bold text-muted-foreground first-letter:uppercase block mb-1">
                     Total Evaluations
                   </span>
-                  <div className="text-3xl font-black text-foreground">
+                  <div className="text-3xl font-bold text-foreground">
                     {drilldownFaculty.totalReviews}
                   </div>
                   <span className="text-xs text-muted-foreground mt-1 block">
@@ -1106,8 +1101,8 @@ export function FacultyReviewsModeration() {
 
               {/* 5-Dimensions Detailed Breakdown */}
               <div className="p-4 bg-muted/20 border border-border/60 rounded-2xl space-y-3">
-                <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">
-                  Multi-Dimensional Academic Scorecard:
+                <h4 className="text-xs font-bold text-foreground first-letter:uppercase ">
+                  Scores
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {[
@@ -1135,7 +1130,7 @@ export function FacultyReviewsModeration() {
 
               {/* Course by course breakdown */}
               <div className="space-y-2">
-                <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">
+                <h4 className="text-xs font-bold text-foreground first-letter:uppercase ">
                   Course-Specific Performance:
                 </h4>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
@@ -1145,7 +1140,7 @@ export function FacultyReviewsModeration() {
                         <span>{code}</span>
                         <span className="text-amber-500 font-bold text-xs">{info.avgRating} ★</span>
                       </div>
-                      <span className="text-[11px] text-muted-foreground mt-0.5 block">
+                      <span className="text-xs text-muted-foreground mt-0.5 block">
                         {info.count} evaluation{info.count > 1 ? 's' : ''}
                       </span>
                     </div>
@@ -1200,13 +1195,13 @@ export function FacultyReviewsModeration() {
                                 <span className="font-bold text-xs text-foreground">
                                   {r.profiles?.full_name || 'Anonymous Student'}
                                 </span>
-                                <span className="text-[11px] text-muted-foreground font-mono">
+                                <span className="text-xs text-muted-foreground tabular-nums">
                                   ({r.profiles?.student_id || 'ID Hidden'})
                                 </span>
-                                <span className="px-2 py-0.2 rounded text-[10px] font-bold bg-muted text-muted-foreground border border-border">
+                                <span className="px-2 py-0.2 rounded text-xs font-bold bg-muted text-muted-foreground border border-border">
                                   {r.course_code}
                                 </span>
-                                <span className="text-[11px] text-muted-foreground">
+                                <span className="text-xs text-muted-foreground">
                                   {r.semester}
                                 </span>
                               </div>
@@ -1219,7 +1214,7 @@ export function FacultyReviewsModeration() {
                               </span>
 
                               <span
-                                className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
+                                className={`px-2 py-0.5 rounded text-xs font-bold first-letter:uppercase ${
                                   r.status === 'approved'
                                     ? 'bg-emerald-500/15 text-emerald-500 border border-emerald-500/30'
                                     : r.status === 'rejected'
@@ -1233,25 +1228,25 @@ export function FacultyReviewsModeration() {
                           </div>
 
                           {/* Dimensions */}
-                          <div className="grid grid-cols-5 gap-1.5 text-center text-[11px] bg-card p-2 rounded-xl border border-border/50">
+                          <div className="grid grid-cols-5 gap-1.5 text-center text-xs bg-card p-2 rounded-xl border border-border/50">
                             <div>
-                              <span className="text-[9px] text-muted-foreground uppercase block">Clarity</span>
+                              <span className="text-xs text-muted-foreground first-letter:uppercase block">Clarity</span>
                               <span className="font-bold text-foreground">{r.clarity_rating}</span>
                             </div>
                             <div>
-                              <span className="text-[9px] text-muted-foreground uppercase block">Fairness</span>
+                              <span className="text-xs text-muted-foreground first-letter:uppercase block">Fairness</span>
                               <span className="font-bold text-foreground">{r.grading_fairness}</span>
                             </div>
                             <div>
-                              <span className="text-[9px] text-muted-foreground uppercase block">Exam</span>
+                              <span className="text-xs text-muted-foreground first-letter:uppercase block">Exam</span>
                               <span className="font-bold text-foreground">{r.exam_alignment}</span>
                             </div>
                             <div>
-                              <span className="text-[9px] text-muted-foreground uppercase block">Office</span>
+                              <span className="text-xs text-muted-foreground first-letter:uppercase block">Office</span>
                               <span className="font-bold text-foreground">{r.office_hours_accessibility}</span>
                             </div>
                             <div>
-                              <span className="text-[9px] text-muted-foreground uppercase block">Strict</span>
+                              <span className="text-xs text-muted-foreground first-letter:uppercase block">Strict</span>
                               <span className="font-bold text-foreground">{r.attendance_strictness}</span>
                             </div>
                           </div>
@@ -1274,7 +1269,7 @@ export function FacultyReviewsModeration() {
                               <button
                                 onClick={() => handleApprove(r)}
                                 disabled={submittingId === r.id}
-                                className="inline-flex items-center gap-1 px-3 py-1 text-[11px] font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer"
+                                className="inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer"
                               >
                                 <Check className="w-3 h-3" />
                                 Approve
@@ -1284,7 +1279,7 @@ export function FacultyReviewsModeration() {
                               <button
                                 onClick={() => openRejectModal(r)}
                                 disabled={submittingId === r.id}
-                                className="inline-flex items-center gap-1 px-3 py-1 text-[11px] font-semibold rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 border border-rose-500/30 cursor-pointer"
+                                className="inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 border border-rose-500/30 cursor-pointer"
                               >
                                 <X className="w-3 h-3" />
                                 Reject...
@@ -1314,7 +1309,7 @@ export function FacultyReviewsModeration() {
               <div className="flex items-center justify-between border-b border-border/40 pb-3">
                 <div className="flex items-center gap-2 text-rose-500 font-bold text-base">
                   <X className="w-5 h-5" />
-                  <h3>Reject Faculty Evaluation</h3>
+                  <h3>Reject this review</h3>
                 </div>
                 <button
                   onClick={() => setRejectModalReview(null)}
@@ -1339,7 +1334,7 @@ export function FacultyReviewsModeration() {
                   placeholder="e.g. Please avoid abusive phrasing and focus on constructive course-specific feedback..."
                   className="w-full px-3.5 py-2.5 text-xs rounded-xl bg-muted/40 border border-border focus:outline-none focus:ring-2 focus:ring-rose-500/40 text-foreground placeholder:text-muted-foreground"
                 />
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   Upon submitting, the student will receive an instant push notification containing this note, and can edit & resubmit their evaluation in the app.
                 </p>
               </div>
@@ -1362,12 +1357,12 @@ export function FacultyReviewsModeration() {
                   {isRejecting ? (
                     <>
                       <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                      Rejecting & Notifying...
+                      Rejecting
                     </>
                   ) : (
                     <>
                       <X className="w-3.5 h-3.5" />
-                      Confirm Rejection & Send Alert
+                      Reject and tell the student
                     </>
                   )}
                 </button>

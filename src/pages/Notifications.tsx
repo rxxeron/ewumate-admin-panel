@@ -337,57 +337,46 @@ export function Notifications({ defaultView }: { defaultView?: 'composer' | 'loc
       {/* Top Header with Multi-View Selector & Quick Stats */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div className="flex flex-col gap-1.5">
-          <div className="flex items-center gap-3">
-            <h2 className="text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight flex items-center gap-3">
-              <BellRing className="w-8 h-8 text-indigo-600 dark:text-indigo-400" />
-              Notifications & Local Telemetry
-            </h2>
-            <span className="bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20 text-[10px] font-black uppercase px-2.5 py-1 rounded-full flex items-center gap-1.5">
-              <Activity className="w-3 h-3 animate-pulse" />
-              Real-Time
-            </span>
-          </div>
-          <p className="text-sm text-gray-500 dark:text-slate-400">
-            Monitor client-side offline alarms, device telemetry, FCM cloud deliveries, and broadcast campaigns.
-          </p>
+          <h1 className="page-title">{location.pathname === '/local-notifications' ? 'Local Alarms & Logs' : 'Push Broadcaster'}</h1>
+          <p className="page-sub">Send messages, and see the reminders phones set themselves</p>
         </div>
 
         {/* Action Controls & Navigation Pills */}
         <div className="flex items-center gap-2 flex-wrap">
           <button
             onClick={() => { fetchHistory(); fetchLocalNotificationStates(); fetchSystemStats(); }}
-            className="p-3 bg-white dark:bg-slate-800 border border-gray-200 dark:border-white/5 rounded-2xl hover:bg-gray-50 dark:hover:bg-white/10 text-gray-600 dark:text-slate-300 transition-colors shadow-sm flex items-center gap-2 text-xs font-bold"
+            className="p-3 bg-card border border-gray-200 dark:border-white/5 rounded-2xl hover:bg-gray-50 dark:hover:bg-white/10 text-gray-600 dark:text-slate-300 transition-colors shadow-sm flex items-center gap-2 text-xs font-bold"
           >
             <RefreshCw className={cn("w-4 h-4", (historyLoading || localStatesLoading) && "animate-spin")} />
-            Sync Stats
+            Refresh
           </button>
 
           <div className="bg-gray-100 dark:bg-slate-800/80 p-1.5 rounded-2xl border border-gray-200/60 dark:border-white/5 flex flex-wrap gap-1">
             <button
               onClick={() => setMainView('composer')}
               className={cn(
-                "px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center gap-2",
+                "px-4 py-2 rounded-xl text-xs font-bold first-letter:uppercase transition-all flex items-center gap-2",
                 mainView === 'composer'
-                  ? "bg-indigo-600 text-white shadow-md shadow-indigo-100 dark:shadow-none"
+                  ? "bg-indigo-600 text-white shadow-md dark:shadow-none"
                   : "text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white"
               )}
             >
               <Send className="w-3.5 h-3.5" />
-              Broadcaster
+              Send
             </button>
             <button
               onClick={() => setMainView('local_stats')}
               className={cn(
-                "px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center gap-2",
+                "px-4 py-2 rounded-xl text-xs font-bold first-letter:uppercase transition-all flex items-center gap-2",
                 mainView === 'local_stats'
-                  ? "bg-indigo-600 text-white shadow-md shadow-indigo-100 dark:shadow-none"
+                  ? "bg-indigo-600 text-white shadow-md dark:shadow-none"
                   : "text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white"
               )}
             >
               <Smartphone className="w-3.5 h-3.5" />
-              Local Device Alarms
+              Phone reminders
               {localStates.length > 0 && (
-                <span className="bg-white/20 text-white text-[10px] px-1.5 py-0.2 rounded-full font-bold ml-1">
+                <span className="bg-white/20 text-white text-xs px-1.5 py-0.2 rounded-full font-bold ml-1">
                   {localStates.length}
                 </span>
               )}
@@ -395,14 +384,14 @@ export function Notifications({ defaultView }: { defaultView?: 'composer' | 'loc
             <button
               onClick={() => setMainView('system_health')}
               className={cn(
-                "px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center gap-2",
+                "px-4 py-2 rounded-xl text-xs font-bold first-letter:uppercase transition-all flex items-center gap-2",
                 mainView === 'system_health'
-                  ? "bg-indigo-600 text-white shadow-md shadow-indigo-100 dark:shadow-none"
+                  ? "bg-indigo-600 text-white shadow-md dark:shadow-none"
                   : "text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white"
               )}
             >
               <Activity className="w-3.5 h-3.5" />
-              System Metrics
+              Numbers
             </button>
           </div>
         </div>
@@ -412,50 +401,50 @@ export function Notifications({ defaultView }: { defaultView?: 'composer' | 'loc
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-card p-5 rounded-3xl border border-border shadow-sm">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">Device Local Schedulers</span>
+            <span className="text-xs font-bold first-letter:uppercase text-muted-foreground">Phones with reminders</span>
             <div className="p-2 bg-emerald-500/10 rounded-xl">
               <Smartphone className="w-4 h-4 text-emerald-500" />
             </div>
           </div>
-          <p className="text-2xl font-black text-foreground">{statsOverview.activeLocalDevices}</p>
-          <p className="text-[10px] text-muted-foreground mt-1">Active app installations with synced telemetry</p>
+          <p className="text-2xl font-bold text-foreground">{statsOverview.activeLocalDevices}</p>
+          <p className="text-xs text-muted-foreground mt-1">Phones that reported their reminders</p>
         </div>
 
         <div className="bg-card p-5 rounded-3xl border border-border shadow-sm">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">Scheduled 7-Day Alarms</span>
+            <span className="text-xs font-bold first-letter:uppercase text-muted-foreground">Reminders set</span>
             <div className="p-2 bg-primary/10 rounded-xl">
               <Clock className="w-4 h-4 text-primary" />
             </div>
           </div>
-          <p className="text-2xl font-black text-primary">{statsOverview.totalLocalAlarms}</p>
-          <p className="text-[10px] text-muted-foreground mt-1">Total alarms queued across student devices</p>
+          <p className="text-2xl font-bold text-primary">{statsOverview.totalLocalAlarms}</p>
+          <p className="text-xs text-muted-foreground mt-1">For the next 7 days, on all phones</p>
         </div>
 
         <div className="bg-card p-5 rounded-3xl border border-border shadow-sm">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">Custom Reminder Prefs</span>
+            <span className="text-xs font-bold first-letter:uppercase text-muted-foreground">Own reminder times</span>
             <div className="p-2 bg-purple-500/10 rounded-xl">
               <Users className="w-4 h-4 text-purple-500" />
             </div>
           </div>
-          <p className="text-2xl font-black text-purple-500">{statsOverview.usersWithReminders}</p>
-          <p className="text-[10px] text-muted-foreground mt-1">Students with personalized course alert times</p>
+          <p className="text-2xl font-bold text-purple-500">{statsOverview.usersWithReminders}</p>
+          <p className="text-xs text-muted-foreground mt-1">Students who chose their own times</p>
         </div>
 
         <div className="bg-card p-5 rounded-3xl border border-border shadow-sm">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">Registered FCM Devices</span>
+            <span className="text-xs font-bold first-letter:uppercase text-muted-foreground">Phones for messages</span>
             <div className="p-2 bg-blue-500/10 rounded-xl">
               <Radio className="w-4 h-4 text-blue-500" />
             </div>
           </div>
-          <p className="text-2xl font-black text-blue-500">{statsOverview.totalFCMTokens}</p>
-          <p className="text-[10px] text-muted-foreground mt-1">Push tokens receiving broadcast and alerts</p>
+          <p className="text-2xl font-bold text-blue-500">{statsOverview.totalFCMTokens}</p>
+          <p className="text-xs text-muted-foreground mt-1">Phones that can receive a message</p>
         </div>
       </div>
 
-      {/* VIEW 1: Local Device Alarms & Telemetry */}
+      {/* VIEW 1: Phone reminders & Telemetry */}
       {mainView === 'local_stats' && (
         <div className="space-y-6">
           {/* Sub-Tabs: Device Schedulers vs Live Alarm Logs */}
@@ -464,26 +453,26 @@ export function Notifications({ defaultView }: { defaultView?: 'composer' | 'loc
               <button
                 onClick={() => setLocalViewTab('telemetry')}
                 className={cn(
-                  "px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center gap-2",
+                  "px-4 py-2 rounded-xl text-xs font-bold first-letter:uppercase transition-all flex items-center gap-2",
                   localViewTab === 'telemetry'
                     ? "bg-white dark:bg-slate-700 text-gray-900 dark:text-white shadow-sm"
                     : "text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white"
                 )}
               >
                 <Smartphone className="w-3.5 h-3.5" />
-                Device Telemetry ({localStates.length})
+                Phones ({localStates.length})
               </button>
               <button
                 onClick={() => setLocalViewTab('live_logs')}
                 className={cn(
-                  "px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center gap-2",
+                  "px-4 py-2 rounded-xl text-xs font-bold first-letter:uppercase transition-all flex items-center gap-2",
                   localViewTab === 'live_logs'
                     ? "bg-white dark:bg-slate-700 text-gray-900 dark:text-white shadow-sm"
                     : "text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white"
                 )}
               >
                 <ListFilter className="w-3.5 h-3.5" />
-                Live Notification Logs ({localLogs.length})
+                Log ({localLogs.length})
               </button>
             </div>
 
@@ -495,12 +484,12 @@ export function Notifications({ defaultView }: { defaultView?: 'composer' | 'loc
                     key={st}
                     onClick={() => setLocalLogFilter(st)}
                     className={cn(
-                      "px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all",
+                      "px-3 py-1.5 rounded-xl text-xs font-bold first-letter:uppercase transition-all",
                       localLogFilter === st
                         ? st === 'delivered' ? "bg-emerald-600 text-white" :
                           st === 'failed' ? "bg-rose-600 text-white" :
-                          st === 'scheduled' ? "bg-indigo-600 text-white" : "bg-gray-900 dark:bg-white text-white dark:text-slate-900"
-                        : "bg-white dark:bg-slate-800 text-gray-500 hover:bg-gray-100 dark:hover:bg-slate-700 border border-gray-200 dark:border-white/5"
+                          st === 'scheduled' ? "bg-indigo-600 text-white" : "bg-primary text-primary-foreground"
+                        : "bg-card text-gray-500 hover:bg-gray-100 dark:hover:bg-slate-700 border border-gray-200 dark:border-white/5"
                     )}
                   >
                     {st}
@@ -512,15 +501,15 @@ export function Notifications({ defaultView }: { defaultView?: 'composer' | 'loc
           </div>
 
           {localViewTab === 'telemetry' && (
-          <div className="bg-white dark:bg-slate-800 rounded-3xl border border-gray-100 dark:border-white/5 shadow-sm p-6">
+          <div className="bg-card rounded-3xl border border-gray-100 dark:border-white/5 shadow-sm p-6">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
               <div>
-                <h3 className="text-lg font-black text-gray-900 dark:text-white flex items-center gap-2">
+                <h3 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
                   <Smartphone className="w-5 h-5 text-emerald-500" />
-                  Offline Local Notification Telemetry
+                  Reminders set on phones
                 </h3>
                 <p className="text-xs text-gray-400 mt-0.5">
-                  Device-level records reporting scheduled classes, checksum status, and offline alarms for the 7-day rolling window.
+                  Each phone sets its own reminders for the next 7 days, so they work without internet.
                 </p>
               </div>
 
@@ -539,14 +528,14 @@ export function Notifications({ defaultView }: { defaultView?: 'composer' | 'loc
             {localStatesLoading ? (
               <div className="p-16 text-center text-gray-400">
                 <RefreshCw className="w-8 h-8 animate-spin mx-auto mb-3 text-indigo-500" />
-                <p className="text-xs font-bold uppercase tracking-widest">Loading telemetry records...</p>
+                <p className="text-xs font-bold first-letter:uppercase ">Loading phones</p>
               </div>
             ) : localStates.length === 0 ? (
               <div className="p-16 text-center text-gray-400">
                 <Smartphone className="w-10 h-10 mx-auto mb-3 text-gray-300 dark:text-slate-600" />
                 <p className="font-bold text-sm text-gray-700 dark:text-slate-300">No client telemetry synced yet</p>
                 <p className="text-xs text-gray-400 mt-1 max-w-md mx-auto">
-                  When students open the mobile app, <code className="text-indigo-500 font-mono">syncLocalReminders</code> calculates rolling 7-day classes and syncs active alarm counts to this dashboard.
+                  When students open the mobile app, <code className="text-indigo-500 tabular-nums">syncLocalReminders</code> calculates rolling 7-day classes and syncs active alarm counts to this dashboard.
                 </p>
               </div>
             ) : (
@@ -573,15 +562,15 @@ export function Notifications({ defaultView }: { defaultView?: 'composer' | 'loc
                             </div>
                             <div className="min-w-0">
                               <div className="flex items-center gap-2 flex-wrap">
-                                <span className="font-black text-sm text-gray-900 dark:text-white truncate">
+                                <span className="font-bold text-sm text-gray-900 dark:text-white truncate">
                                   {st.profiles?.full_name || 'Anonymous Student'}
                                 </span>
                                 {st.profiles?.student_id && (
-                                  <span className="font-mono text-[10px] font-black bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 px-2 py-0.5 rounded-full">
+                                  <span className="tabular-nums text-xs font-bold bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 px-2 py-0.5 rounded-full">
                                     {st.profiles.student_id}
                                   </span>
                                 )}
-                                <span className={`px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider ${
+                                <span className={`px-2 py-0.5 rounded-full text-xs font-bold first-letter:uppercase ${
                                   st.platform === 'android' ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300' :
                                   st.platform === 'ios' ? 'bg-blue-100 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300' :
                                   'bg-gray-100 dark:bg-slate-700 text-gray-700 dark:text-slate-300'
@@ -589,14 +578,14 @@ export function Notifications({ defaultView }: { defaultView?: 'composer' | 'loc
                                   {st.platform}
                                 </span>
                                 {st.status === 'active' && (
-                                  <span className="inline-flex items-center gap-1 text-[9px] font-black text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 px-2 py-0.5 rounded-full">
+                                  <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 px-2 py-0.5 rounded-full">
                                     <CheckCircle2 className="w-3 h-3" />
                                     Active
                                   </span>
                                 )}
                               </div>
                               <p className="text-xs text-gray-500 dark:text-slate-400 mt-1 flex items-center gap-2 flex-wrap">
-                                <span>Device: <code className="font-mono text-[11px] text-gray-700 dark:text-slate-300">{st.device_id}</code></span>
+                                <span>Device: <code className="tabular-nums text-xs text-gray-700 dark:text-slate-300">{st.device_id}</code></span>
                                 <span>•</span>
                                 <span>Semester: <b className="text-gray-900 dark:text-white">{st.semester_code || 'N/A'}</b></span>
                                 <span>•</span>
@@ -607,10 +596,10 @@ export function Notifications({ defaultView }: { defaultView?: 'composer' | 'loc
 
                           <div className="flex items-center gap-6 justify-between lg:justify-end shrink-0 pl-12 lg:pl-0">
                             <div className="text-left lg:text-right">
-                              <p className="text-xl font-black text-indigo-600 dark:text-indigo-400">
+                              <p className="text-xl font-bold text-indigo-600 dark:text-indigo-400">
                                 {st.scheduled_count} <span className="text-xs font-semibold text-gray-400">alarms</span>
                               </p>
-                              <p className="text-[10px] text-gray-400 font-mono">
+                              <p className="text-xs text-gray-400 tabular-nums">
                                 Synced: {new Date(st.last_scheduled_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} ({new Date(st.last_scheduled_at).toLocaleDateString()})
                               </p>
                             </div>
@@ -629,15 +618,15 @@ export function Notifications({ defaultView }: { defaultView?: 'composer' | 'loc
                           <div className="mt-4 pt-4 border-t border-gray-100 dark:border-white/5 pl-12 space-y-3">
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-gray-50 dark:bg-slate-900/60 p-4 rounded-2xl">
                               <div>
-                                <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Routine Hash / Checksum</p>
-                                <p className="font-mono text-xs font-bold text-gray-900 dark:text-white mt-0.5 truncate">{st.checksum || 'N/A'}</p>
+                                <p className="text-xs font-bold first-letter:uppercase text-gray-400">Routine Hash / Checksum</p>
+                                <p className="tabular-nums text-xs font-bold text-gray-900 dark:text-white mt-0.5 truncate">{st.checksum || 'N/A'}</p>
                               </div>
                               <div>
-                                <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Operating System</p>
+                                <p className="text-xs font-bold first-letter:uppercase text-gray-400">Operating System</p>
                                 <p className="text-xs font-semibold text-gray-900 dark:text-white mt-0.5 truncate">{st.metadata?.os_version || 'N/A'}</p>
                               </div>
                               <div>
-                                <p className="text-[10px] font-black uppercase tracking-widest text-gray-400">Next Due Alert</p>
+                                <p className="text-xs font-bold first-letter:uppercase text-gray-400">Next Due Alert</p>
                                 <p className="text-xs font-semibold text-gray-900 dark:text-white mt-0.5">
                                   {st.metadata?.next_alert_time ? new Date(st.metadata.next_alert_time).toLocaleString() : 'None in window'}
                                 </p>
@@ -645,12 +634,12 @@ export function Notifications({ defaultView }: { defaultView?: 'composer' | 'loc
                             </div>
 
                             <div>
-                              <p className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-2">
+                              <p className="text-xs font-bold first-letter:uppercase text-gray-400 mb-2">
                                 Active Alert Keys ({st.active_keys?.length || 0})
                               </p>
                               <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto custom-scrollbar p-1">
                                 {(st.active_keys || []).map((key) => (
-                                  <span key={key} className="text-[9px] font-mono bg-white dark:bg-slate-800 border border-gray-200 dark:border-white/10 px-2 py-0.5 rounded-md text-gray-600 dark:text-slate-400">
+                                  <span key={key} className="text-xs tabular-nums bg-card border border-gray-200 dark:border-white/10 px-2 py-0.5 rounded-md text-gray-600 dark:text-slate-400">
                                     {key}
                                   </span>
                                 ))}
@@ -668,10 +657,10 @@ export function Notifications({ defaultView }: { defaultView?: 'composer' | 'loc
 
           {/* Sub-Tab 2: Individual Local Notification Logs (Scheduled / Delivered / Failed) */}
           {localViewTab === 'live_logs' && (
-            <div className="bg-white dark:bg-slate-800 rounded-3xl border border-gray-100 dark:border-white/5 shadow-sm overflow-hidden">
+            <div className="bg-card rounded-3xl border border-gray-100 dark:border-white/5 shadow-sm overflow-hidden">
               <div className="p-6 border-b border-gray-100 dark:border-white/5 bg-gray-50/50 dark:bg-slate-900/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div>
-                  <h3 className="text-base font-black text-gray-900 dark:text-white flex items-center gap-2">
+                  <h3 className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2">
                     <ListFilter className="w-5 h-5 text-indigo-500" />
                     Individual Alarm Execution Logs
                   </h3>
@@ -681,7 +670,7 @@ export function Notifications({ defaultView }: { defaultView?: 'composer' | 'loc
                 </div>
                 <button
                   onClick={fetchLocalNotificationLogs}
-                  className="p-2.5 bg-white dark:bg-slate-800 border border-gray-200 dark:border-white/5 rounded-xl hover:bg-gray-50 dark:hover:bg-white/10 text-gray-600 dark:text-slate-300 text-xs font-bold flex items-center gap-2"
+                  className="p-2.5 bg-card border border-gray-200 dark:border-white/5 rounded-xl hover:bg-gray-50 dark:hover:bg-white/10 text-gray-600 dark:text-slate-300 text-xs font-bold flex items-center gap-2"
                 >
                   <RefreshCw className={cn("w-3.5 h-3.5", localLogsLoading && "animate-spin")} />
                   Refresh Logs
@@ -691,7 +680,7 @@ export function Notifications({ defaultView }: { defaultView?: 'composer' | 'loc
               {localLogsLoading ? (
                 <div className="p-16 text-center text-gray-400">
                   <RefreshCw className="w-8 h-8 animate-spin mx-auto mb-3 text-indigo-500" />
-                  <p className="text-xs font-bold uppercase tracking-widest">Loading alarm execution records...</p>
+                  <p className="text-xs font-bold first-letter:uppercase ">Loading alarm execution records...</p>
                 </div>
               ) : localLogs.length === 0 ? (
                 <div className="p-16 text-center text-gray-400">
@@ -704,7 +693,7 @@ export function Notifications({ defaultView }: { defaultView?: 'composer' | 'loc
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-sm">
-                    <thead className="bg-gray-50/70 dark:bg-slate-900/60 border-b border-gray-100 dark:border-white/5 text-[9px] font-black uppercase tracking-wider text-gray-400">
+                    <thead className="bg-gray-50/70 dark:bg-slate-900/60 border-b border-gray-100 dark:border-white/5 text-xs font-bold first-letter:uppercase text-gray-400">
                       <tr>
                         <th className="px-6 py-3.5">Student / User</th>
                         <th className="px-6 py-3.5">Alarm Title & Details</th>
@@ -720,10 +709,10 @@ export function Notifications({ defaultView }: { defaultView?: 'composer' | 'loc
                         .map((l) => (
                           <tr key={l.id} className="hover:bg-slate-50/50 dark:hover:bg-white/5 transition-colors">
                             <td className="px-6 py-4">
-                              <p className="font-black text-xs text-gray-900 dark:text-white truncate max-w-[150px]">
+                              <p className="font-bold text-xs text-gray-900 dark:text-white truncate max-w-[150px]">
                                 {l.profiles?.full_name || 'Anonymous User'}
                               </p>
-                              <p className="text-[10px] font-mono text-gray-400">
+                              <p className="text-xs tabular-nums text-gray-400">
                                 {l.profiles?.student_id || l.user_id.substring(0, 8) + '...'}
                               </p>
                             </td>
@@ -733,17 +722,17 @@ export function Notifications({ defaultView }: { defaultView?: 'composer' | 'loc
                                 {l.title || l.alert_key}
                               </p>
                               {l.body && (
-                                <p className="text-[11px] text-gray-500 dark:text-slate-400 truncate max-w-[240px]">
+                                <p className="text-xs text-gray-500 dark:text-slate-400 truncate max-w-[240px]">
                                   {l.body}
                                 </p>
                               )}
-                              <span className="font-mono text-[9px] text-indigo-500 bg-indigo-50 dark:bg-indigo-500/10 px-1.5 py-0.5 rounded">
+                              <span className="tabular-nums text-xs text-indigo-500 bg-indigo-50 dark:bg-indigo-500/10 px-1.5 py-0.5 rounded">
                                 {l.alert_key}
                               </span>
                             </td>
 
                             <td className="px-6 py-4">
-                              <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${
+                              <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold first-letter:uppercase ${
                                 l.status === 'delivered' ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20' :
                                 l.status === 'failed' ? 'bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-500/20' :
                                 'bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-500/20'
@@ -754,17 +743,17 @@ export function Notifications({ defaultView }: { defaultView?: 'composer' | 'loc
                                 {l.status}
                               </span>
                               {l.error_message && (
-                                <p className="text-[9px] text-rose-500 mt-1 max-w-[180px] truncate" title={l.error_message}>
+                                <p className="text-xs text-rose-500 mt-1 max-w-[180px] truncate" title={l.error_message}>
                                   {l.error_message}
                                 </p>
                               )}
                             </td>
 
-                            <td className="px-6 py-4 text-xs font-mono text-gray-700 dark:text-slate-300">
+                            <td className="px-6 py-4 text-xs tabular-nums text-gray-700 dark:text-slate-300">
                               {l.trigger_at ? new Date(l.trigger_at).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }) : 'N/A'}
                             </td>
 
-                            <td className="px-6 py-4 text-xs font-mono text-gray-500 dark:text-slate-400">
+                            <td className="px-6 py-4 text-xs tabular-nums text-gray-500 dark:text-slate-400">
                               {l.dispatched_at ? (
                                 <span className="text-emerald-600 font-bold">
                                   {new Date(l.dispatched_at).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}
@@ -776,7 +765,7 @@ export function Notifications({ defaultView }: { defaultView?: 'composer' | 'loc
 
                             <td className="px-6 py-4 text-xs">
                               <span className="font-bold text-gray-900 dark:text-white capitalize block">{l.platform}</span>
-                              <span className="font-mono text-[10px] text-gray-400 truncate block max-w-[120px]" title={l.device_id}>
+                              <span className="tabular-nums text-xs text-gray-400 truncate block max-w-[120px]" title={l.device_id}>
                                 {l.device_id}
                               </span>
                             </td>
@@ -794,8 +783,8 @@ export function Notifications({ defaultView }: { defaultView?: 'composer' | 'loc
       {/* VIEW 2: System Notification & Cron Health */}
       {mainView === 'system_health' && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="bg-white dark:bg-slate-800 rounded-3xl p-6 border border-gray-100 dark:border-white/5 shadow-sm space-y-4">
-            <h3 className="text-base font-black text-gray-900 dark:text-white flex items-center gap-2">
+          <div className="bg-card rounded-3xl p-6 border border-gray-100 dark:border-white/5 shadow-sm space-y-4">
+            <h3 className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2">
               <Server className="w-5 h-5 text-indigo-500" />
               Cloud Notification Queue Status
             </h3>
@@ -803,15 +792,15 @@ export function Notifications({ defaultView }: { defaultView?: 'composer' | 'loc
 
             <div className="grid grid-cols-2 gap-4 pt-2">
               <div className="p-4 bg-emerald-50 dark:bg-emerald-500/10 rounded-2xl border border-emerald-100 dark:border-emerald-500/20">
-                <p className="text-[10px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Dispatched (Delivered)</p>
-                <p className="text-3xl font-black text-emerald-600 dark:text-emerald-400 mt-1">{statsOverview.dispatchedCount.toLocaleString()}</p>
-                <p className="text-[10px] text-emerald-600/70 mt-1">Successfully sent to student devices</p>
+                <p className="text-xs font-bold first-letter:uppercase text-emerald-700 dark:text-emerald-400">Dispatched (Delivered)</p>
+                <p className="text-3xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">{statsOverview.dispatchedCount.toLocaleString()}</p>
+                <p className="text-xs text-emerald-600/70 mt-1">Successfully sent to student devices</p>
               </div>
 
               <div className="p-4 bg-amber-50 dark:bg-amber-500/10 rounded-2xl border border-amber-100 dark:border-amber-500/20">
-                <p className="text-[10px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-400">Pending in Queue</p>
-                <p className="text-3xl font-black text-amber-600 dark:text-amber-400 mt-1">{statsOverview.pendingCount.toLocaleString()}</p>
-                <p className="text-[10px] text-amber-600/70 mt-1">Awaiting future trigger_at schedule</p>
+                <p className="text-xs font-bold first-letter:uppercase text-amber-700 dark:text-amber-400">Pending in Queue</p>
+                <p className="text-3xl font-bold text-amber-600 dark:text-amber-400 mt-1">{statsOverview.pendingCount.toLocaleString()}</p>
+                <p className="text-xs text-amber-600/70 mt-1">Awaiting future trigger_at schedule</p>
               </div>
             </div>
 
@@ -831,8 +820,8 @@ export function Notifications({ defaultView }: { defaultView?: 'composer' | 'loc
             </div>
           </div>
 
-          <div className="bg-white dark:bg-slate-800 rounded-3xl p-6 border border-gray-100 dark:border-white/5 shadow-sm space-y-4">
-            <h3 className="text-base font-black text-gray-900 dark:text-white flex items-center gap-2">
+          <div className="bg-card rounded-3xl p-6 border border-gray-100 dark:border-white/5 shadow-sm space-y-4">
+            <h3 className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2">
               <Smartphone className="w-5 h-5 text-purple-500" />
               Client Architecture & Platforms
             </h3>
@@ -844,7 +833,7 @@ export function Notifications({ defaultView }: { defaultView?: 'composer' | 'loc
                   <div className="w-3 h-3 rounded-full bg-emerald-500" />
                   <span className="font-bold text-xs text-gray-900 dark:text-white">Android (AlarmManager & Darwin)</span>
                 </div>
-                <span className="font-black text-sm text-gray-900 dark:text-white font-mono">{statsOverview.platforms.android} devices</span>
+                <span className="font-bold text-sm text-gray-900 dark:text-white tabular-nums">{statsOverview.platforms.android} devices</span>
               </div>
 
               <div className="flex items-center justify-between p-3.5 bg-gray-50 dark:bg-slate-900/50 rounded-2xl">
@@ -852,7 +841,7 @@ export function Notifications({ defaultView }: { defaultView?: 'composer' | 'loc
                   <div className="w-3 h-3 rounded-full bg-blue-500" />
                   <span className="font-bold text-xs text-gray-900 dark:text-white">iOS (Native UNNotification)</span>
                 </div>
-                <span className="font-black text-sm text-gray-900 dark:text-white font-mono">{statsOverview.platforms.ios} devices</span>
+                <span className="font-bold text-sm text-gray-900 dark:text-white tabular-nums">{statsOverview.platforms.ios} devices</span>
               </div>
 
               <div className="flex items-center justify-between p-3.5 bg-gray-50 dark:bg-slate-900/50 rounded-2xl">
@@ -860,18 +849,18 @@ export function Notifications({ defaultView }: { defaultView?: 'composer' | 'loc
                   <div className="w-3 h-3 rounded-full bg-indigo-500" />
                   <span className="font-bold text-xs text-gray-900 dark:text-white">Web / PWA (Browser Notification)</span>
                 </div>
-                <span className="font-black text-sm text-gray-900 dark:text-white font-mono">{statsOverview.platforms.web} devices</span>
+                <span className="font-bold text-sm text-gray-900 dark:text-white tabular-nums">{statsOverview.platforms.web} devices</span>
               </div>
             </div>
 
-            <div className="p-4 bg-indigo-50/50 dark:bg-indigo-500/5 rounded-2xl border border-indigo-100 dark:border-indigo-500/10 text-[11px] text-indigo-700 dark:text-indigo-300 leading-relaxed">
+            <div className="p-4 bg-indigo-50/50 dark:bg-indigo-500/5 rounded-2xl border border-indigo-100 dark:border-indigo-500/10 text-xs text-indigo-700 dark:text-indigo-300 leading-relaxed">
               💡 <b>Hybrid Architecture Active:</b> Class reminders (60m, 30m, 15m, 5m) are triggered directly by student devices without cellular network lag. Server crons only dispatch university broadcasts and emergency cancellations.
             </div>
           </div>
         </div>
       )}
 
-      {/* VIEW 3: Broadcaster & Campaign Composer */}
+      {/* VIEW 3: Send & Campaign Composer */}
       {mainView === 'composer' && (
         <div className="w-full flex flex-col lg:flex-row gap-8 animate-in fade-in duration-300">
           <div className="flex-1 space-y-8">
@@ -882,7 +871,7 @@ export function Notifications({ defaultView }: { defaultView?: 'composer' | 'loc
                 { id: 'department', label: 'Dept', icon: Building, color: 'bg-amber-600', sub: 'By Dept' },
                 { id: 'status', label: 'Status', icon: ShieldCheck, color: 'bg-emerald-600', sub: 'Onboarding' },
                 { id: 'version', label: 'Version', icon: Package, color: 'bg-blue-600', sub: 'App Version' },
-                { id: 'user', label: 'Personal', icon: Users, color: 'bg-rose-600', sub: 'Direct UUID' },
+                { id: 'user', label: 'One student', icon: Users, color: 'bg-rose-600', sub: 'By user ID' },
               ].map((tab) => (
                 <button
                   key={tab.id}
@@ -890,7 +879,7 @@ export function Notifications({ defaultView }: { defaultView?: 'composer' | 'loc
                   className={`p-4 rounded-2xl border-2 text-left transition-all relative overflow-hidden group ${
                     activeTab === tab.id 
                     ? `border-transparent ring-2 ring-offset-2 bg-white dark:bg-slate-800 ring-indigo-500` 
-                    : 'border-gray-200 dark:border-white/10 bg-white dark:bg-slate-800 hover:border-gray-300 dark:hover:border-white/20'
+                    : 'border-gray-200 dark:border-white/10 bg-card hover:border-gray-300 dark:hover:border-white/20'
                   }`}
                 >
                   {activeTab === tab.id && (
@@ -898,13 +887,13 @@ export function Notifications({ defaultView }: { defaultView?: 'composer' | 'loc
                   )}
                   <tab.icon className={`w-6 h-6 mb-2 transition-colors ${activeTab === tab.id ? 'text-indigo-600' : 'text-gray-400 dark:text-slate-500'}`} />
                   <p className={`font-bold text-sm block ${activeTab === tab.id ? 'text-gray-900 dark:text-white' : 'text-gray-500 dark:text-slate-400'}`}>{tab.label}</p>
-                  <p className="text-[10px] text-gray-400 dark:text-slate-500 font-medium">{tab.sub}</p>
+                  <p className="text-xs text-gray-400 dark:text-slate-500 font-medium">{tab.sub}</p>
                 </button>
               ))}
             </div>
 
             {/* Dynamic Form Area */}
-            <div className="bg-white dark:bg-slate-800 rounded-3xl shadow-xl shadow-indigo-100/50 dark:shadow-none border border-indigo-50 dark:border-white/5 overflow-hidden transition-all">
+            <div className="bg-card rounded-3xl shadow-xl dark:shadow-none border border-indigo-50 dark:border-white/5 overflow-hidden transition-all">
               <div className={`h-1.5 w-full ${activeTab === 'global' ? 'bg-indigo-600' : activeTab === 'department' ? 'bg-amber-600' : activeTab === 'status' ? 'bg-emerald-600' : activeTab === 'version' ? 'bg-blue-600' : 'bg-rose-600'}`} />
           <div className="p-8">
             <div className="flex justify-between items-center mb-8">
@@ -913,7 +902,7 @@ export function Notifications({ defaultView }: { defaultView?: 'composer' | 'loc
                 {activeTab === 'department' && '🏢 Departmental Circular'}
                 {activeTab === 'status' && '🛡️ Status Targeted Alert'}
                 {activeTab === 'version' && '📦 Version Specific Deployment'}
-                {activeTab === 'user' && '👤 Direct Personal Message'}
+                {activeTab === 'user' && '👤 Direct One student Message'}
               </h3>
               <button onClick={() => setShowTemplates(!showTemplates)} className="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-white/5 px-3 py-1.5 rounded-lg transition-colors">
                 {showTemplates ? 'CLOSE TEMPLATES' : 'USE TEMPLATE'}
@@ -924,7 +913,7 @@ export function Notifications({ defaultView }: { defaultView?: 'composer' | 'loc
               <div className="mb-8 p-6 bg-gray-50 dark:bg-slate-900 rounded-2xl border-2 border-dashed border-gray-200 dark:border-white/10">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {templates.map(t => (
-                    <button key={t.id} onClick={() => handleLoadTemplate(t)} className="p-3 bg-white dark:bg-slate-800 border border-gray-200 dark:border-white/10 rounded-xl text-left hover:border-indigo-400 transition-all">
+                    <button key={t.id} onClick={() => handleLoadTemplate(t)} className="p-3 bg-card border border-gray-200 dark:border-white/10 rounded-xl text-left hover:border-indigo-400 transition-all">
                       <p className="font-bold text-gray-800 dark:text-slate-200 text-sm truncate">{t.name}</p>
                       <p className="text-xs text-gray-500 dark:text-slate-500 truncate">{t.title}</p>
                     </button>
@@ -937,22 +926,22 @@ export function Notifications({ defaultView }: { defaultView?: 'composer' | 'loc
             <div className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="md:col-span-2">
-                  <label className="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Notification Title</label>
+                  <label className="block text-xs font-bold text-gray-400 first-letter:uppercase mb-2">Notification Title</label>
                   <input type="text" value={title} onChange={e => setTitle(e.target.value)} className="w-full border-gray-200 dark:border-white/10 rounded-xl bg-gray-50 dark:bg-slate-900 p-4 text-sm font-semibold text-slate-900 dark:text-white" placeholder="e.g. Maintenance Alert" />
                 </div>
                 <div className="md:col-span-2">
-                  <label className="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Message Content</label>
+                  <label className="block text-xs font-bold text-gray-400 first-letter:uppercase mb-2">Message Content</label>
                   <textarea rows={4} value={message} onChange={e => setMessage(e.target.value)} className="w-full border-gray-200 dark:border-white/10 rounded-xl bg-gray-50 dark:bg-slate-900 p-4 text-sm text-slate-900 dark:text-white" placeholder="Write message..." />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Link (URL)</label>
+                  <label className="block text-xs font-bold text-gray-400 first-letter:uppercase mb-2">Link (URL)</label>
                   <div className="relative">
                     <LinkIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                     <input type="url" value={url} onChange={e => setUrl(e.target.value)} className="w-full border-gray-200 dark:border-white/10 rounded-xl bg-gray-50 dark:bg-slate-900 p-4 pl-12 text-sm text-slate-900 dark:text-white" placeholder="https://..." />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Schedule (Optional)</label>
+                  <label className="block text-xs font-bold text-gray-400 first-letter:uppercase mb-2">Schedule (Optional)</label>
                   <div className="relative">
                     <Clock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                     <input type="datetime-local" value={scheduledAt} onChange={e => setScheduledAt(e.target.value)} className="w-full border-gray-200 dark:border-white/10 rounded-xl bg-gray-50 dark:bg-slate-900 p-4 pl-12 text-sm text-slate-900 dark:text-white" />
@@ -961,7 +950,7 @@ export function Notifications({ defaultView }: { defaultView?: 'composer' | 'loc
 
                 {activeTab === 'department' && (
                   <div className="md:col-span-2">
-                    <label className="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Target Dept</label>
+                    <label className="block text-xs font-bold text-gray-400 first-letter:uppercase mb-2">Target Dept</label>
                     <select value={targetDepartment} onChange={e => setTargetDepartment(e.target.value)} className="w-full border-gray-200 dark:border-white/10 rounded-xl bg-amber-50 dark:bg-amber-500/5 p-4 text-sm font-bold text-slate-900 dark:text-white">
                       <option value="">Select...</option>
                       {departments.map(d => <option key={d} value={d}>{d}</option>)}
@@ -971,7 +960,7 @@ export function Notifications({ defaultView }: { defaultView?: 'composer' | 'loc
 
                 {activeTab === 'status' && (
                   <div className="md:col-span-2">
-                    <label className="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">User Status</label>
+                    <label className="block text-xs font-bold text-gray-400 first-letter:uppercase mb-2">User Status</label>
                     <select value={targetStatus} onChange={e => setTargetStatus(e.target.value)} className="w-full border-gray-200 dark:border-white/10 rounded-xl bg-emerald-50 dark:bg-emerald-500/5 p-4 text-sm font-bold text-slate-900 dark:text-white">
                       <option value="">Select...</option>
                       {statuses.map(s => <option key={s} value={s}>{s}</option>)}
@@ -981,7 +970,7 @@ export function Notifications({ defaultView }: { defaultView?: 'composer' | 'loc
 
                 {activeTab === 'version' && (
                   <div className="md:col-span-2">
-                    <label className="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">App Version</label>
+                    <label className="block text-xs font-bold text-gray-400 first-letter:uppercase mb-2">App Version</label>
                     <select value={targetVersion} onChange={e => setTargetVersion(e.target.value)} className="w-full border-gray-200 dark:border-white/10 rounded-xl bg-blue-50 dark:bg-blue-500/5 p-4 text-sm font-bold text-slate-900 dark:text-white">
                       <option value="">Select...</option>
                       <option value="legacy">Legacy (None)</option>
@@ -992,22 +981,22 @@ export function Notifications({ defaultView }: { defaultView?: 'composer' | 'loc
 
                 {activeTab === 'user' && (
                   <div className="md:col-span-2">
-                    <label className="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">User UUID</label>
-                    <input type="text" value={targetUserId} onChange={e => setTargetUserId(e.target.value)} className="w-full border-gray-200 dark:border-white/10 rounded-xl bg-rose-50 dark:bg-rose-500/5 p-4 text-sm font-mono text-slate-900 dark:text-white" placeholder="UUID..." />
+                    <label className="block text-xs font-bold text-gray-400 first-letter:uppercase mb-2">User UUID</label>
+                    <input type="text" value={targetUserId} onChange={e => setTargetUserId(e.target.value)} className="w-full border-gray-200 dark:border-white/10 rounded-xl bg-rose-50 dark:bg-rose-500/5 p-4 text-sm tabular-nums text-slate-900 dark:text-white" placeholder="UUID..." />
                   </div>
                 )}
               </div>
 
               <div className="flex gap-4 pt-4">
                 <button onClick={() => sendNotification(activeTab)} disabled={loading} className={`flex-1 p-4 rounded-2xl text-white font-bold text-lg shadow-lg transition-all flex items-center justify-center gap-3 disabled:opacity-50 ${
-                  activeTab === 'global' ? 'bg-indigo-600 hover:bg-indigo-700 shadow-indigo-200' :
-                  activeTab === 'department' ? 'bg-amber-600 hover:bg-amber-700 shadow-amber-200' :
-                  activeTab === 'status' ? 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-200' :
-                  activeTab === 'version' ? 'bg-blue-600 hover:bg-blue-700 shadow-blue-200' :
-                  'bg-rose-600 hover:bg-rose-700 shadow-rose-200'
+                  activeTab === 'global' ? 'bg-indigo-600 hover:bg-indigo-700 ' :
+                  activeTab === 'department' ? 'bg-amber-600 hover:bg-amber-700 ' :
+                  activeTab === 'status' ? 'bg-emerald-600 hover:bg-emerald-700 ' :
+                  activeTab === 'version' ? 'bg-blue-600 hover:bg-blue-700 ' :
+                  'bg-rose-600 hover:bg-rose-700 '
                 }`}>
                   <Send className="w-5 h-5" />
-                  {loading ? 'Processing...' : 'Deploy Alert'}
+                  {loading ? 'Processing...' : 'Send'}
                 </button>
                 <button onClick={handleSaveTemplate} className="bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-slate-300 p-4 rounded-2xl hover:bg-gray-200 dark:hover:bg-slate-600 transition-colors">
                   <BookmarkPlus className="w-6 h-6" />
@@ -1020,7 +1009,7 @@ export function Notifications({ defaultView }: { defaultView?: 'composer' | 'loc
 
       {/* History Sidebar */}
       <div className="w-full lg:w-96 space-y-6">
-        <div className="bg-white dark:bg-slate-800 rounded-3xl border border-gray-200 dark:border-white/5 overflow-hidden flex flex-col h-[750px] shadow-sm">
+        <div className="bg-card rounded-3xl border border-gray-200 dark:border-white/5 overflow-hidden flex flex-col h-[750px] shadow-sm">
           <div className="p-6 border-b border-gray-100 dark:border-white/5 flex items-center justify-between bg-gray-50/50 dark:bg-slate-900/50">
             <div className="flex items-center gap-3">
               <History className="w-5 h-5 text-indigo-500" />
@@ -1059,17 +1048,17 @@ export function Notifications({ defaultView }: { defaultView?: 'composer' | 'loc
                   <div className="flex flex-wrap items-center gap-2 mb-3">
                     <div className="flex items-center bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-100 dark:border-emerald-500/20 rounded-md px-1.5 py-0.5">
                       <ShieldCheck className="w-3 h-3 text-emerald-600 dark:text-emerald-400 mr-1" />
-                      <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400">{n.stats?.success || 0}</span>
+                      <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400">{n.stats?.success || 0}</span>
                     </div>
                     <div className="flex items-center bg-rose-50 dark:bg-rose-500/10 border border-rose-100 dark:border-rose-500/20 rounded-md px-1.5 py-0.5">
                       <Users className="w-3 h-3 text-rose-600 dark:text-rose-400 mr-1" />
-                      <span className="text-[10px] font-bold text-rose-700 dark:text-rose-400">{n.stats?.failed || 0}</span>
+                      <span className="text-xs font-bold text-rose-700 dark:text-rose-400">{n.stats?.failed || 0}</span>
                     </div>
-                    <span className="text-[8px] px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-slate-700 text-indigo-600 dark:text-slate-400 font-black uppercase tracking-wider">
+                    <span className="text-xs px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-slate-700 text-indigo-600 dark:text-slate-400 font-bold first-letter:uppercase ">
                       {n.alert_key?.split('_')[0] || 'Direct'}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between text-[9px] text-gray-400 font-bold uppercase tracking-widest">
+                  <div className="flex items-center justify-between text-xs text-gray-400 font-bold first-letter:uppercase ">
                     <span>{new Date(n.trigger_at).toLocaleDateString()}</span>
                     <span>{new Date(n.trigger_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                   </div>

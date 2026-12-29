@@ -61,7 +61,7 @@ export function FacultyAssignmentsModeration() {
         notes: 'Approved via Admin Panel',
       });
       if (error) throw error;
-      toast.success('Submission approved and database updated!');
+      toast.success('Approved');
       fetchSubmissions();
     } catch (err: any) {
       toast.error(`Approval error: ${err.message}`);
@@ -79,7 +79,7 @@ export function FacultyAssignmentsModeration() {
         .update({ status: 'REJECTED', admin_notes: notes, updated_at: new Date().toISOString() })
         .eq('id', id);
       if (error) throw error;
-      toast.success('Submission rejected.');
+      toast.success('Rejected');
       fetchSubmissions();
     } catch (err: any) {
       toast.error(`Rejection error: ${err.message}`);
@@ -92,10 +92,8 @@ export function FacultyAssignmentsModeration() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-card p-6 rounded-lg shadow-sm border border-slate-200 dark:border-slate-700">
         <div>
-          <h1 className="text-2xl font-semibold text-foreground">Faculty Course Assignment Proofs</h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Review crowd-sourced faculty assignment requests submitted by students with screenshot proof.
-          </p>
+          <h1 className="page-title">Proofs Moderation</h1>
+          <p className="page-sub">Students tell us who teaches a section, with a screenshot</p>
         </div>
         <div className="flex items-center gap-3">
           <button
@@ -140,7 +138,7 @@ export function FacultyAssignmentsModeration() {
                 <div className="flex justify-between items-start">
                   <div>
                     <span
-                      className={`text-[10px] font-semibold px-2.5 py-1 rounded-full uppercase tracking-wider ${
+                      className={`text-xs font-semibold px-2.5 py-1 rounded-full first-letter:uppercase ${
                         sub.submission_type === 'ENROLLED'
                           ? 'bg-primary/10 text-primary dark:bg-blue-900/30 dark:text-primary'
                           : 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400'
@@ -175,7 +173,7 @@ export function FacultyAssignmentsModeration() {
                 )}
 
                 <div>
-                  <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Target Assignments</p>
+                  <p className="text-xs font-bold text-slate-500 first-letter:uppercase mb-2">Sections</p>
                   <div className="flex flex-wrap gap-2">
                     {sub.assignments.map((item, idx) => (
                       <span
@@ -183,7 +181,7 @@ export function FacultyAssignmentsModeration() {
                         className="inline-flex items-center gap-1.5 px-3 py-1 bg-slate-100 dark:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold rounded-lg"
                       >
                         <span>{item.course_code} Sec {item.section_number}</span>
-                        <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded ${
+                        <span className={`text-xs font-semibold px-1.5 py-0.5 rounded ${
                           (item.session_type || 'Theory').toLowerCase() === 'lab'
                             ? 'bg-primary/10 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300'
                             : 'bg-primary/10 text-cyan-800 dark:bg-cyan-900/40 dark:text-cyan-300'
@@ -201,7 +199,7 @@ export function FacultyAssignmentsModeration() {
                     onClick={() => setSelectedScreenshot(sub.screenshot_url)}
                     className="flex items-center gap-2 px-3 py-1.5 bg-primary/10 dark:bg-indigo-950/40 text-primary dark:text-primary hover:bg-primary/10 rounded-xl text-xs font-bold transition"
                   >
-                    <ImageIcon className="w-4 h-4" /> View Portal Proof Screenshot
+                    <ImageIcon className="w-4 h-4" /> See the screenshot
                   </button>
                 </div>
               </div>
@@ -210,7 +208,7 @@ export function FacultyAssignmentsModeration() {
                 <div className="pt-4 border-t border-slate-100 dark:border-slate-700 space-y-3">
                   <input
                     type="text"
-                    placeholder="Rejection reason (if rejecting)..."
+                    placeholder="Reason, if you reject it"
                     value={rejectionNotes[sub.id] || ''}
                     onChange={(e) => setRejectionNotes({ ...rejectionNotes, [sub.id]: e.target.value })}
                     className="w-full text-xs px-3 py-2 bg-background border border-slate-200 dark:border-slate-700 rounded-xl"
@@ -219,9 +217,9 @@ export function FacultyAssignmentsModeration() {
                     <button
                       disabled={processingId === sub.id}
                       onClick={() => handleApprove(sub.id)}
-                      className="flex-1 flex items-center justify-center gap-2 py-2 bg-primary hover:bg-primary/90 text-white rounded-xl text-xs font-bold transition disabled:opacity-50"
+                      className="flex-1 flex items-center justify-center gap-2 py-2 bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl text-xs font-bold transition disabled:opacity-50"
                     >
-                      <CheckCircle className="w-4 h-4" /> Approve & Update DB
+                      <CheckCircle className="w-4 h-4" /> Approve
                     </button>
                     <button
                       disabled={processingId === sub.id}

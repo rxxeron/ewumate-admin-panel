@@ -175,7 +175,7 @@ export function TutorialsManager() {
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
-            className="fixed top-6 right-6 z-[100] bg-primary text-white px-5 py-3 rounded-lg shadow-xl text-sm font-semibold"
+            className="fixed top-6 right-6 z-[100] bg-primary text-primary-foreground px-5 py-3 rounded-lg shadow-xl text-sm font-semibold"
           >
             {toastMsg}
           </motion.div>
@@ -185,19 +185,12 @@ export function TutorialsManager() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold text-foreground flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-purple-500/10 flex items-center justify-center">
-              <PlayCircle className="w-5 h-5 text-purple-400" />
-            </div>
-            Tutorials Manager
-          </h1>
-          <p className="text-muted-foreground text-sm mt-1">
-            Manage tutorial videos displayed in the EWUmate app
-          </p>
+          <h1 className="page-title">Tutorials</h1>
+          <p className="page-sub">Videos shown in Help and tutorials in the app</p>
         </div>
         <button
           onClick={openAdd}
-          className="flex items-center gap-2 px-5 py-2.5 bg-purple-600 hover:bg-purple-500 text-white rounded-xl text-sm font-bold transition-all shadow-lg shadow-purple-500/20 hover:shadow-purple-500/30"
+          className="flex items-center gap-2 px-5 py-2.5 bg-purple-600 hover:bg-purple-500 text-white rounded-xl text-sm font-bold transition-all shadow-lg "
         >
           <Plus className="w-4 h-4" />
           Add Tutorial
@@ -213,7 +206,7 @@ export function TutorialsManager() {
           { label: 'Categories', value: new Set(tutorials.map(t => t.category)).size, color: 'text-purple-400' },
         ].map(s => (
           <div key={s.label} className="bg-card/50 border border-border rounded-lg p-4">
-            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">{s.label}</p>
+            <p className="text-xs font-bold text-slate-400 first-letter:uppercase ">{s.label}</p>
             <p className={`text-3xl font-semibold mt-1 ${s.color}`}>{s.value}</p>
           </div>
         ))}
@@ -237,7 +230,7 @@ export function TutorialsManager() {
               <thead>
                 <tr className="border-b border-border">
                   {['Order', 'Thumbnail', 'Title & Category', 'URL', 'Status', 'Actions'].map(h => (
-                    <th key={h} className="px-4 py-3 text-left text-[10px] font-semibold text-slate-400 uppercase tracking-wider">{h}</th>
+                    <th key={h} className="px-4 py-3 text-left text-xs font-semibold text-slate-400 first-letter:uppercase ">{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -279,7 +272,7 @@ export function TutorialsManager() {
                         )}
                         <div>
                           <p className="text-sm font-semibold text-foreground line-clamp-2">{t.title}</p>
-                          <span className="inline-block mt-1 px-2 py-0.5 rounded-md text-[9px] font-bold tracking-wide bg-purple-100 dark:bg-purple-500/10 text-purple-600 dark:text-purple-400">
+                          <span className="inline-block mt-1 px-2 py-0.5 rounded-md text-xs font-bold bg-purple-100 dark:bg-purple-500/10 text-purple-600 dark:text-purple-400">
                             {t.category}
                           </span>
                         </div>
@@ -293,7 +286,7 @@ export function TutorialsManager() {
                       </a>
                     </td>
                     <td className="px-4 py-3">
-                      <span className={`inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wide ${
+                      <span className={`inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold first-letter:uppercase ${
                         t.is_active ? 'bg-green-100 dark:bg-green-500/10 text-green-600 dark:text-green-400' : 'bg-slate-100 dark:bg-slate-700 text-slate-400'
                       }`}>
                         {t.is_active ? 'Active' : 'Hidden'}
@@ -358,7 +351,7 @@ export function TutorialsManager() {
               <div className="space-y-4">
                 {/* Title */}
                 <div>
-                  <label className="block text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1.5">Title *</label>
+                  <label className="block text-xs font-bold text-muted-foreground first-letter:uppercase mb-1.5">Title *</label>
                   <input
                     value={form.title}
                     onChange={e => setForm(f => ({ ...f, title: e.target.value }))}
@@ -369,7 +362,7 @@ export function TutorialsManager() {
 
                 {/* YouTube URL */}
                 <div>
-                  <label className="block text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1.5">YouTube URL *</label>
+                  <label className="block text-xs font-bold text-muted-foreground first-letter:uppercase mb-1.5">YouTube URL *</label>
                   <input
                     value={form.youtube_url}
                     onChange={e => setForm(f => ({ ...f, youtube_url: e.target.value }))}
@@ -386,7 +379,7 @@ export function TutorialsManager() {
 
                 {/* Description */}
                 <div>
-                  <label className="block text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1.5">Description</label>
+                  <label className="block text-xs font-bold text-muted-foreground first-letter:uppercase mb-1.5">Description</label>
                   <textarea
                     value={form.description ?? ''}
                     onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
@@ -399,7 +392,7 @@ export function TutorialsManager() {
                 {/* Category + Order */}
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1.5">Category</label>
+                    <label className="block text-xs font-bold text-muted-foreground first-letter:uppercase mb-1.5">Category</label>
                     <select
                       value={form.category}
                       onChange={e => setForm(f => ({ ...f, category: e.target.value }))}
@@ -409,7 +402,7 @@ export function TutorialsManager() {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1.5">Display Order</label>
+                    <label className="block text-xs font-bold text-muted-foreground first-letter:uppercase mb-1.5">Display Order</label>
                     <input
                       type="number"
                       value={form.display_order}

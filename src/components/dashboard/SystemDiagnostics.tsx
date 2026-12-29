@@ -1,16 +1,18 @@
 import React, { useState } from 'react';
 import { supabase } from '../../lib/supabase';
-import { RefreshCcw, Zap, ShieldCheck, Clock, Mail } from 'lucide-react';
+import { CircleAlert, CircleCheck, CircleDashed } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { cn } from '../../lib/utils';
+
+const NOT_CHECKED = 'Not checked yet';
 
 export function SystemDiagnostics() {
   const [isCheckingHealth, setIsCheckingHealth] = useState(false);
   const [infraStatus, setInfraStatus] = useState({
-    scraper: 'Pending Diagnostics',
-    azure: 'Pending Diagnostics',
-    db: 'Pending Diagnostics',
-    broadcaster: 'Pending Diagnostics'
+    scraper: NOT_CHECKED,
+    azure: NOT_CHECKED,
+    db: NOT_CHECKED,
+    broadcaster: NOT_CHECKED
   });
   const [infraColors, setInfraColors] = useState({
     scraper: 'bg-slate-300 dark:bg-white/10 text-slate-400',
@@ -21,7 +23,7 @@ export function SystemDiagnostics() {
 
   const checkInfrastructureHealth = async () => {
     setIsCheckingHealth(true);
-    const toastId = toast.loading('Running system diagnostics...');
+    const toastId = toast.loading('Checking the system');
     
     let hasFailures = false;
 
@@ -32,17 +34,17 @@ export function SystemDiagnostics() {
       const endDb = performance.now();
       const latency = endDb - startDb;
       
-      let status = 'Optimized';
+      let status = 'Working';
       let color = 'bg-emerald-500 text-white';
       if (error) {
         hasFailures = true;
-        status = 'Error';
+        status = 'Has a problem';
         color = 'bg-destructive text-destructive-foreground';
       } else if (latency > 1000) {
-        status = 'Lagging';
+        status = 'Slow';
         color = 'bg-amber-500 text-white';
       } else if (latency > 300) {
-        status = 'Operational';
+        status = 'Working';
         color = 'bg-emerald-600 text-white';
       }
       
@@ -50,7 +52,7 @@ export function SystemDiagnostics() {
       setInfraColors(prev => ({ ...prev, db: color }));
     } catch {
       hasFailures = true;
-      setInfraStatus(prev => ({ ...prev, db: 'Offline' }));
+      setInfraStatus(prev => ({ ...prev, db: 'Not answering' }));
       setInfraColors(prev => ({ ...prev, db: 'bg-destructive text-destructive-foreground' }));
     }
 
@@ -60,16 +62,16 @@ export function SystemDiagnostics() {
         body: { action: 'portal_sync', semester: 'PING', preview: true }
       });
       if (!res.error) {
-        setInfraStatus(prev => ({ ...prev, scraper: 'Healthy', azure: 'Live' }));
+        setInfraStatus(prev => ({ ...prev, scraper: 'Working', azure: 'Working' }));
         setInfraColors(prev => ({ ...prev, scraper: 'bg-emerald-500 text-white', azure: 'bg-emerald-500 text-white' }));
       } else {
         hasFailures = true;
-        setInfraStatus(prev => ({ ...prev, scraper: 'Issues', azure: 'Down' }));
+        setInfraStatus(prev => ({ ...prev, scraper: 'Has a problem', azure: 'Not answering' }));
         setInfraColors(prev => ({ ...prev, scraper: 'bg-destructive text-destructive-foreground', azure: 'bg-destructive text-destructive-foreground' }));
       }
     } catch {
       hasFailures = true;
-      setInfraStatus(prev => ({ ...prev, scraper: 'Offline', azure: 'Offline' }));
+      setInfraStatus(prev => ({ ...prev, scraper: 'Not answering', azure: 'Not answering' }));
       setInfraColors(prev => ({ ...prev, scraper: 'bg-destructive text-destructive-foreground', azure: 'bg-destructive text-destructive-foreground' }));
     }
 
@@ -79,74 +81,50 @@ export function SystemDiagnostics() {
         body: { ping: true }
       });
       if (!error) {
-        setInfraStatus(prev => ({ ...prev, broadcaster: 'Idle' }));
+        setInfraStatus(prev => ({ ...prev, broadcaster: 'Ready' }));
         setInfraColors(prev => ({ ...prev, broadcaster: 'bg-slate-400 text-white' }));
       } else {
         hasFailures = true;
-        setInfraStatus(prev => ({ ...prev, broadcaster: 'Issues' }));
+        setInfraStatus(prev => ({ ...prev, broadcaster: 'Has a problem' }));
         setInfraColors(prev => ({ ...prev, broadcaster: 'bg-destructive text-destructive-foreground' }));
       }
     } catch {
       hasFailures = true;
-      setInfraStatus(prev => ({ ...prev, broadcaster: 'Offline' }));
+      setInfraStatus(prev => ({ ...prev, broadcaster: 'Not answering' }));
       setInfraColors(prev => ({ ...prev, broadcaster: 'bg-destructive text-destructive-foreground' }));
     }
 
     setIsCheckingHealth(false);
     if (hasFailures) {
-      toast.error('Diagnostics completed with service issues.', { id: toastId });
+      toast.error('Something is not working. See the list.', { id: toastId });
     } else {
-      toast.success('Diagnostics completed: all systems healthy!', { id: toastId });
+      toast.success('Everything is working', { id: toastId });
     }
   };
 
+  const services = [['Portal scraper', infraStatus.scraper, infraColors.scraper], ['Azure', infraStatus.azure, infraColors.azure], ['Database', infraStatus.db, infraColors.db], ['Broadcaster', infraStatus.broadcaster, infraColors.broadcaster]];
   return (
     <>
-      <div className="flex flex-col sm:flex-row justify-between gap-4 items-start sm:items-center mb-8">
-        <div>
-          <h3 className="text-lg font-semibold tracking-tight text-foreground">System Infrastructure</h3>
-          <p className="text-xs font-bold text-muted-foreground   mt-0.5">Diagnostics & Cloud Telemetry</p>
-        </div>
-        <button 
-          onClick={checkInfrastructureHealth}
-          disabled={isCheckingHealth}
-          className={cn(
-            "text-xs font-semibold px-4 py-2.5 rounded-lg transition-all   flex items-center gap-2 border",
-            isCheckingHealth 
-              ? "bg-muted text-muted-foreground border-border cursor-not-allowed"
-              : "bg-primary/10 hover:bg-primary/20 text-primary border-primary/20 shadow-sm"
-          )}
-        >
-          {isCheckingHealth ? (
-            <>
-              <RefreshCcw className="w-3.5 h-3.5 animate-spin" />
-              Running...
-            </>
-          ) : (
-            'Run Diagnostics'
-          )}
+      <div className="flex items-center justify-between gap-3 mb-4">
+        <h2 className="font-semibold text-[17px]">System diagnostics</h2>
+        <button onClick={checkInfrastructureHealth} disabled={isCheckingHealth} className="text-sm font-semibold text-primary hover:underline disabled:opacity-60">
+          {isCheckingHealth ? 'Checking' : 'Check now'}
         </button>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        {[
-          { label: 'Portal Scraper', status: infraStatus.scraper, icon: Zap, color: infraColors.scraper },
-          { label: 'Azure Core', status: infraStatus.azure, icon: ShieldCheck, color: infraColors.azure },
-          { label: 'Cloud DB', status: infraStatus.db, icon: Clock, color: infraColors.db },
-          { label: 'Broadcaster', status: infraStatus.broadcaster, icon: Mail, color: infraColors.broadcaster }
-        ].map((sys, i) => (
-          <div key={i} className="p-4 bg-muted/50 rounded-lg border flex items-center justify-between group hover:bg-card hover:border-primary/30 transition-all">
-            <div className="flex items-center gap-4">
-              <div className="p-2 rounded-lg bg-background shadow-sm group-hover:scale-110 transition-transform">
-                <sys.icon className="w-5 h-5 text-foreground" />
-              </div>
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        {services.map(([label, status, color]) => {
+          const bad = color.includes('destructive'), unknown = status === NOT_CHECKED;
+          const Icon = unknown ? CircleDashed : bad ? CircleAlert : CircleCheck;
+          return (
+            <div key={label} className="flex items-start gap-2.5">
+              <Icon className={cn('w-5 h-5 shrink-0', unknown ? 'text-muted-foreground' : bad ? 'text-destructive' : 'text-emerald-600 dark:text-emerald-300')} />
               <div>
-                <h4 className="text-xs font-semibold text-foreground">{sys.label}</h4>
-                <p className="text-xs font-bold text-muted-foreground  ">{sys.status}</p>
+                <div className="font-semibold text-[15px] leading-5">{label}</div>
+                <div className="text-[13px] text-muted-foreground">{status}</div>
               </div>
             </div>
-            <div className={cn("w-2 h-2 rounded-full", sys.color)} />
-          </div>
-        ))}
+          );
+        })}
       </div>
     </>
   );

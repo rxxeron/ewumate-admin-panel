@@ -165,11 +165,8 @@ export function Donations() {
     <div className="space-y-6 max-w-6xl mx-auto">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 px-2">
         <div>
-          <h2 className="text-3xl font-bold text-foreground tracking-tight flex items-center gap-3">
-            <Heart className="w-8 h-8 text-primary fill-pink-500" />
-            Developer Support Contributions
-          </h2>
-          <p className="text-muted-foreground mt-1">Verify and manage donations/contributions from students to support server costs.</p>
+          <h1 className="page-title">Developer Support</h1>
+          <p className="page-sub">Check each payment before you approve it</p>
         </div>
         
         <button
@@ -186,16 +183,16 @@ export function Donations() {
         if (monthlyTotals.length === 0) return null;
         return (
           <div className="bg-card rounded-3xl p-6 border border-gray-100 dark:border-border shadow-sm space-y-4">
-            <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-2">
-              <Heart className="w-4 h-4 text-primary fill-pink-500 animate-pulse" />
+            <h3 className="text-xs font-bold text-muted-foreground first-letter:uppercase flex items-center gap-2">
+              <Heart className="w-4 h-4 text-primary fill-pink-500 " />
               Monthly Contribution Support
             </h3>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
               {monthlyTotals.map((item, idx) => (
-                <div key={idx} className="bg-background/50 p-4 rounded-lg border border-border shadow-inner">
-                  <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">{item.month}</p>
+                <div key={idx} className="bg-background/50 p-4 rounded-lg border border-border ">
+                  <p className="text-xs font-bold text-muted-foreground first-letter:uppercase ">{item.month}</p>
                   <p className="text-xl font-semibold text-primary mt-1">{item.total.toLocaleString()} BDT</p>
-                  <p className="text-[10px] text-muted-foreground font-semibold mt-1">From {item.count} contribution{item.count !== 1 ? 's' : ''}</p>
+                  <p className="text-xs text-muted-foreground font-semibold mt-1">From {item.count} contribution{item.count !== 1 ? 's' : ''}</p>
                 </div>
               ))}
             </div>
@@ -216,13 +213,13 @@ export function Donations() {
           />
         </div>
         <div className="flex items-center gap-2">
-          <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider block whitespace-nowrap">Status:</label>
+          <label className="text-xs font-bold text-muted-foreground first-letter:uppercase block whitespace-nowrap">Status:</label>
           <select 
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
             className="w-full border border-border rounded-lg shadow-sm px-4 py-2.5 dark:bg-slate-800 dark:text-white outline-none focus:ring-2 focus:ring-ring text-sm font-bold transition-all"
           >
-            <option value="all">All Contributions</option>
+            <option value="all">All payments</option>
             <option value="pending">Pending Verification</option>
             <option value="approved">Approved</option>
             <option value="rejected">Rejected</option>
@@ -233,15 +230,15 @@ export function Donations() {
       {loading ? (
         <div className="flex flex-col items-center justify-center p-20 gap-4">
           <div className="animate-spin rounded-full h-10 w-10 border-4 border-pink-500 border-t-transparent"></div>
-          <p className="text-muted-foreground font-bold text-xs uppercase ">Synchronizing Records...</p>
+          <p className="text-muted-foreground font-bold text-xs first-letter:uppercase ">Loading payments</p>
         </div>
       ) : filteredDonations.length === 0 ? (
         <div className="bg-card rounded-3xl shadow-sm border border-gray-100 dark:border-border p-16 text-center">
           <div className="bg-muted w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6">
             <Heart className="h-10 w-10 text-gray-300 dark:text-slate-700" />
           </div>
-          <h3 className="text-xl font-bold text-foreground">No Contributions Found</h3>
-          <p className="mt-2 text-gray-500 dark:text-slate-500 text-sm max-w-xs mx-auto">No developer support contributions match your filters.</p>
+          <h3 className="text-xl font-bold text-foreground">No payments</h3>
+          <p className="mt-2 text-gray-500 dark:text-slate-500 text-sm max-w-xs mx-auto">No payment matches.</p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -263,10 +260,10 @@ export function Donations() {
                 >
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-3 mb-2">
-                      <span className={`px-2 py-0.5 text-[10px] font-semibold rounded-md border ${getStatusColor(donation.status)} uppercase tracking-wider`}>
+                      <span className={`px-2 py-0.5 text-xs font-semibold rounded-md border ${getStatusColor(donation.status)} first-letter:uppercase `}>
                         {donation.status}
                       </span>
-                      <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+                      <span className="text-xs font-bold text-muted-foreground first-letter:uppercase ">
                         {new Date(donation.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
                       </span>
                     </div>
@@ -275,12 +272,12 @@ export function Donations() {
                       <span className="text-gray-300 dark:text-slate-600">|</span>
                       <span className="font-bold text-primary">{donation.amount ? `${donation.amount} BDT` : 'Amount Unspecified'}</span>
                       <span className="text-gray-300 dark:text-slate-600">|</span>
-                      <span className="text-xs font-mono bg-muted px-2 py-0.5 rounded font-bold text-gray-600 dark:text-slate-400">TrxID: {donation.transaction_id}</span>
+                      <span className="text-xs tabular-nums bg-muted px-2 py-0.5 rounded font-bold text-gray-600 dark:text-slate-400">TrxID: {donation.transaction_id}</span>
                     </p>
                     <div className="flex items-center gap-2 mt-1.5">
                       <User className="w-3.5 h-3.5 text-primary" />
                       <span className="text-xs font-bold text-gray-600 dark:text-slate-400">{donation.profiles?.full_name || 'Anonymous'}</span>
-                      <span className="text-[10px] text-muted-foreground font-mono">({donation.profiles?.student_id || 'N/A'})</span>
+                      <span className="text-xs text-muted-foreground tabular-nums">({donation.profiles?.student_id || 'N/A'})</span>
                     </div>
                   </div>
                   
@@ -299,13 +296,13 @@ export function Donations() {
                       {/* Control buttons */}
                       <div className="flex flex-wrap items-center justify-between gap-4 p-4 bg-muted/50 rounded-lg border border-border dark:border-border">
                         <div className="space-y-1">
-                          <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider block">Action Verification Controls</span>
-                          <p className="text-xs text-muted-foreground font-medium">Accept or reject this support transaction after verifying on bank statement.</p>
+                          <span className="text-xs font-semibold text-muted-foreground first-letter:uppercase block">Your decision</span>
+                          <p className="text-xs text-muted-foreground font-medium">Match the transaction ID with your bKash or Nagad statement first.</p>
                         </div>
                         <div className="flex items-center gap-3">
                           <button 
                             onClick={() => updateStatus(donation.id, 'approved')}
-                            className="bg-primary hover:bg-primary text-white font-bold text-xs py-2 px-4 rounded-xl shadow flex items-center gap-1.5 transition-all"
+                            className="bg-primary hover:bg-primary text-primary-foreground font-bold text-xs py-2 px-4 rounded-xl shadow flex items-center gap-1.5 transition-all"
                           >
                             <CheckCircle2 className="w-4 h-4" /> Approve
                           </button>
@@ -327,7 +324,7 @@ export function Donations() {
                       {/* Info grid */}
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div className="space-y-4">
-                          <label className="text-[10px] font-semibold text-primary dark:text-primary uppercase tracking-wider block">Contribution Metadata</label>
+                          <label className="text-xs font-semibold text-primary dark:text-primary first-letter:uppercase block">Payment</label>
                           <div className="bg-card p-5 rounded-lg border border-border shadow-sm divide-y divide-gray-100 dark:divide-white/5 space-y-3">
                             <div className="flex justify-between items-center pt-3 text-sm">
                               <span className="text-muted-foreground font-medium">Sender Info / Acc Name:</span>
@@ -339,7 +336,7 @@ export function Donations() {
                             </div>
                             <div className="flex justify-between items-center pt-3 text-sm">
                               <span className="text-muted-foreground font-medium">Transaction ID / Reference:</span>
-                              <span className="font-mono font-bold dark:text-white">{donation.transaction_id}</span>
+                              <span className="tabular-nums font-bold dark:text-white">{donation.transaction_id}</span>
                             </div>
                             <div className="flex justify-between items-center pt-3 text-sm">
                               <span className="text-muted-foreground font-medium">Amount Submitted:</span>
@@ -354,7 +351,7 @@ export function Donations() {
 
                         {/* Screenshot area */}
                         <div className="flex flex-col items-center justify-center">
-                          <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-3 block">Screenshot Receipt</span>
+                          <span className="text-xs font-semibold text-muted-foreground first-letter:uppercase mb-3 block">Screenshot Receipt</span>
                           {donation.screenshot_url && donation.screenshot_url !== 'None' ? (
                             <button 
                               type="button"
@@ -367,7 +364,7 @@ export function Donations() {
                               <img 
                                 src={donation.screenshot_url} 
                                 alt="Receipt Screenshot" 
-                                className="object-contain w-full h-full group-hover:scale-105 transition-transform" 
+                                className="object-contain w-full h-full transition-transform" 
                               />
                               <div className="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity text-white text-xs font-bold gap-1.5">
                                 <Eye className="w-4 h-4" /> View Full Size
@@ -403,7 +400,7 @@ export function Donations() {
             <div className="flex justify-between items-center pb-2 border-b border-border">
               <div className="flex items-center gap-2.5">
                 <Eye className="w-5 h-5 text-primary" />
-                <h4 className="font-bold text-base text-foreground">Contribution Receipt Proof</h4>
+                <h4 className="font-bold text-base text-foreground">Receipt</h4>
               </div>
               <div className="flex items-center gap-2">
                 <a

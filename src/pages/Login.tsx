@@ -29,7 +29,7 @@ export function Login() {
             await supabase.auth.signOut();
             localStorage.removeItem('ewumate_admin_auth');
             if (isMounted) {
-              setError('Access Denied: This console is restricted to authorized administrators only.');
+              setError('This account is not an admin of EWUmate.');
             }
           }
         }
@@ -71,7 +71,7 @@ export function Login() {
         if (!adminRecord) {
           await supabase.auth.signOut();
           localStorage.removeItem('ewumate_admin_auth');
-          setError('Access Denied: This console is restricted to authorized administrators only.');
+          setError('This account is not an admin of EWUmate.');
           setLoading(false);
           return;
         }
@@ -94,84 +94,29 @@ export function Login() {
     setLoading(false);
   };
 
+  const field = 'w-full h-12 px-4 rounded-xl border border-input bg-background text-[15px] text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-ring';
   return (
-    <div className="min-h-screen bg-slate-950 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-indigo-900 via-slate-950 to-black flex flex-col justify-center py-12 sm:px-6 lg:px-8 relative overflow-hidden">
-      {/* Decorative background elements */}
-      <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/20 rounded-full blur-[128px] pointer-events-none"></div>
-      <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-primary/20 rounded-full blur-[128px] pointer-events-none"></div>
+    <div className="min-h-screen bg-background flex items-center justify-center p-5">
+      <div className="w-full max-w-sm">
+        <img src="/logo.png" alt="" className="w-20 h-20 rounded-2xl mx-auto" />
+        <h1 className="page-title text-center mt-5">EWUmate Admin</h1>
+        <p className="page-sub text-center">Sign in with your admin account</p>
 
-      <div className="sm:mx-auto sm:w-full sm:max-w-md relative z-10">
-        <div className="flex justify-center flex-col items-center">
-          <div className="w-20 h-20 rounded-lg overflow-hidden shadow-xl shadow-sm/50 mb-4 ring-2 ring-white/10 transform -rotate-3 transition-transform hover:rotate-0 duration-300">
-            <img src="/logo.png" alt="EWUMate Logo" className="w-full h-full object-cover" />
-          </div>
-          <h2 className="text-center text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-fuchsia-400 drop-shadow-sm">
-            EWUMate Admin
-          </h2>
-          <p className="mt-2 text-center text-sm text-indigo-200 font-medium tracking-wider uppercase">
-            Secure Mission Control
-          </p>
-        </div>
-      </div>
-
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md relative z-10 transition-all duration-500 hover:scale-[1.01]">
-        <div className="bg-slate-900/60 backdrop-blur-xl py-8 px-4 shadow-[0_0_40px_-15px_rgba(79,70,229,0.5)] border border-slate-700/50 sm:rounded-lg sm:px-10">
-          <form className="space-y-6" onSubmit={handleLogin}>
-            <div>
-              <label className="block text-sm font-semibold text-indigo-300 mb-1 tracking-wide">Email Command</label>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={e => setEmail(e.target.value)}
-                placeholder="commander@ewumate.com"
-                className="w-full px-4 py-3 bg-slate-950/60 border border-slate-700 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all shadow-inner"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-semibold text-indigo-300 mb-1 tracking-wide">Access Key</label>
-              <input
-                type="password"
-                required
-                value={password}
-                onChange={e => setPassword(e.target.value)}
-                placeholder="••••••••••••"
-                className="w-full px-4 py-3 bg-slate-950/60 border border-slate-700 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all shadow-inner"
-              />
-            </div>
-
-            {error && (
-              <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-lg text-red-400 text-sm font-medium animate-shake">
-                {error}
-              </div>
-            )}
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full flex justify-center py-3.5 px-4 border border-transparent rounded-lg shadow-lg text-sm font-bold text-white bg-gradient-to-r from-indigo-500 via-indigo-600 to-blue-600 hover:from-indigo-600 hover:to-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-300 transform active:scale-95 disabled:opacity-50"
-            >
-              {loading ? (
-                <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-              ) : (
-                'Authorize & Launch'
-              )}
-            </button>
-          </form>
-
-          <div className="mt-6 flex items-center justify-between">
-            <span className="border-b border-slate-700 w-1/5 lg:w-1/4"></span>
-            <span className="text-xs text-center text-slate-500 uppercase font-semibold tracking-wider">or verify with</span>
-            <span className="border-b border-slate-700 w-1/5 lg:w-1/4"></span>
-          </div>
-
-          <div className="mt-6">
-            <button
-              onClick={handleGoogleLogin}
-              disabled={loading}
-              className="w-full flex items-center justify-center gap-3 px-4 py-3 border border-slate-700 rounded-lg shadow-sm text-sm font-semibold text-slate-200 bg-slate-800/40 hover:bg-slate-800/80 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200"
-            >
+        <form className="mt-7 space-y-4" onSubmit={handleLogin}>
+          <label className="block">
+            <span className="block text-sm font-medium mb-1.5">Email</span>
+            <input type="email" required autoComplete="username" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" className={field.replace('bg-background', 'bg-card')} />
+          </label>
+          <label className="block">
+            <span className="block text-sm font-medium mb-1.5">Password</span>
+            <input type="password" required autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Enter your password" className={field.replace('bg-background', 'bg-card')} />
+          </label>
+          {error && <p role="alert" className="text-sm font-medium text-destructive">{error}</p>}
+          <button type="submit" disabled={loading} className="w-full h-12 rounded-xl bg-primary text-primary-foreground text-[15px] font-semibold disabled:opacity-60">
+            {loading ? 'Signing in' : 'Sign in'}
+          </button>
+        </form>
+        <button onClick={handleGoogleLogin} disabled={loading} className="mt-3 w-full h-12 rounded-xl bg-secondary text-[15px] font-semibold flex items-center justify-center gap-2.5 disabled:opacity-60">
               <svg className="w-5 h-5" viewBox="0 0 24 24">
                 <path
                   fill="currentColor"
@@ -190,10 +135,8 @@ export function Login() {
                   d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
                 />
               </svg>
-              <span>Single Sign-On (Google)</span>
-            </button>
-          </div>
-        </div>
+          Continue with Google
+        </button>
       </div>
     </div>
   );

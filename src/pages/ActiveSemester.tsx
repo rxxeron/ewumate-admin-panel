@@ -122,7 +122,7 @@ export function ActiveSemester() {
     if (error) {
       toast.error(`Failed to update ${track}: ` + error.message);
     } else {
-      toast.success(`${track} milestone dates & config synchronized!`);
+      toast.success(`${track} saved`);
       // Update only the saved track in state so unsaved edits in the other track are preserved.
       setTracks(prev => prev.map(t => (t.track === track ? { ...t, ...payload } : t)));
     }
@@ -132,28 +132,15 @@ export function ActiveSemester() {
   if (loading) return (
     <div className="flex flex-col items-center justify-center h-64 space-y-4">
       <RefreshCw className="w-8 h-8 text-primary animate-spin" />
-      <p className="text-slate-400 font-bold text-[10px] uppercase tracking-wider animate-pulse">Synchronizing semester tracks...</p>
+      <p className="text-slate-400 font-bold text-xs first-letter:uppercase ">Loading semesters</p>
     </div>
   );
 
   return (
     <div className="space-y-8 animate-in fade-in duration-700">
-      <div className="bg-slate-900 dark:bg-indigo-950 rounded-lg sm:rounded-[2.5rem] p-6 sm:p-10 text-white shadow-2xl relative overflow-hidden group transition-colors duration-500">
-        <div className="absolute top-0 right-0 p-10 opacity-10 group-hover:rotate-12 transition-transform duration-700">
-           <Calendar className="w-48 h-48" />
-        </div>
-        <div className="relative z-10">
-          <div className="flex items-center gap-4 mb-4">
-            <div className="p-3 bg-white/10 backdrop-blur-md rounded-lg border border-border">
-              <Calendar className="w-8 h-8 text-primary" />
-            </div>
-            <h2 className="text-2xl sm:text-4xl font-semibold tracking-tight">Active Semester & Milestone Engine</h2>
-          </div>
-          <p className="text-indigo-100/70 max-w-xl text-sm font-medium leading-relaxed">
-            Configure current and upcoming semester codes, advising toggles, and critical academic countdown dates. 
-            These dates directly power the student mobile app routine countdowns, advising period locks, and final exam alerts.
-          </p>
-        </div>
+      <div>
+        <h1 className="page-title">Active Semester</h1>
+        <p className="page-sub">These dates run the countdowns, reminders and grade entry in every student’s app</p>
       </div>
 
       {tracks.length === 0 ? (
@@ -162,7 +149,7 @@ export function ActiveSemester() {
              <AlertCircle className="w-6 h-6 text-primary shrink-0" />
           </div>
           <div>
-            <h3 className="text-amber-900 dark:text-primary font-semibold tracking-tight">No Tracks Configured</h3>
+            <h3 className="text-amber-900 dark:text-primary font-semibold tracking-tight">No semesters yet</h3>
             <p className="text-primary/70 dark:text-primary/70 text-sm font-medium mt-1">
               Navigate to the <Link to="/academic-data" className="font-semibold text-amber-900 dark:text-primary underline">Global Data</Link> quadrant to initialize your academic tracks.
             </p>
@@ -180,7 +167,7 @@ export function ActiveSemester() {
             >
               <div>
                 <div className="flex items-center justify-between mb-6">
-                  <span className="px-4 py-1.5 bg-primary/10 dark:bg-primary/10 text-primary dark:text-primary rounded-full text-[10px] font-semibold uppercase tracking-wider border border-primary/20 dark:border-primary/20">
+                  <span className="px-4 py-1.5 bg-primary/10 dark:bg-primary/10 text-primary dark:text-primary rounded-full text-xs font-semibold first-letter:uppercase border border-primary/20 dark:border-primary/20">
                     {t.track.replace('_', ' ')}
                   </span>
                   <div className="p-2 bg-muted rounded-xl text-slate-400 dark:text-slate-600 group-hover:text-primary transition-colors">
@@ -192,7 +179,7 @@ export function ActiveSemester() {
                   {/* Semester Codes */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-2 ml-1">Current Semester</label>
+                      <label className="block text-xs font-semibold text-muted-foreground first-letter:uppercase mb-2 ml-1">Current Semester</label>
                       <input
                         type="text"
                         value={localValues[t.track]?.current || ''}
@@ -203,12 +190,12 @@ export function ActiveSemester() {
                         className="w-full px-4 py-3 bg-background border border-border rounded-lg focus:ring-2 focus:ring-ring focus:border-primary outline-none transition-all font-semibold text-foreground placeholder:text-muted-foreground text-sm"
                         placeholder="e.g. Summer 2026"
                       />
-                      <span className="text-[9px] text-muted-foreground mt-1 ml-1 block font-mono">
+                      <span className="text-xs text-muted-foreground mt-1 ml-1 block tabular-nums">
                         Table: courses_{cleanSemesterCode(localValues[t.track]?.current || '')}
                       </span>
                     </div>
                     <div>
-                      <label className="block text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-2 ml-1">Next Semester</label>
+                      <label className="block text-xs font-semibold text-muted-foreground first-letter:uppercase mb-2 ml-1">Next Semester</label>
                       <input
                         type="text"
                         value={localValues[t.track]?.next || ''}
@@ -219,7 +206,7 @@ export function ActiveSemester() {
                         className="w-full px-4 py-3 bg-background border border-border rounded-lg focus:ring-2 focus:ring-ring focus:border-primary outline-none transition-all font-semibold text-foreground placeholder:text-muted-foreground text-sm"
                         placeholder="e.g. Fall 2026"
                       />
-                      <span className="text-[9px] text-muted-foreground mt-1 ml-1 block font-mono">
+                      <span className="text-xs text-muted-foreground mt-1 ml-1 block tabular-nums">
                         Table: courses_{cleanSemesterCode(localValues[t.track]?.next || '')}
                       </span>
                     </div>
@@ -239,11 +226,11 @@ export function ActiveSemester() {
                       }`}
                      >
                         <div>
-                          <div className={`text-[10px] font-semibold uppercase tracking-wider mb-0.5 ${
+                          <div className={`text-xs font-semibold first-letter:uppercase mb-0.5 ${
                             localValues[t.track]?.isAdvisingOpen ? 'text-primary' : 'text-muted-foreground'
-                          }`}>Advising Assistant</div>
+                          }`}>Advising</div>
                           <div className="text-xs font-bold text-foreground">
-                            {localValues[t.track]?.isAdvisingOpen ? 'OPEN TO STUDENTS' : 'LOCKED / CLOSED'}
+                            {localValues[t.track]?.isAdvisingOpen ? 'Open' : 'Closed'}
                           </div>
                         </div>
                         <div className={`w-10 h-5 rounded-full relative transition-colors ${
@@ -267,11 +254,11 @@ export function ActiveSemester() {
                       }`}
                      >
                         <div>
-                          <div className={`text-[10px] font-semibold uppercase tracking-wider mb-0.5 ${
+                          <div className={`text-xs font-semibold first-letter:uppercase mb-0.5 ${
                             localValues[t.track]?.isNextSemesterOpen ? 'text-primary' : 'text-muted-foreground'
-                          }`}>Next Semester Routine</div>
+                          }`}>Next semester screen</div>
                           <div className="text-xs font-bold text-foreground">
-                            {localValues[t.track]?.isNextSemesterOpen ? 'VISIBLE IN APP' : 'HIDDEN FROM APP'}
+                            {localValues[t.track]?.isNextSemesterOpen ? 'Shown' : 'Hidden'}
                           </div>
                         </div>
                         <div className={`w-10 h-5 rounded-full relative transition-colors ${
@@ -293,7 +280,7 @@ export function ActiveSemester() {
                     >
                       <div className="flex items-center gap-2">
                         <Clock className="w-4 h-4 text-primary" />
-                        <span>Academic Milestone Dates (Student App Countdowns)</span>
+                        <span>Dates</span>
                       </div>
                       {expandedDates[t.track] ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                     </button>
@@ -309,7 +296,7 @@ export function ActiveSemester() {
                           {/* Classes Range */}
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
-                              <label className="block text-[10px] font-semibold text-muted-foreground uppercase mb-1">Classes Start Date</label>
+                              <label className="block text-xs font-semibold text-muted-foreground first-letter:uppercase mb-1">Classes start</label>
                               <input
                                 type="date"
                                 value={localValues[t.track]?.classesStartDate || ''}
@@ -321,7 +308,7 @@ export function ActiveSemester() {
                               />
                             </div>
                             <div>
-                              <label className="block text-[10px] font-semibold text-muted-foreground uppercase mb-1">Classes End Date</label>
+                              <label className="block text-xs font-semibold text-muted-foreground first-letter:uppercase mb-1">Classes end</label>
                               <input
                                 type="date"
                                 value={localValues[t.track]?.classesEndDate || ''}
@@ -337,7 +324,7 @@ export function ActiveSemester() {
                           {/* Advising Range */}
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
-                              <label className="block text-[10px] font-semibold text-muted-foreground uppercase mb-1">Advising Window Start</label>
+                              <label className="block text-xs font-semibold text-muted-foreground first-letter:uppercase mb-1">Advising starts</label>
                               <input
                                 type="date"
                                 value={localValues[t.track]?.advisingStartDate || ''}
@@ -349,7 +336,7 @@ export function ActiveSemester() {
                               />
                             </div>
                             <div>
-                              <label className="block text-[10px] font-semibold text-muted-foreground uppercase mb-1">Advising Window End</label>
+                              <label className="block text-xs font-semibold text-muted-foreground first-letter:uppercase mb-1">Advising ends</label>
                               <input
                                 type="date"
                                 value={localValues[t.track]?.advisingEndDate || ''}
@@ -365,7 +352,7 @@ export function ActiveSemester() {
                           {/* Final Exams Range */}
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
-                              <label className="block text-[10px] font-semibold text-muted-foreground uppercase mb-1">Final Exam Start</label>
+                              <label className="block text-xs font-semibold text-muted-foreground first-letter:uppercase mb-1">Final exams start</label>
                               <input
                                 type="date"
                                 value={localValues[t.track]?.finalExamStart || ''}
@@ -377,7 +364,7 @@ export function ActiveSemester() {
                               />
                             </div>
                             <div>
-                              <label className="block text-[10px] font-semibold text-muted-foreground uppercase mb-1">Final Exam End</label>
+                              <label className="block text-xs font-semibold text-muted-foreground first-letter:uppercase mb-1">Final exams end</label>
                               <input
                                 type="date"
                                 value={localValues[t.track]?.finalExamEnd || ''}
@@ -393,7 +380,7 @@ export function ActiveSemester() {
                           {/* Grade Submission & Upcoming */}
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
-                              <label className="block text-[10px] font-semibold text-muted-foreground uppercase mb-1">Grade Submission Deadline</label>
+                              <label className="block text-xs font-semibold text-muted-foreground first-letter:uppercase mb-1">Grades due</label>
                               <input
                                 type="date"
                                 value={localValues[t.track]?.gradeSubmissionDeadline || ''}
@@ -405,7 +392,7 @@ export function ActiveSemester() {
                               />
                             </div>
                             <div>
-                              <label className="block text-[10px] font-semibold text-muted-foreground uppercase mb-1">Upcoming Term Classes Start</label>
+                              <label className="block text-xs font-semibold text-muted-foreground first-letter:uppercase mb-1">Next classes start</label>
                               <input
                                 type="date"
                                 value={localValues[t.track]?.upcomingClassesStartDate || ''}
@@ -427,10 +414,10 @@ export function ActiveSemester() {
               <button
                 onClick={() => updateSemester(t.track)}
                 disabled={saving === t.track}
-                className="w-full mt-6 flex items-center justify-center gap-3 bg-primary text-white py-3.5 rounded-lg font-semibold text-xs uppercase hover:bg-primary/90 disabled:opacity-50 transition-all shadow-md"
+                className="w-full mt-6 flex items-center justify-center gap-3 bg-primary text-primary-foreground py-3.5 rounded-lg font-semibold text-xs first-letter:uppercase hover:bg-primary/90 disabled:opacity-50 transition-all shadow-md"
               >
                 {saving === t.track ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-                {saving === t.track ? 'Synchronizing Track...' : 'Sync Configuration & Milestone Dates'}
+                {saving === t.track ? 'Synchronizing Track...' : 'Save'}
               </button>
             </motion.div>
           ))}

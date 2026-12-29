@@ -74,7 +74,7 @@ function getOutcomeMeta(job: AdvisingSniperJob) {
     return {
       key: 'armed' as const,
       label: 'Burst Active',
-      badgeClass: 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30 animate-pulse',
+      badgeClass: 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30 ',
       icon: Crosshair,
     };
   }
@@ -465,12 +465,9 @@ export function AdvisingSniper() {
       {/* Header + Global Feature Switch */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2.5">
-            <Crosshair className="w-6 h-6 text-primary" />
-            Advising Sniper
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Monitor sniper users, course preferences, combinations, enrollment outcomes, and control feature availability.
+          <h1 className="page-title">Advising Sniper</h1>
+          <p className="page-sub">
+            Students who asked EWUmate to register for them
           </p>
         </div>
 
@@ -490,7 +487,7 @@ export function AdvisingSniper() {
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
           >
             <ExternalLink className="w-3.5 h-3.5" />
-            Advanced Locks
+            Screen locks
           </Link>
         </div>
       </div>
@@ -560,7 +557,7 @@ export function AdvisingSniper() {
               </h2>
               <span
                 className={cn(
-                  'px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full border',
+                  'px-2 py-0.5 text-xs font-bold first-letter:uppercase rounded-full border',
                   featureEnabled
                     ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
                     : 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30'
@@ -598,28 +595,28 @@ export function AdvisingSniper() {
       {/* KPI Summary Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-card border border-border rounded-2xl p-4">
-          <p className="text-xs font-medium text-muted-foreground">Total Sniper Users</p>
+          <p className="text-xs font-medium text-muted-foreground">Students</p>
           <p className="text-2xl font-bold text-foreground mt-1">{stats.total}</p>
-          <p className="text-[11px] text-muted-foreground mt-1">
+          <p className="text-xs text-muted-foreground mt-1">
             {stats.totalEnrolledCourses} total courses enrolled
           </p>
         </div>
         <div className="bg-card border border-border rounded-2xl p-4">
           <p className="text-xs font-medium text-emerald-600 dark:text-emerald-400">Succeeded</p>
           <p className="text-2xl font-bold text-foreground mt-1">{stats.succeeded}</p>
-          <p className="text-[11px] text-muted-foreground mt-1">
+          <p className="text-xs text-muted-foreground mt-1">
             {stats.total > 0 ? `${Math.round((stats.succeeded / stats.total) * 100)}% success rate` : 'No runs yet'}
           </p>
         </div>
         <div className="bg-card border border-border rounded-2xl p-4">
           <p className="text-xs font-medium text-indigo-600 dark:text-indigo-400">Armed / Running</p>
           <p className="text-2xl font-bold text-foreground mt-1">{stats.armed}</p>
-          <p className="text-[11px] text-muted-foreground mt-1">Waiting or actively bursting</p>
+          <p className="text-xs text-muted-foreground mt-1">Waiting or running now</p>
         </div>
         <div className="bg-card border border-border rounded-2xl p-4">
           <p className="text-xs font-medium text-rose-600 dark:text-rose-400">Failed</p>
           <p className="text-2xl font-bold text-foreground mt-1">{stats.failed}</p>
-          <p className="text-[11px] text-muted-foreground mt-1">Timeout, invalid creds, or full</p>
+          <p className="text-xs text-muted-foreground mt-1">Out of time, wrong password or full</p>
         </div>
       </div>
 
@@ -671,11 +668,11 @@ export function AdvisingSniper() {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-border bg-muted/40 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <tr className="border-b border-border bg-muted/40 text-xs font-semibold first-letter:uppercase text-muted-foreground">
                 <th className="py-3 px-4">Student</th>
                 <th className="py-3 px-4">Outcome</th>
                 <th className="py-3 px-4">Enrolled Courses</th>
-                <th className="py-3 px-4">Config & Tiers</th>
+                <th className="py-3 px-4">Choices</th>
                 <th className="py-3 px-4">Schedule & Last Run</th>
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
@@ -702,10 +699,10 @@ export function AdvisingSniper() {
                         <div className="font-semibold text-foreground">
                           {job.profile?.full_name || 'Unknown Student'}
                         </div>
-                        <div className="font-mono text-[11px] text-primary mt-0.5">
+                        <div className="tabular-nums text-xs text-primary mt-0.5">
                           {job.student_id}
                         </div>
-                        <div className="text-[11px] text-muted-foreground mt-0.5">
+                        <div className="text-xs text-muted-foreground mt-0.5">
                           {[
                             job.profile?.program_code || job.profile?.department_name,
                             job.credits_completed != null ? `${job.credits_completed} cr` : null,
@@ -719,14 +716,14 @@ export function AdvisingSniper() {
                       <td className="py-3.5 px-4 align-top">
                         <span
                           className={cn(
-                            'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border',
+                            'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border',
                             meta.badgeClass
                           )}
                         >
                           <OutcomeIcon className="w-3.5 h-3.5" />
                           {meta.label}
                         </span>
-                        <div className="flex items-center gap-1.5 mt-1.5 text-[10px] text-muted-foreground">
+                        <div className="flex items-center gap-1.5 mt-1.5 text-xs text-muted-foreground">
                           {job.anti_bot_stealth ? (
                             <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
                               <Shield className="w-3 h-3" /> Stealth
@@ -747,7 +744,7 @@ export function AdvisingSniper() {
                             {enrolledEntries.map(([code, info]) => (
                               <span
                                 key={code}
-                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 font-mono text-[11px]"
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 tabular-nums text-xs"
                               >
                                 {code}
                                 {info?.section ? `·S${info.section}` : ''}
@@ -757,7 +754,7 @@ export function AdvisingSniper() {
                         )}
                       </td>
 
-                      {/* Config & Tiers */}
+                      {/* Choices */}
                       <td className="py-3.5 px-4 align-top text-muted-foreground">
                         <div>
                           <span className="font-semibold text-foreground">{prefCount}</span> target
@@ -767,13 +764,13 @@ export function AdvisingSniper() {
                           <span className="font-semibold text-foreground">{comboCount}</span> combo
                           tier{comboCount === 1 ? '' : 's'}
                         </div>
-                        <div className="mt-0.5 text-[10px]">
+                        <div className="mt-0.5 text-xs">
                           {(job.logs || []).length} log line{(job.logs || []).length === 1 ? '' : 's'}
                         </div>
                       </td>
 
                       {/* Schedule & Last Run */}
-                      <td className="py-3.5 px-4 align-top text-[11px] text-muted-foreground">
+                      <td className="py-3.5 px-4 align-top text-xs text-muted-foreground">
                         <div>
                           <span className="font-medium text-foreground">Target:</span>{' '}
                           {formatDateTime(job.scheduled_time)}
@@ -870,12 +867,12 @@ export function AdvisingSniper() {
                   <h3 className="text-base font-bold text-foreground">
                     {selectedJob.profile?.full_name || 'Unknown Student'}
                   </h3>
-                  <span className="font-mono text-xs px-2 py-0.5 rounded bg-muted text-foreground">
+                  <span className="tabular-nums text-xs px-2 py-0.5 rounded bg-muted text-foreground">
                     {selectedJob.student_id}
                   </span>
                   <span
                     className={cn(
-                      'px-2 py-0.5 rounded-full text-[10px] font-bold border',
+                      'px-2 py-0.5 rounded-full text-xs font-bold border',
                       getOutcomeMeta(selectedJob).badgeClass
                     )}
                   >
@@ -960,7 +957,7 @@ export function AdvisingSniper() {
                           className="p-4 rounded-xl border border-emerald-500/25 bg-emerald-500/5"
                         >
                           <div className="flex items-center justify-between">
-                            <span className="font-mono font-bold text-sm text-foreground">
+                            <span className="tabular-nums font-bold text-sm text-foreground">
                               {code}
                             </span>
                             <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-bold">
@@ -978,7 +975,7 @@ export function AdvisingSniper() {
                             </p>
                           )}
                           {info?.section_id && (
-                            <p className="text-[11px] font-mono text-muted-foreground mt-1">
+                            <p className="text-xs tabular-nums text-muted-foreground mt-1">
                               Section ID: {info.section_id}
                             </p>
                           )}
@@ -1003,7 +1000,7 @@ export function AdvisingSniper() {
                           key={courseCode}
                           className="p-4 rounded-xl border border-border bg-muted/20"
                         >
-                          <div className="font-mono font-bold text-sm text-foreground mb-2">
+                          <div className="tabular-nums font-bold text-sm text-foreground mb-2">
                             {courseCode}
                           </div>
                           <div className="flex flex-wrap gap-2">
@@ -1017,12 +1014,12 @@ export function AdvisingSniper() {
                                   {item?.faculty || item?.faculty_name || 'Any'}
                                 </span>
                                 {item?.section && (
-                                  <span className="ml-1.5 font-mono text-primary">
+                                  <span className="ml-1.5 tabular-nums text-primary">
                                     Sec {item.section}
                                   </span>
                                 )}
                                 {item?.timing && (
-                                  <span className="ml-1.5 text-[11px] text-muted-foreground">
+                                  <span className="ml-1.5 text-xs text-muted-foreground">
                                     ({item.timing})
                                   </span>
                                 )}
@@ -1061,7 +1058,7 @@ export function AdvisingSniper() {
                               Tier {tier}
                             </span>
                             {isActiveTier && (
-                              <span className="px-2 py-0.5 rounded-full bg-primary/15 text-primary text-[10px] font-bold">
+                              <span className="px-2 py-0.5 rounded-full bg-primary/15 text-primary text-xs font-bold">
                                 Active Tier
                               </span>
                             )}
@@ -1073,20 +1070,20 @@ export function AdvisingSniper() {
                                 className="p-2.5 rounded-lg bg-card border border-border text-xs flex items-center justify-between gap-2"
                               >
                                 <div>
-                                  <span className="font-mono font-bold text-foreground">
+                                  <span className="tabular-nums font-bold text-foreground">
                                     {c.course_code}
                                   </span>
-                                  <span className="ml-1.5 text-primary font-mono">
+                                  <span className="ml-1.5 text-primary tabular-nums">
                                     Sec {c.section}
                                   </span>
                                   {c.faculty && (
-                                    <div className="text-[11px] text-muted-foreground">
+                                    <div className="text-xs text-muted-foreground">
                                       {c.faculty}
                                     </div>
                                   )}
                                 </div>
                                 {c.timing && (
-                                  <span className="text-[11px] text-muted-foreground text-right">
+                                  <span className="text-xs text-muted-foreground text-right">
                                     {c.timing}
                                   </span>
                                 )}
@@ -1104,7 +1101,7 @@ export function AdvisingSniper() {
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold text-muted-foreground">
-                      Execution Logs
+                      What happened
                     </span>
                     {(selectedJob.logs || []).length > 0 && (
                       <button
@@ -1125,7 +1122,7 @@ export function AdvisingSniper() {
                       No execution logs recorded.
                     </div>
                   ) : (
-                    <pre className="p-4 rounded-xl bg-slate-950 text-slate-200 font-mono text-[11px] leading-relaxed overflow-x-auto max-h-96">
+                    <pre className="p-4 rounded-xl bg-slate-950 text-slate-200 tabular-nums text-xs leading-relaxed overflow-x-auto max-h-96">
                       {(selectedJob.logs || []).join('\n')}
                     </pre>
                   )}
@@ -1157,7 +1154,7 @@ export function AdvisingSniper() {
                   </h3>
                   <p className="text-xs text-muted-foreground">
                     {notifyJob.profile?.full_name || 'Unknown Student'} ·{' '}
-                    <span className="font-mono">{notifyJob.student_id}</span>
+                    <span className="tabular-nums">{notifyJob.student_id}</span>
                   </p>
                 </div>
               </div>
@@ -1174,7 +1171,7 @@ export function AdvisingSniper() {
             <form onSubmit={handleSendNotification} className="p-6 space-y-4">
               {/* Quick Presets */}
               <div className="space-y-1.5">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <span className="text-xs font-semibold first-letter:uppercase text-muted-foreground">
                   Quick Presets
                 </span>
                 <div className="flex flex-wrap gap-2">
@@ -1187,7 +1184,7 @@ export function AdvisingSniper() {
                       );
                       setNotifLink('/advising-sniper');
                     }}
-                    className="px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20 text-[11px] font-semibold hover:bg-amber-500/20 transition-colors cursor-pointer"
+                    className="px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20 text-xs font-semibold hover:bg-amber-500/20 transition-colors cursor-pointer"
                   >
                     Credit / Time Mismatch (Turn Off Automation)
                   </button>
@@ -1200,7 +1197,7 @@ export function AdvisingSniper() {
                       );
                       setNotifLink('/advising-sniper');
                     }}
-                    className="px-2.5 py-1 rounded-lg bg-muted text-muted-foreground hover:text-foreground border border-border text-[11px] font-semibold transition-colors cursor-pointer"
+                    className="px-2.5 py-1 rounded-lg bg-muted text-muted-foreground hover:text-foreground border border-border text-xs font-semibold transition-colors cursor-pointer"
                   >
                     Disarmed Notice
                   </button>
@@ -1239,7 +1236,7 @@ export function AdvisingSniper() {
                   type="text"
                   value={notifLink}
                   onChange={(e) => setNotifLink(e.target.value)}
-                  className="w-full px-3 py-2 text-xs font-mono rounded-xl border border-border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  className="w-full px-3 py-2 text-xs tabular-nums rounded-xl border border-border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
                   placeholder="/advising-sniper"
                 />
               </div>

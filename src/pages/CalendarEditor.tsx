@@ -193,26 +193,21 @@ export function CalendarEditor() {
     <div className="space-y-8 animate-in fade-in duration-700">
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div>
-          <h2 className="text-3xl font-semibold text-foreground tracking-tight flex items-center gap-4">
-             <div className="p-3 bg-primary rounded-lg text-white shadow-lg shadow-sm dark:shadow-none">
-               <CalendarIcon className="w-6 h-6" />
-             </div>
-             Calendar Manager
-          </h2>
-          <p className="text-muted-foreground text-xs font-semibold uppercase  mt-2 ml-1">
-            Global Academic Timeline for <span className="text-primary dark:text-primary">{activeSemester || '...'}</span>
+          <h1 className="page-title">Academic Calendar</h1>
+          <p className="page-sub">
+            Holidays cancel that day’s class reminders in <span className="text-primary dark:text-primary">{activeSemester || '...'}</span>
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
           {tracks.length > 1 && (
-            <div className="flex flex-wrap bg-muted p-1.5 rounded-lg border border-slate-200 dark:border-border shadow-inner w-full sm:w-auto">
+            <div className="flex flex-wrap bg-muted p-1.5 rounded-lg border border-slate-200 dark:border-border w-full sm:w-auto">
               {tracks.map(t => (
                 <button
                   key={t.track}
                   onClick={() => setSelectedTrack(t.track)}
                   className={cn(
-                    "flex-1 sm:flex-none px-4 py-2 text-xs font-semibold uppercase tracking-wider rounded-xl transition-all",
+                    "flex-1 sm:flex-none px-4 py-2 text-xs font-semibold first-letter:uppercase rounded-xl transition-all",
                     selectedTrack === t.track 
                       ? 'bg-card text-primary dark:text-primary shadow-md' 
                       : 'text-muted-foreground hover:text-slate-600 dark:hover:text-slate-300'
@@ -226,17 +221,17 @@ export function CalendarEditor() {
           <button
             onClick={() => setShowAddForm(true)}
             disabled={!tableName || !!errorMsg}
-            className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3.5 bg-slate-900 dark:bg-primary text-white rounded-lg shadow-xl shadow-slate-200 dark:shadow-none hover:bg-slate-800 dark:hover:bg-primary/90 disabled:opacity-50 transition-all text-xs font-semibold uppercase tracking-wider"
+            className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3.5 bg-primary text-primary-foreground rounded-lg shadow-xl dark:shadow-none hover:bg-primary/90 dark:hover:bg-primary/90 disabled:opacity-50 transition-all text-xs font-semibold first-letter:uppercase "
           >
             <Plus className="w-4 h-4" />
-            Inject Event
+            Add event
           </button>
         </div>
       </div>
 
       {errorMsg && (
         <div className="bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 p-6 rounded-xl border border-rose-100 dark:border-rose-500/20 font-bold text-sm shadow-sm flex items-center gap-3">
-          <div className="w-2 h-2 rounded-full bg-rose-500 animate-pulse shrink-0" />
+          <div className="w-2 h-2 rounded-full bg-rose-500 shrink-0" />
           {errorMsg}
         </div>
       )}
@@ -259,12 +254,12 @@ export function CalendarEditor() {
               <div className="p-2 bg-primary/10 dark:bg-primary/10 rounded-xl">
                 <CalendarIcon className="w-5 h-5 text-primary dark:text-primary" />
               </div>
-              Inject Calendar Record
+              Add an event
             </h2>
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 <div>
-                  <label className="block text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 ml-1">Event Date {errors.date && <span className="text-rose-500 normal-case tracking-normal">({errors.date.message})</span>}</label>
+                  <label className="block text-xs font-semibold text-muted-foreground first-letter:uppercase mb-2 ml-1">Event Date {errors.date && <span className="text-rose-500 normal-case tracking-normal">({errors.date.message})</span>}</label>
                   <input
                     type="date"
                     required
@@ -273,7 +268,7 @@ export function CalendarEditor() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 ml-1">Event Title</label>
+                  <label className="block text-xs font-semibold text-muted-foreground first-letter:uppercase mb-2 ml-1">Event Title</label>
                   <input
                     type="text"
                     required
@@ -283,7 +278,7 @@ export function CalendarEditor() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 ml-1">Event Type</label>
+                  <label className="block text-xs font-semibold text-muted-foreground first-letter:uppercase mb-2 ml-1">Event Type</label>
                   <select
                     {...register('type')}
                     className="w-full px-5 py-4 bg-background border border-slate-100 dark:border-border rounded-lg focus:bg-white dark:focus:bg-slate-800 focus:ring-4 focus:ring-ring focus:border-indigo-500 outline-none transition-all font-semibold text-foreground appearance-none cursor-pointer"
@@ -294,7 +289,7 @@ export function CalendarEditor() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 ml-1">Target Track</label>
+                  <label className="block text-xs font-semibold text-muted-foreground first-letter:uppercase mb-2 ml-1">Who it is for</label>
                   <select
                     {...register('targetTrack')}
                     className="w-full px-5 py-4 bg-background border border-slate-100 dark:border-border rounded-lg focus:bg-white dark:focus:bg-slate-800 focus:ring-4 focus:ring-ring focus:border-indigo-500 outline-none transition-all font-semibold text-foreground appearance-none cursor-pointer"
@@ -309,7 +304,7 @@ export function CalendarEditor() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="flex items-center gap-3 px-8 py-4 bg-primary text-white rounded-lg hover:bg-primary/90 disabled:opacity-50 transition-all shadow-lg shadow-sm dark:shadow-none text-xs font-semibold uppercase tracking-wider"
+                  className="flex items-center gap-3 px-8 py-4 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:opacity-50 transition-all shadow-lg shadow-sm dark:shadow-none text-xs font-semibold first-letter:uppercase "
                 >
                   {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                   {saving ? 'Synchronizing...' : 'Save Matrix Record'}
@@ -326,10 +321,10 @@ export function CalendarEditor() {
           <table className="w-full">
             <thead className="bg-muted/50 border-b border-border">
               <tr>
-                <th className="px-6 sm:px-8 py-5 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">Date</th>
-                <th className="px-6 sm:px-8 py-5 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">Event & Context</th>
-                <th className="hidden sm:table-cell px-8 py-5 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">Classification</th>
-                <th className="px-6 sm:px-8 py-5 text-right text-xs font-semibold text-muted-foreground uppercase tracking-wider">Control</th>
+                <th className="px-6 sm:px-8 py-5 text-left text-xs font-semibold text-muted-foreground first-letter:uppercase ">Date</th>
+                <th className="px-6 sm:px-8 py-5 text-left text-xs font-semibold text-muted-foreground first-letter:uppercase ">Event</th>
+                <th className="hidden sm:table-cell px-8 py-5 text-left text-xs font-semibold text-muted-foreground first-letter:uppercase ">Type</th>
+                <th className="px-6 sm:px-8 py-5 text-right text-xs font-semibold text-muted-foreground first-letter:uppercase "></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-50 dark:divide-white/5">
@@ -337,7 +332,7 @@ export function CalendarEditor() {
                 <tr>
                   <td colSpan={4} className="px-8 py-24 text-center">
                     <Loader2 className="w-10 h-10 animate-spin mx-auto mb-4 text-primary dark:text-primary" />
-                    <p className="text-muted-foreground font-bold text-xs uppercase tracking-wider">Scanning academic timeline...</p>
+                    <p className="text-muted-foreground font-bold text-xs first-letter:uppercase ">Loading the calendar</p>
                   </td>
                 </tr>
               ) : events.length === 0 ? (
@@ -346,8 +341,8 @@ export function CalendarEditor() {
                     <div className="w-20 h-20 bg-muted rounded-3xl flex items-center justify-center mx-auto mb-6">
                        <CalendarIcon className="w-10 h-10 text-slate-200 dark:text-slate-700" />
                     </div>
-                    <h3 className="text-lg font-semibold text-foreground">No Records Found</h3>
-                    <p className="text-muted-foreground text-sm font-medium mt-2">The academic timeline for this quadrant is currently empty.</p>
+                    <h3 className="text-lg font-semibold text-foreground">No events yet</h3>
+                    <p className="text-muted-foreground text-sm font-medium mt-2">Add an event, or import the PDF in File Sync.</p>
                   </td>
                 </tr>
               ) : (
@@ -366,11 +361,11 @@ export function CalendarEditor() {
                     </td>
                     <td className="px-6 sm:px-8 py-6">
                       <div className="text-sm font-semibold text-foreground group-hover:tracking-tight transition-all">{evt.title}</div>
-                      <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mt-0.5">{evt.target_track}</div>
+                      <div className="text-xs font-semibold text-muted-foreground first-letter:uppercase mt-0.5">{evt.target_track}</div>
                     </td>
                     <td className="hidden sm:table-cell px-8 py-6">
                       <span className={cn(
-                        "inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider shadow-sm border",
+                        "inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold first-letter:uppercase shadow-sm border",
                         evt.type?.toLowerCase().includes('holiday') 
                           ? 'bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-100 dark:border-rose-500/20' 
                           : (evt.type?.toLowerCase().includes('exam') ? 'bg-primary/10 dark:bg-primary/10 text-primary dark:text-primary border-primary/20 dark:border-primary/20' : 'bg-primary/10 dark:bg-primary/10 text-primary dark:text-primary border-primary/20 dark:border-primary/20')

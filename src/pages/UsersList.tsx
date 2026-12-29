@@ -159,13 +159,10 @@ export function UsersList() {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-lg bg-primary/10 text-primary">
-              <User className="w-5 h-5" />
-            </div>
             <div>
-              <h2 className="text-2xl sm:text-3xl font-bold text-foreground tracking-tight">Student Directory</h2>
-              <p className="text-muted-foreground text-xs font-medium mt-0.5">
-                {totalUsers.toLocaleString()} registered students in database
+              <h1 className="page-title">Student Directory</h1>
+              <p className="page-sub">
+                {totalUsers.toLocaleString()} students
               </p>
             </div>
           </div>
@@ -188,7 +185,7 @@ export function UsersList() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
             type="text"
-            placeholder="Search student by name or ID..."
+            placeholder="Name or student ID"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-9 h-10"
@@ -240,16 +237,16 @@ export function UsersList() {
           <Table className="w-full">
             <thead className="bg-muted/50 border-b border-border">
               <tr>
-                <th className="px-6 py-3.5 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                <th className="px-6 py-3.5 text-left text-xs font-semibold text-muted-foreground first-letter:uppercase ">
                   Student
                 </th>
-                <th className="px-6 py-3.5 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                  Academic Program
+                <th className="px-6 py-3.5 text-left text-xs font-semibold text-muted-foreground first-letter:uppercase ">
+                  Programme
                 </th>
-                <th className="px-6 py-3.5 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                <th className="px-6 py-3.5 text-left text-xs font-semibold text-muted-foreground first-letter:uppercase ">
                   Standing
                 </th>
-                <th className="px-6 py-3.5 text-right text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                <th className="px-6 py-3.5 text-right text-xs font-semibold text-muted-foreground first-letter:uppercase ">
                   Status
                 </th>
               </tr>
@@ -260,14 +257,14 @@ export function UsersList() {
                   <td colSpan={4} className="px-6 py-12 text-center text-sm text-muted-foreground">
                     <div className="flex items-center justify-center gap-2">
                       <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-                      Loading student records...
+                      Loading students
                     </div>
                   </td>
                 </tr>
               ) : users.length === 0 ? (
                 <tr>
                   <td colSpan={4} className="px-6 py-12 text-center text-muted-foreground text-sm">
-                    No student records matching current filters.
+                    No student matches.
                   </td>
                 </tr>
               ) : (
@@ -281,17 +278,17 @@ export function UsersList() {
                       <div className="font-semibold text-sm text-foreground group-hover:text-primary transition-colors">
                         {u.full_name || 'Anonymous Student'}
                       </div>
-                      <div className="text-xs text-muted-foreground font-mono mt-0.5">{u.student_id}</div>
+                      <div className="text-xs text-muted-foreground tabular-nums mt-0.5">{u.student_id}</div>
                     </td>
                     <td className="px-6 py-4">
                       <div className="text-sm font-medium text-foreground">{u.program_code || '—'}</div>
                       <div className="text-xs text-muted-foreground">{u.department_name || 'General'}</div>
                     </td>
                     <td className="px-6 py-4">
-                      <div className="text-sm font-semibold text-foreground font-mono tabular-nums">
+                      <div className="text-sm font-semibold text-foreground tabular-nums tabular-nums">
                         CGPA: {u.cgpa ?? '0.00'}
                       </div>
-                      <div className="text-xs text-muted-foreground font-mono tabular-nums">
+                      <div className="text-xs text-muted-foreground tabular-nums tabular-nums">
                         Credits: {u.total_credits_earned ?? 0}
                       </div>
                     </td>
@@ -302,7 +299,7 @@ export function UsersList() {
                         </span>
                       ) : u.onboarding_status === 'course_history' ? (
                         <span className="inline-flex items-center gap-1 text-xs font-semibold text-sky-600 dark:text-sky-400 bg-sky-500/10 border border-sky-500/20 px-2.5 py-1 rounded-full">
-                          History In
+                          Courses added
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2.5 py-1 rounded-full">
