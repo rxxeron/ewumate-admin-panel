@@ -10,6 +10,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource/inter": "^6.0.1",
+    "@fontsource/sora": "^6.0.1",
     "@hookform/resolvers": "^5.9.1",
     "@radix-ui/react-dialog": "^1.1.23",
     "@supabase/supabase-js": "^2.101.1",

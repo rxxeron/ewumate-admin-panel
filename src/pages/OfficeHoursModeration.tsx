@@ -332,33 +332,26 @@ export function OfficeHoursModeration() {
       {/* Header Area */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 px-2">
         <div>
-          <h2 className="text-3xl font-semibold text-foreground tracking-tight flex items-center gap-4">
-            <div className="p-3 bg-gradient-to-tr from-cyan-500 to-indigo-500 rounded-lg text-white shadow-lg shadow-sm dark:shadow-sm/20">
-              <Clock className="w-6 h-6" />
-            </div>
-            Faculty Hours Moderation
-          </h2>
-          <p className="text-muted-foreground text-[10px] font-semibold uppercase  mt-2 ml-1">
-            Moderate crowdsourced office hour submissions and check proof verifications
-          </p>
+          <h1 className="page-title">Office Hours</h1>
+          <p className="page-sub">Compare the photo with the times the student typed</p>
         </div>
         
         <button
           onClick={() => fetchOfficeHours()}
-          className="flex items-center gap-2 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 text-xs font-bold uppercase tracking-wider rounded-xl transition-all border border-border dark:border-border shadow-sm active:scale-95"
+          className="flex items-center gap-2 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 text-xs font-bold first-letter:uppercase rounded-xl transition-all border border-border dark:border-border shadow-sm "
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-          Refresh Registry
+          Refresh
         </button>
       </div>
 
       {/* Summary Metrics */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { label: 'Pending Review', count: counts.pending, color: 'text-sky-500 dark:text-sky-400', bg: 'bg-sky-500/5 border-sky-500/10', glow: counts.pending > 0 },
-          { label: 'Active Slots', count: counts.approved, color: 'text-primary dark:text-primary', bg: 'bg-primary/5 border-primary/20' },
-          { label: 'Rejected Slots', count: counts.rejected, color: 'text-rose-500 dark:text-rose-400', bg: 'bg-rose-500/5 border-rose-500/10' },
-          { label: 'Total Submitted', count: counts.total, color: 'text-primary dark:text-primary', bg: 'bg-primary/5 border-primary/20' }
+          { label: 'To check', count: counts.pending, color: 'text-sky-500 dark:text-sky-400', bg: 'bg-sky-500/5 border-sky-500/10', glow: counts.pending > 0 },
+          { label: 'Live', count: counts.approved, color: 'text-primary dark:text-primary', bg: 'bg-primary/5 border-primary/20' },
+          { label: 'Rejected', count: counts.rejected, color: 'text-rose-500 dark:text-rose-400', bg: 'bg-rose-500/5 border-rose-500/10' },
+          { label: 'All', count: counts.total, color: 'text-primary dark:text-primary', bg: 'bg-primary/5 border-primary/20' }
         ].map((stat, i) => (
           <div 
             key={i} 
@@ -366,7 +359,7 @@ export function OfficeHoursModeration() {
               stat.glow ? 'ring-2 ring-sky-500/40 animate-pulse shadow-sky-500/5' : ''
             }`}
           >
-            <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">{stat.label}</span>
+            <span className="text-xs font-semibold text-muted-foreground first-letter:uppercase ">{stat.label}</span>
             <span className={`text-3xl font-semibold mt-2 tracking-tight ${stat.color}`}>{stat.count}</span>
             <div className={`absolute -right-2 -bottom-2 w-12 h-12 rounded-full ${stat.bg} pointer-events-none`} />
           </div>
@@ -375,31 +368,31 @@ export function OfficeHoursModeration() {
 
       {/* Drive Account Sync Metrics */}
       {officeHoursDrive && (
-        <div className="bg-white/70 dark:bg-slate-800/70 backdrop-blur-xl p-8 rounded-lg border border-border dark:border-border shadow-sm space-y-4">
+        <div className="bg-card p-8 rounded-lg border border-border dark:border-border shadow-sm space-y-4">
           <div className="flex justify-between items-center">
             <div>
               <h3 className="text-lg font-semibold text-foreground tracking-tight flex items-center gap-2">
                 <HardDrive className="w-5 h-5 text-primary" />
-                Office Hours Verification Storage Node
+                Storage for photos
               </h3>
-              <p className="text-muted-foreground text-[10px] font-semibold uppercase tracking-wider mt-0.5">
-                Segregated Google Drive Storage Account
+              <p className="text-muted-foreground text-xs font-semibold first-letter:uppercase mt-0.5">
+                Kept in its own Google Drive account
               </p>
             </div>
-            <span className={`px-2 py-1 rounded-md text-[9px] font-semibold uppercase tracking-wider border ${
+            <span className={`px-2 py-1 rounded-md text-xs font-semibold first-letter:uppercase border ${
               officeHoursDrive.is_active 
                 ? 'bg-primary/10 text-primary border-primary/20' 
                 : 'bg-rose-500/10 text-rose-400 border-rose-500/20'
             }`}>
-              {officeHoursDrive.is_active ? 'Active Node' : 'Inactive'}
+              {officeHoursDrive.is_active ? 'In use' : 'Inactive'}
             </span>
           </div>
 
           <div className="p-4 bg-background/40 border border-border rounded-lg flex flex-col gap-3">
             <div className="flex justify-between items-end">
               <div>
-                <span className="text-[10px] font-bold text-muted-foreground block truncate" title={officeHoursDrive.email}>
-                  Node: {officeHoursDrive.email}
+                <span className="text-xs font-bold text-muted-foreground block truncate" title={officeHoursDrive.email}>
+                  {officeHoursDrive.email}
                 </span>
                 <span className="text-xl font-semibold text-foreground mt-1">
                   {formatBytes(officeHoursDrive.used_bytes)} <span className="text-xs font-normal text-muted-foreground">used of</span> {formatBytes(officeHoursDrive.total_capacity_bytes)}
@@ -412,7 +405,7 @@ export function OfficeHoursModeration() {
 
             <div className="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
               <div 
-                className="h-full bg-gradient-to-r from-cyan-500 to-blue-500 transition-all duration-500" 
+                className="h-full bg-primary transition-all duration-500" 
                 style={{ width: `${Math.min((officeHoursDrive.used_bytes / officeHoursDrive.total_capacity_bytes) * 100, 100)}%` }}
               />
             </div>
@@ -421,27 +414,27 @@ export function OfficeHoursModeration() {
       )}
 
       {/* Advanced Filter Bar */}
-      <div className="bg-white/70 dark:bg-slate-800/70 backdrop-blur-xl p-6 rounded-lg border border-border dark:border-border shadow-sm space-y-6">
+      <div className="bg-card p-6 rounded-lg border border-border dark:border-border shadow-sm space-y-6">
         
         {/* Status Tabs */}
         <div className="flex flex-wrap gap-2 border-b border-border pb-4">
           {[
-            { id: 'pending', label: 'Pending Review', count: counts.pending },
-            { id: 'approved', label: 'Approved Directory', count: counts.approved },
-            { id: 'rejected', label: 'Rejected Queue', count: counts.rejected }
+            { id: 'pending', label: 'To check', count: counts.pending },
+            { id: 'approved', label: 'Approved', count: counts.approved },
+            { id: 'rejected', label: 'Rejected', count: counts.rejected }
           ].map(tab => (
             <button
               key={tab.id}
               onClick={() => setSelectedStatus(tab.id as any)}
-              className={`flex items-center gap-2.5 px-5 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider transition-all ${
+              className={`flex items-center gap-2.5 px-5 py-2.5 rounded-xl font-bold text-xs first-letter:uppercase transition-all ${
                 selectedStatus === tab.id
-                ? 'bg-primary text-black shadow-md shadow-sm/10 scale-102 font-semibold'
+                ? 'bg-primary text-primary-foreground shadow-md font-semibold'
                 : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-accent hover:text-accent-foreground'
               }`}
             >
               <span>{tab.label}</span>
-              <span className={`px-1.5 py-0.5 rounded-md text-[9px] font-semibold ${
-                selectedStatus === tab.id ? 'bg-black/20 text-black' : 'bg-muted text-muted-foreground'
+              <span className={`px-1.5 py-0.5 rounded-md text-xs font-semibold ${
+                selectedStatus === tab.id ? 'bg-white/20' : 'bg-muted text-muted-foreground'
               }`}>
                 {tab.count}
               </span>
@@ -470,16 +463,16 @@ export function OfficeHoursModeration() {
         {loading ? (
           <div className="bg-card rounded-lg border border-border dark:border-border p-24 flex flex-col items-center justify-center gap-4">
             <div className="animate-spin rounded-full h-10 w-10 border-4 border-cyan-500 border-t-transparent"></div>
-            <p className="text-muted-foreground font-semibold text-xs uppercase ">Loading submissions queue...</p>
+            <p className="text-muted-foreground font-semibold text-xs first-letter:uppercase ">Loading</p>
           </div>
         ) : groupedSubmissions.length === 0 ? (
           <div className="bg-card rounded-lg border border-border dark:border-border p-20 text-center flex flex-col items-center justify-center">
             <div className="bg-background/50 w-20 h-20 rounded-3xl flex items-center justify-center mb-6">
               <Clock className="h-10 w-10 text-slate-300 dark:text-slate-700" />
             </div>
-            <h3 className="text-xl font-semibold text-foreground">Moderation Queue Empty</h3>
+            <h3 className="text-xl font-semibold text-foreground">Nothing to check</h3>
             <p className="mt-2 text-slate-500 dark:text-slate-500 text-sm max-w-sm">
-              No office hour submissions found matching the selected status filter.
+              Nothing matches this filter.
             </p>
           </div>
         ) : (
@@ -501,7 +494,7 @@ export function OfficeHoursModeration() {
                     {/* User and Target Faculty Info */}
                     <div className="flex flex-wrap items-center gap-4">
                       {/* Faculty Circle Badge */}
-                      <div className="px-4 py-2.5 bg-gradient-to-tr from-cyan-500 to-indigo-500 rounded-lg text-white font-semibold text-lg shadow-md shadow-sm/10">
+                      <div className="px-4 py-2.5 bg-primary rounded-lg text-primary-foreground font-semibold text-lg shadow-md ">
                         {group.facultyInitials}
                       </div>
 
@@ -512,12 +505,12 @@ export function OfficeHoursModeration() {
                             <User className="w-3.5 h-3.5 text-primary" />
                             {group.uploaderName}
                           </span>
-                          <span className="px-2 py-0.5 text-[9px] font-mono font-bold bg-primary/10 dark:bg-primary/10 text-primary rounded border border-primary/20 dark:border-primary/20">
+                          <span className="px-2 py-0.5 text-xs tabular-nums font-bold bg-primary/10 dark:bg-primary/10 text-primary rounded border border-primary/20 dark:border-primary/20">
                             {group.uploaderStudentId}
                           </span>
                         </div>
                         
-                        <div className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider mt-1 flex flex-wrap gap-x-4 gap-y-1">
+                        <div className="text-xs text-muted-foreground font-bold first-letter:uppercase mt-1 flex flex-wrap gap-x-4 gap-y-1">
                           <span>Semester: <strong className="text-slate-600 dark:text-slate-300">{group.semesterCode}</strong></span>
                           {group.officeRoom && (
                             <span>Reported Office: <strong className="text-primary">{group.officeRoom}</strong></span>
@@ -533,10 +526,10 @@ export function OfficeHoursModeration() {
                       <button
                         type="button"
                         onClick={() => setActiveProof(group)}
-                        className="flex items-center gap-2 px-4 py-2 bg-secondary hover:bg-muted text-secondary-foreground text-xs font-semibold uppercase tracking-wider rounded-xl border border-border transition-all shadow-sm shrink-0 cursor-pointer"
+                        className="flex items-center gap-2 px-4 py-2 bg-secondary hover:bg-muted text-secondary-foreground text-xs font-semibold first-letter:uppercase rounded-xl border border-border transition-all shadow-sm shrink-0 cursor-pointer"
                       >
                         <Eye className="w-4 h-4 text-primary" />
-                        <span>View Verification Proof</span>
+                        <span>See the photo</span>
                       </button>
 
                       {selectedStatus === 'pending' && (
@@ -544,7 +537,7 @@ export function OfficeHoursModeration() {
                           <button
                             disabled={submittingId === group.driveFileId}
                             onClick={() => handleBatchUpdateStatus(group.driveFileId, 'approved')}
-                            className="flex items-center gap-1.5 px-4 py-2 bg-primary/15 hover:bg-primary text-primary hover:text-white text-xs font-semibold uppercase tracking-wider rounded-xl border border-primary/20 transition-all disabled:opacity-50"
+                            className="flex items-center gap-1.5 px-4 py-2 bg-primary/15 hover:bg-primary text-primary hover:text-primary-foreground text-xs font-semibold first-letter:uppercase rounded-xl border border-primary/20 transition-all disabled:opacity-50"
                             title="Approve All Slots"
                           >
                             <Check className="w-4 h-4" />
@@ -554,7 +547,7 @@ export function OfficeHoursModeration() {
                           <button
                             disabled={submittingId === group.driveFileId}
                             onClick={() => handleBatchUpdateStatus(group.driveFileId, 'rejected')}
-                            className="flex items-center gap-1.5 px-4 py-2 bg-rose-500/15 hover:bg-rose-500 text-rose-400 hover:text-white text-xs font-semibold uppercase tracking-wider rounded-xl border border-rose-500/20 transition-all disabled:opacity-50"
+                            className="flex items-center gap-1.5 px-4 py-2 bg-rose-500/15 hover:bg-rose-500 text-rose-400 hover:text-white text-xs font-semibold first-letter:uppercase rounded-xl border border-rose-500/20 transition-all disabled:opacity-50"
                             title="Reject All Slots"
                           >
                             <X className="w-4 h-4" />
@@ -567,7 +560,7 @@ export function OfficeHoursModeration() {
                         <button
                           disabled={submittingId === group.driveFileId}
                           onClick={() => handleDeleteBatch(group.driveFileId)}
-                          className="flex items-center gap-1.5 px-4 py-2 bg-slate-100 hover:bg-rose-500 dark:bg-slate-900 dark:hover:bg-rose-600 text-rose-400 hover:text-white text-xs font-semibold uppercase tracking-wider rounded-xl border border-border dark:border-border transition-all disabled:opacity-50"
+                          className="flex items-center gap-1.5 px-4 py-2 bg-slate-100 hover:bg-rose-500 dark:bg-slate-900 dark:hover:bg-rose-600 text-rose-400 hover:text-white text-xs font-semibold first-letter:uppercase rounded-xl border border-border dark:border-border transition-all disabled:opacity-50"
                           title="Permanently Delete Submission Group"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -579,7 +572,7 @@ export function OfficeHoursModeration() {
 
                   {/* Body: Render slots list */}
                   <div className="space-y-4">
-                    <div className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
+                    <div className="text-xs font-semibold text-muted-foreground first-letter:uppercase ">
                       Reported Slots ({group.slots.length})
                     </div>
 
@@ -591,7 +584,7 @@ export function OfficeHoursModeration() {
                         >
                           <div className="flex justify-between items-start">
                             <div>
-                              <span className="px-2 py-0.5 text-[9px] font-semibold bg-primary/10 text-primary rounded border border-primary/20 uppercase tracking-wide">
+                              <span className="px-2 py-0.5 text-xs font-semibold bg-primary/10 text-primary rounded border border-primary/20 first-letter:uppercase ">
                                 {slot.day}
                               </span>
                               <div className="font-bold text-sm text-foreground tracking-tight mt-2 flex items-center gap-2">
@@ -606,7 +599,7 @@ export function OfficeHoursModeration() {
                                 <button
                                   disabled={submittingId === slot.id}
                                   onClick={() => handleUpdateStatus(slot.id, 'approved')}
-                                  className="p-1.5 bg-primary/10 hover:bg-primary text-primary hover:text-white rounded-lg border border-primary/20 transition-all disabled:opacity-50"
+                                  className="p-1.5 bg-primary/10 hover:bg-primary text-primary hover:text-primary-foreground rounded-lg border border-primary/20 transition-all disabled:opacity-50"
                                   title="Approve Slot"
                                 >
                                   <Check className="w-3.5 h-3.5" />
@@ -638,7 +631,7 @@ export function OfficeHoursModeration() {
                                 <button
                                   disabled={submittingId === slot.id}
                                   onClick={() => handleUpdateStatus(slot.id, 'approved')}
-                                  className="p-1.5 bg-primary/10 hover:bg-primary text-primary hover:text-white rounded-lg border border-primary/20 transition-all disabled:opacity-50"
+                                  className="p-1.5 bg-primary/10 hover:bg-primary text-primary hover:text-primary-foreground rounded-lg border border-primary/20 transition-all disabled:opacity-50"
                                   title="Approve/Restore Slot"
                                 >
                                   <Check className="w-3.5 h-3.5" />
@@ -660,10 +653,10 @@ export function OfficeHoursModeration() {
                   </div>
 
                   {/* Attachment metadata info */}
-                  <div className="pt-4 border-t border-border flex flex-wrap items-center justify-between text-[10px] text-muted-foreground font-bold uppercase tracking-wider gap-2">
+                  <div className="pt-4 border-t border-border flex flex-wrap items-center justify-between text-xs text-muted-foreground font-bold first-letter:uppercase gap-2">
                     <span className="flex items-center gap-1.5">
                       <FileText className="w-3.5 h-3.5 text-primary" />
-                      Attachment: <span className="text-muted-foreground font-mono select-all normal-case">{group.fileName}</span>
+                      Attachment: <span className="text-muted-foreground tabular-nums select-all normal-case">{group.fileName}</span>
                     </span>
                     <span>Google File ID: {group.driveFileId.slice(0, 16)}...</span>
                   </div>

@@ -406,7 +406,7 @@ export function UserDetails() {
     );
   }
 
-  if (!user) return <div className='text-center py-24'><h3 className='text-lg font-black text-slate-900 dark:text-white'>User not found</h3></div>;
+  if (!user) return <div className='text-center py-24'><h3 className='text-lg font-bold text-slate-900 dark:text-white'>User not found</h3></div>;
 
   const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -422,16 +422,16 @@ export function UserDetails() {
             <ArrowLeft className='h-5 w-5' />
           </button>
           <div className="flex items-center gap-4">
-            <div className="w-16 h-16 rounded-[1.5rem] bg-primary/10 flex items-center justify-center font-black text-2xl text-primary shadow-inner border border-primary/20">
+            <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center font-bold text-2xl text-primary border border-primary/20">
                {user.full_name?.substring(0, 1)}
             </div>
             <div>
-              <h1 className='text-3xl font-black text-foreground tracking-tight'>{user.full_name || 'Unknown User'}</h1>
+              <h1 className="page-title">{user.full_name || 'Unknown User'}</h1>
               <div className="flex items-center gap-2 mt-1">
-                <span className='text-[10px] font-black bg-primary/10 text-primary border border-primary/20 px-2 py-0.5 rounded-full uppercase tracking-widest'>{user.student_id || 'N/A'}</span>
-                <span className='text-[10px] font-black bg-muted text-muted-foreground border border-border px-2 py-0.5 rounded-full uppercase tracking-widest'>{user.track?.replace('_', ' ') || 'Tri-Semester'}</span>
+                <span className='text-xs font-bold bg-primary/10 text-primary border border-primary/20 px-2 py-0.5 rounded-full first-letter:uppercase '>{user.student_id || 'N/A'}</span>
+                <span className='text-xs font-bold bg-muted text-muted-foreground border border-border px-2 py-0.5 rounded-full first-letter:uppercase '>{user.track?.replace('_', ' ') || 'Tri-Semester'}</span>
                 {(user as any).app_version && (
-                  <span className='text-[10px] font-black bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 px-2 py-0.5 rounded-full uppercase tracking-widest flex items-center gap-1'>
+                  <span className='text-xs font-bold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 px-2 py-0.5 rounded-full first-letter:uppercase flex items-center gap-1'>
                     <Zap className="w-3 h-3" /> {/^\d/.test((user as any).app_version) ? `v${(user as any).app_version}` : (user as any).app_version}
                   </span>
                 )}
@@ -443,14 +443,14 @@ export function UserDetails() {
         <div className='flex flex-wrap sm:flex-nowrap gap-2 w-full md:w-auto'>
           <button 
             onClick={startEditing} 
-            className='flex-1 sm:flex-none flex items-center justify-center gap-2 px-5 py-3 bg-card border border-border text-foreground rounded-2xl hover:bg-muted text-[10px] font-black uppercase tracking-widest shadow-sm transition-all'
+            className='flex-1 sm:flex-none flex items-center justify-center gap-2 px-5 py-3 bg-card border border-border text-foreground rounded-2xl hover:bg-muted text-xs font-bold first-letter:uppercase shadow-sm transition-all'
           >
             <Edit className='h-4 w-4' />
             Edit Profile
           </button>
           <button 
             onClick={handleDeleteUser} 
-            className='flex-1 sm:flex-none flex items-center justify-center gap-2 px-5 py-3 bg-card border border-rose-500/20 text-rose-500 rounded-2xl hover:bg-rose-500/10 text-[10px] font-black uppercase tracking-widest shadow-sm transition-all'
+            className='flex-1 sm:flex-none flex items-center justify-center gap-2 px-5 py-3 bg-card border border-rose-500/20 text-rose-500 rounded-2xl hover:bg-rose-500/10 text-xs font-bold first-letter:uppercase shadow-sm transition-all'
           >
             <Trash2 className='h-4 w-4' />
             Delete Account
@@ -458,7 +458,7 @@ export function UserDetails() {
           <button 
             onClick={handleSyncData} 
             disabled={syncing} 
-            className='flex-1 sm:flex-none flex items-center justify-center gap-2 px-5 py-3 bg-primary text-primary-foreground rounded-2xl hover:opacity-90 disabled:opacity-50 text-[10px] font-black uppercase tracking-widest shadow-lg shadow-primary/20 transition-all'
+            className='flex-1 sm:flex-none flex items-center justify-center gap-2 px-5 py-3 bg-primary text-primary-foreground rounded-2xl hover:opacity-90 disabled:opacity-50 text-xs font-bold first-letter:uppercase shadow-lg transition-all'
           >
             <RefreshCw className={`h-4 w-4 ${syncing ? 'animate-spin' : ''}`} />
             {syncing ? 'Syncing...' : 'Sync Portal'}
@@ -466,7 +466,7 @@ export function UserDetails() {
           <button 
             onClick={handleRebuildSchedule} 
             disabled={rebuilding} 
-            className='flex-1 sm:flex-none flex items-center justify-center gap-2 px-5 py-3 bg-emerald-600 text-white rounded-2xl hover:bg-emerald-700 disabled:opacity-50 text-[10px] font-black uppercase tracking-widest shadow-lg shadow-emerald-500/20 transition-all'
+            className='flex-1 sm:flex-none flex items-center justify-center gap-2 px-5 py-3 bg-emerald-600 text-white rounded-2xl hover:bg-emerald-700 disabled:opacity-50 text-xs font-bold first-letter:uppercase shadow-lg transition-all'
           >
             <CalendarClock className={`h-4 w-4 ${rebuilding ? 'animate-spin' : ''}`} />
             {rebuilding ? 'Rebuilding...' : 'Fix Schedule'}
@@ -476,15 +476,15 @@ export function UserDetails() {
 
       {/* Navigation Tabs - Scrollable on Mobile */}
       <div className='w-full overflow-x-auto hide-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0'>
-        <div className='bg-card/70 backdrop-blur-md p-1.5 rounded-[1.5rem] border border-border inline-flex gap-1 min-w-full sm:min-w-0'>
+        <div className='bg-card/70 p-1.5 rounded-2xl border border-border inline-flex gap-1 min-w-full sm:min-w-0'>
           {['overview', 'enrollments', 'schedule', 'history', 'tasks', 'marks', 'notifications'].map(tab => (
             <button 
               key={tab} 
               onClick={() => setActiveTab(tab)} 
               className={cn(
-                'px-6 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap',
+                'px-6 py-2.5 rounded-xl text-xs font-bold first-letter:uppercase transition-all whitespace-nowrap',
                 activeTab === tab 
-                ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/20' 
+                ? 'bg-primary text-primary-foreground shadow-lg ' 
                 : 'text-muted-foreground hover:text-foreground hover:bg-muted'
               )}
             >
@@ -505,13 +505,13 @@ export function UserDetails() {
           <div className='grid grid-cols-1 lg:grid-cols-3 gap-8'>
             <div className="lg:col-span-2 space-y-8">
               <div className='grid grid-cols-1 md:grid-cols-2 gap-6'>
-                <motion.div whileHover={{ y: -4 }} className='bg-card p-8 rounded-[2rem] shadow-sm border border-border flex flex-col'>
+                <motion.div className='bg-card p-8 rounded-2xl shadow-sm border border-border flex flex-col'>
                   <div className="flex items-center justify-between mb-8">
                     <div className="flex items-center gap-4">
                       <div className="p-3 bg-primary/10 rounded-2xl">
                         <GraduationCap className="w-6 h-6 text-primary" />
                       </div>
-                      <h3 className='text-lg font-black text-foreground tracking-tight'>Academic Progress</h3>
+                      <h3 className='text-lg font-bold text-foreground tracking-tight'>Academic Progress</h3>
                     </div>
                     {(() => {
                       const program = availablePrograms.find(p => p.program_code === user.program_code);
@@ -521,7 +521,7 @@ export function UserDetails() {
                       return (
                         <>
                           <div className="text-right">
-                            <span className="text-[10px] font-black text-primary bg-primary/10 border border-primary/20 px-3 py-1 rounded-full uppercase tracking-widest">
+                            <span className="text-xs font-bold text-primary bg-primary/10 border border-primary/20 px-3 py-1 rounded-full first-letter:uppercase ">
                                 {progress}% Complete
                             </span>
                           </div>
@@ -538,15 +538,15 @@ export function UserDetails() {
                     return (
                       <div className="mb-8">
                         <div className="flex justify-between items-end mb-2">
-                            <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Path to Graduation</span>
-                            <span className="text-xs font-black text-foreground">{user.total_credits_earned || 0} / {targetCredits} Credits</span>
+                            <span className="text-xs font-bold text-muted-foreground first-letter:uppercase ">Path to Graduation</span>
+                            <span className="text-xs font-bold text-foreground">{user.total_credits_earned || 0} / {targetCredits} Credits</span>
                         </div>
                         <div className="w-full h-3 bg-muted rounded-full overflow-hidden border border-border">
                             <motion.div 
                               initial={{ width: 0 }}
                               animate={{ width: `${progress}%` }}
                               transition={{ duration: 1.5, ease: "easeOut" }}
-                              className="h-full bg-primary rounded-full shadow-lg shadow-primary/20"
+                              className="h-full bg-primary rounded-full shadow-lg "
                             />
                         </div>
                       </div>
@@ -555,39 +555,39 @@ export function UserDetails() {
 
                   <dl className='grid grid-cols-2 gap-6 mt-auto'>
                     <div>
-                      <dt className='text-[10px] font-black text-muted-foreground uppercase tracking-[0.15em] mb-1'>Selected Program</dt>
+                      <dt className='text-xs font-bold text-muted-foreground first-letter:uppercase mb-1'>Selected Program</dt>
                       <dd className='text-xs font-bold text-foreground line-clamp-1'>{user.program_name || user.program_code || 'N/A'}</dd>
                     </div>
                     <div className="text-right">
-                      <dt className='text-[10px] font-black text-muted-foreground uppercase tracking-[0.15em] mb-1'>Current CGPA</dt>
-                      <dd className='text-2xl font-black text-primary'>{user.cgpa?.toFixed(2) || '0.00'}</dd>
+                      <dt className='text-xs font-bold text-muted-foreground first-letter:uppercase mb-1'>Current CGPA</dt>
+                      <dd className='text-2xl font-bold text-primary'>{user.cgpa?.toFixed(2) || '0.00'}</dd>
                     </div>
                   </dl>
                 </motion.div>
                 
-                <motion.div whileHover={{ y: -4 }} className='bg-card p-8 rounded-[2rem] shadow-sm border border-border'>
+                <motion.div className='bg-card p-8 rounded-2xl shadow-sm border border-border'>
                   <div className="flex items-center gap-4 mb-6">
                     <div className="p-3 bg-emerald-500/10 rounded-2xl">
                       <Activity className="w-6 h-6 text-emerald-500" />
                     </div>
-                    <h3 className='text-lg font-black text-foreground tracking-tight'>System Diagnostics</h3>
+                    <h3 className='text-lg font-bold text-foreground tracking-tight'>Account</h3>
                   </div>
                   <div className='space-y-5'>
                     <div className='flex items-center justify-between p-3 bg-muted/30 rounded-2xl border border-border'>
-                      <span className='text-[10px] font-black text-muted-foreground uppercase tracking-widest'>Onboarding</span>
+                      <span className='text-xs font-bold text-muted-foreground first-letter:uppercase '>Onboarding</span>
                       <span className={cn(
-                        'text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-widest shadow-sm',
+                        'text-xs font-bold px-3 py-1 rounded-full first-letter:uppercase shadow-sm',
                         user.onboarding_status === 'completed' ? 'bg-emerald-500 text-white' : 'bg-amber-500 text-white'
                       )}>
                         {user.onboarding_status?.replace('_', ' ') || 'Unknown'}
                       </span>
                     </div>
                     <div className='flex items-center justify-between p-3 bg-muted/30 rounded-2xl border border-border'>
-                      <span className='text-[10px] font-black text-muted-foreground uppercase tracking-widest'>Engagement</span>
-                      <span className='text-sm font-black text-foreground'>{user.app_open_count || 0} Active Days</span>
+                      <span className='text-xs font-bold text-muted-foreground first-letter:uppercase '>Engagement</span>
+                      <span className='text-sm font-bold text-foreground'>{user.app_open_count || 0} Active Days</span>
                     </div>
                     <div className='flex items-center justify-between p-3 bg-muted/30 rounded-2xl border border-border'>
-                      <span className='text-[10px] font-black text-muted-foreground uppercase tracking-widest'>Last Sync</span>
+                      <span className='text-xs font-bold text-muted-foreground first-letter:uppercase '>Last Sync</span>
                       <span className='text-xs font-bold text-foreground'>{user.last_active_at ? new Date(user.last_active_at).toLocaleDateString() : 'Never'}</span>
                     </div>
                   </div>
@@ -597,19 +597,16 @@ export function UserDetails() {
               <UserPostHogCard userId={user.id} />
 
               {/* Quick Actions */}
-              <div className="bg-slate-900 rounded-[2rem] p-8 shadow-xl text-white overflow-hidden relative group">
-                <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:scale-110 transition-transform">
-                   <Zap className="w-32 h-32" />
-                </div>
+              <div className="bg-card rounded-2xl p-8 overflow-hidden relative group">
                 <div className="relative z-10">
-                  <h3 className='text-xl font-black tracking-tight mb-2'>Fast Recovery</h3>
-                  <p className='text-indigo-200/70 text-xs font-medium mb-6 max-w-md'>If the user is reporting missing schedules or incorrect CGPA, use these force-recovery tools to rebuild their data state.</p>
+                  <h3 className='text-xl font-bold tracking-tight mb-2'>Fix this student’s data</h3>
+                  <p className='text-muted-foreground text-sm mb-6 max-w-md'>Use these when a class is missing or the CGPA looks wrong.</p>
                   <div className="flex flex-wrap gap-4">
-                     <button onClick={handleSyncData} className="px-6 py-3 bg-white text-slate-900 dark:text-white rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-indigo-50 transition-all flex items-center gap-2">
-                        <RefreshCw className="w-3 h-3" /> Force Data Sync
+                     <button onClick={handleSyncData} className="px-6 py-3 bg-secondary text-secondary-foreground rounded-2xl text-xs font-bold first-letter:uppercase  transition-all flex items-center gap-2">
+                        <RefreshCw className="w-3 h-3" /> Recalculate CGPA
                      </button>
-                     <button onClick={handleRebuildSchedule} className="px-6 py-3 bg-indigo-500 text-white rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-indigo-400 transition-all flex items-center gap-2">
-                        <CalendarClock className="w-3 h-3" /> Regenerate Grid
+                     <button onClick={handleRebuildSchedule} className="px-6 py-3 bg-primary text-primary-foreground rounded-2xl text-xs font-bold first-letter:uppercase  transition-all flex items-center gap-2">
+                        <CalendarClock className="w-3 h-3" /> Rebuild the timetable
                      </button>
                   </div>
                 </div>
@@ -618,8 +615,8 @@ export function UserDetails() {
 
             {/* Sidebar / Timeline */}
             <div className="space-y-8">
-              <div className='bg-card p-8 rounded-[2rem] shadow-sm border border-border'>
-                <h3 className='text-lg font-black text-foreground tracking-tight mb-6 flex items-center gap-3'>
+              <div className='bg-card p-8 rounded-2xl shadow-sm border border-border'>
+                <h3 className='text-lg font-bold text-foreground tracking-tight mb-6 flex items-center gap-3'>
                   <div className="w-2 h-2 rounded-full bg-primary" />
                   Activity Timeline
                 </h3>
@@ -633,8 +630,8 @@ export function UserDetails() {
                         <event.icon className="w-3 h-3" />
                       </div>
                       <div className="flex flex-col">
-                        <span className="text-[10px] font-black text-foreground uppercase tracking-widest">{event.label}</span>
-                        <span className="text-[10px] font-bold text-muted-foreground mt-1">
+                        <span className="text-xs font-bold text-foreground first-letter:uppercase ">{event.label}</span>
+                        <span className="text-xs font-bold text-muted-foreground mt-1">
                           {event.date ? new Date(event.date).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'Pending...'}
                         </span>
                       </div>
@@ -646,8 +643,8 @@ export function UserDetails() {
                         <Shield className="w-3 h-3" />
                      </div>
                      <div className="flex flex-col">
-                        <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Initial Onboarding</span>
-                        <span className="text-[10px] font-bold text-slate-300 mt-1 italic">Historical logs not available</span>
+                        <span className="text-xs font-bold text-muted-foreground first-letter:uppercase ">Initial Onboarding</span>
+                        <span className="text-xs font-bold text-slate-300 mt-1 italic">Historical logs not available</span>
                      </div>
                   </div>
                 </div>
@@ -659,17 +656,17 @@ export function UserDetails() {
         {activeTab === 'schedule' && (
           <div className='space-y-6'>
             {!semesterState?.weekly_grid_cache ? (
-              <div className='bg-amber-50 border border-amber-200 p-12 rounded-[2rem] text-center'>
+              <div className='bg-amber-50 border border-amber-200 p-12 rounded-2xl text-center'>
                 <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-sm">
                   <AlertTriangle className='h-8 w-8 text-amber-500' />
                 </div>
-                <h3 className='text-xl font-black text-amber-900'>No Schedule Cache Found</h3>
+                <h3 className='text-xl font-bold text-amber-900'>No Schedule Cache Found</h3>
                 <p className='text-amber-700/70 text-sm font-medium mt-2 max-w-md mx-auto'>
                   The mobile app won't show any classes because the schedule hasn't been generated for this user in the current semester.
                 </p>
                 <button 
                   onClick={handleRebuildSchedule} 
-                  className='mt-8 px-8 py-3 bg-amber-600 text-white rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-amber-700 transition-all shadow-lg shadow-amber-100'
+                  className='mt-8 px-8 py-3 bg-amber-600 text-white rounded-2xl font-bold text-xs first-letter:uppercase hover:bg-amber-700 transition-all shadow-lg '
                 >
                   Generate Schedule Now
                 </button>
@@ -680,14 +677,13 @@ export function UserDetails() {
                   const dailyClasses = semesterState.weekly_grid_cache![day] || [];
                   return (
                     <motion.div 
-                      key={day} 
-                      whileHover={{ y: -4 }}
-                      className='bg-white dark:bg-slate-800 rounded-[2rem] shadow-sm border border-slate-100 dark:border-white/5 overflow-hidden flex flex-col'
+                      key={day}
+                      className='bg-card rounded-2xl shadow-sm border border-slate-100 dark:border-white/5 overflow-hidden flex flex-col'
                     >
-                      <div className='px-6 py-4 bg-slate-50/50 dark:bg-slate-900/50 border-b border-slate-50 dark:border-white/5 font-black text-[10px] text-slate-400 dark:text-slate-500 uppercase tracking-widest'>{day}</div>
+                      <div className='px-6 py-4 bg-slate-50/50 dark:bg-slate-900/50 border-b border-slate-50 dark:border-white/5 font-bold text-xs text-slate-400 dark:text-slate-500 first-letter:uppercase '>{day}</div>
                       <div className='p-6 space-y-4 min-h-[200px]'>
                         {dailyClasses.length === 0 ? (
-                          <div className='h-full flex flex-col items-center justify-center text-[10px] text-slate-300 font-bold uppercase tracking-widest py-8'>
+                          <div className='h-full flex flex-col items-center justify-center text-xs text-slate-300 font-bold first-letter:uppercase py-8'>
                              <Clock className="w-8 h-8 opacity-10 mb-2" />
                              No classes
                           </div>
@@ -695,17 +691,17 @@ export function UserDetails() {
                           dailyClasses.map((cls, idx) => (
                             <div key={idx} className='p-4 bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-white/5 rounded-2xl group hover:bg-white dark:hover:bg-slate-700 hover:border-indigo-100 dark:hover:border-indigo-500/30 transition-all'>
                               <div className='flex justify-between items-start mb-2'>
-                                <span className='text-xs font-black text-slate-900 dark:text-white'>{cls.courseCode}</span>
-                                <span className='text-[8px] bg-white dark:bg-slate-800 px-2 py-0.5 rounded-full border border-slate-200 dark:border-white/10 text-slate-400 dark:text-slate-500 font-black uppercase tracking-widest'>{cls.type}</span>
+                                <span className='text-xs font-bold text-slate-900 dark:text-white'>{cls.courseCode}</span>
+                                <span className='text-xs bg-card px-2 py-0.5 rounded-full border border-slate-200 dark:border-white/10 text-slate-400 dark:text-slate-500 font-bold first-letter:uppercase '>{cls.type}</span>
                               </div>
-                              <p className='text-[10px] font-bold text-slate-500 line-clamp-1 mb-3'>{cls.courseName}</p>
-                              <div className='flex items-center gap-2 text-[10px] text-indigo-500 font-black mb-3'>
+                              <p className='text-xs font-bold text-slate-500 line-clamp-1 mb-3'>{cls.courseName}</p>
+                              <div className='flex items-center gap-2 text-xs text-indigo-500 font-bold mb-3'>
                                 <Clock className='w-3 h-3' />
                                 {cls.startTime} - {cls.endTime}
                               </div>
                               <div className='flex items-center justify-between mt-auto pt-2 border-t border-slate-100 dark:border-white/5'>
-                                <span className='text-[9px] font-black text-slate-900 dark:text-white bg-white dark:bg-slate-800 px-2 py-1 rounded-lg border border-slate-100 dark:border-white/10'>{cls.room}</span>
-                                <span className='text-[9px] text-indigo-400 font-black uppercase tracking-tighter'>{cls.faculty}</span>
+                                <span className='text-xs font-bold text-slate-900 dark:text-white bg-card px-2 py-1 rounded-lg border border-slate-100 dark:border-white/10'>{cls.room}</span>
+                                <span className='text-xs text-indigo-400 font-bold first-letter:uppercase '>{cls.faculty}</span>
                               </div>
                             </div>
                           ))
@@ -722,31 +718,30 @@ export function UserDetails() {
         {activeTab === 'enrollments' && (
           <div className='space-y-8'>
             {/* Current Semester Section */}
-            <div className='bg-white dark:bg-slate-800 p-8 rounded-[2rem] shadow-sm border border-slate-100 dark:border-white/5'>
+            <div className='bg-card p-8 rounded-2xl shadow-sm border border-slate-100 dark:border-white/5'>
               <div className="flex items-center justify-between mb-8">
                 <div>
-                  <h3 className='text-xl font-black text-slate-900 dark:text-white tracking-tight'>Active Academic Load</h3>
-                  <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mt-1">{activeSemesterInfo.current || 'N/A'}</p>
+                  <h3 className='text-xl font-bold text-slate-900 dark:text-white tracking-tight'>Courses this semester</h3>
+                  <p className="text-xs font-bold text-slate-400 dark:text-slate-500 first-letter:uppercase mt-1">{activeSemesterInfo.current || 'N/A'}</p>
                 </div>
-                <div className="px-4 py-1.5 bg-emerald-50 text-emerald-600 rounded-full text-[10px] font-black uppercase tracking-widest flex items-center gap-2">
-                  <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <div className="px-4 py-1.5 bg-emerald-50 text-emerald-600 rounded-full text-xs font-bold first-letter:uppercase flex items-center gap-2">
+                  <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 " />
                   Live Session
                 </div>
               </div>
               <div className='grid grid-cols-1 md:grid-cols-2 gap-6'>
                 {currentEnrollments.length > 0 ? currentEnrollments.map((enr, i) => (
                   <motion.div 
-                    key={i} 
-                    whileHover={{ y: -2 }}
-                    className='border border-slate-100 dark:border-white/5 rounded-[2rem] p-6 flex justify-between items-center bg-slate-50/50 dark:bg-slate-900/50 hover:bg-white dark:hover:bg-slate-700 hover:border-indigo-100 dark:hover:border-indigo-500/30 hover:shadow-md transition-all group'
+                    key={i}
+                    className='border border-slate-100 dark:border-white/5 rounded-2xl p-6 flex justify-between items-center bg-slate-50/50 dark:bg-slate-900/50 hover:bg-white dark:hover:bg-slate-700 hover:border-indigo-100 dark:hover:border-indigo-500/30 hover:shadow-md transition-all group'
                   >
                     <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 rounded-2xl bg-white shadow-sm flex items-center justify-center font-black text-indigo-500 border border-slate-100 uppercase text-xs">
+                      <div className="w-12 h-12 rounded-2xl bg-white shadow-sm flex items-center justify-center font-bold text-indigo-500 border border-slate-100 first-letter:uppercase text-xs">
                          {enr.course_code?.substring(0, 2)}
                       </div>
                       <div>
-                        <h4 className='font-black text-slate-900 dark:text-white'>{enr.course_code} <span className="text-indigo-500 text-xs ml-1">Section {enr._sectionDetails?.section_number || (enr as any).section || 'N/A'}</span></h4>
-                        <p className='text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1 truncate max-w-[200px]'>{enr._sectionDetails?.course_name || 'Generic Enrollment'}</p>
+                        <h4 className='font-bold text-slate-900 dark:text-white'>{enr.course_code} <span className="text-indigo-500 text-xs ml-1">Section {enr._sectionDetails?.section_number || (enr as any).section || 'N/A'}</span></h4>
+                        <p className='text-xs font-bold text-slate-400 first-letter:uppercase mt-1 truncate max-w-[200px]'>{enr._sectionDetails?.course_name || 'Generic Enrollment'}</p>
                       </div>
                     </div>
                     <button 
@@ -757,26 +752,23 @@ export function UserDetails() {
                     </button>
                   </motion.div>
                 )) : (
-                  <div className="md:col-span-2 py-12 text-center bg-slate-50 dark:bg-slate-900/50 rounded-[2rem] border border-dashed border-slate-200 dark:border-white/5">
+                  <div className="md:col-span-2 py-12 text-center bg-slate-50 dark:bg-slate-900/50 rounded-2xl border border-dashed border-slate-200 dark:border-white/5">
                      <BookOpen className="w-8 h-8 text-slate-300 dark:text-slate-700 mx-auto mb-4" />
-                     <p className='text-slate-400 dark:text-slate-500 font-bold text-xs uppercase tracking-widest'>No current enrollments detected</p>
+                     <p className='text-slate-400 dark:text-slate-500 font-bold text-xs first-letter:uppercase '>No current enrollments detected</p>
                   </div>
                 )}
               </div>
             </div>
 
             {/* Next Semester Section */}
-            <div className='bg-slate-900 p-8 rounded-[2rem] shadow-xl text-white overflow-hidden relative'>
-              <div className="absolute top-0 right-0 p-10 opacity-5 pointer-events-none">
-                 <CalendarClock className="w-64 h-64" />
-              </div>
+            <div className='bg-card p-8 rounded-2xl overflow-hidden relative'>
               <div className="relative z-10">
                 <div className="flex items-center justify-between mb-8">
                   <div>
-                    <h3 className='text-xl font-black tracking-tight'>Pre-Advising & Future Planning</h3>
-                    <p className="text-[10px] font-bold text-indigo-300 uppercase tracking-widest mt-1">{activeSemesterInfo.next || 'N/A'}</p>
+                    <h3 className='text-xl font-bold tracking-tight'>Next semester</h3>
+                    <p className="text-xs font-bold text-primary first-letter:uppercase mt-1">{activeSemesterInfo.next || 'N/A'}</p>
                   </div>
-                  <div className="px-4 py-1.5 bg-white/10 backdrop-blur-md text-white rounded-full text-[10px] font-black uppercase tracking-widest flex items-center gap-2">
+                  <div className="px-4 py-1.5 bg-muted rounded-full text-xs font-bold first-letter:uppercase flex items-center gap-2">
                     <Clock className="w-3 h-3" />
                     Upcoming
                   </div>
@@ -787,36 +779,36 @@ export function UserDetails() {
                     <motion.div 
                       key={i} 
                       whileHover={{ scale: 1.02 }}
-                      className='bg-white/5 border border-white/10 rounded-[2rem] p-6 flex justify-between items-center backdrop-blur-sm hover:bg-white/10 transition-all'
+                      className='bg-background border border-border rounded-2xl p-6 flex justify-between items-center  transition-all'
                     >
                       <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center font-black text-indigo-300 border border-white/5 uppercase text-xs">
+                        <div className="w-12 h-12 rounded-2xl bg-accent flex items-center justify-center font-bold text-primary border border-border first-letter:uppercase text-xs">
                            {enr.course_code?.substring(0, 2)}
                         </div>
                         <div>
-                          <h4 className='font-black text-white'>{enr.course_code} <span className="text-indigo-300 text-xs ml-1">Section {enr._sectionDetails?.section_number || 'N/A'}</span></h4>
-                          <p className='text-[10px] font-bold text-white/40 uppercase tracking-widest mt-1 truncate max-w-[200px]'>{enr._sectionDetails?.course_name || 'Upcoming Course'}</p>
+                          <h4 className='font-bold'>{enr.course_code} <span className="text-primary text-xs ml-1">Section {enr._sectionDetails?.section_number || 'N/A'}</span></h4>
+                          <p className='text-xs font-bold text-muted-foreground first-letter:uppercase mt-1 truncate max-w-[200px]'>{enr._sectionDetails?.course_name || 'Upcoming Course'}</p>
                         </div>
                       </div>
                       <button 
                         onClick={() => handleDeleteEnrollment(enr.id)}
-                        className='p-3 text-white/20 hover:text-rose-400 hover:bg-white/5 rounded-2xl transition-all'
+                        className='p-3 text-muted-foreground hover:text-rose-400 hover:bg-background rounded-2xl transition-all'
                       >
                         <Trash2 className='w-5 h-5' />
                       </button>
                     </motion.div>
                   )) : (
-                    <div className="md:col-span-2 py-12 text-center bg-white/5 rounded-[2rem] border border-dashed border-white/10">
-                       <Clock className="w-8 h-8 text-white/20 mx-auto mb-4" />
-                       <p className='text-white/40 font-bold text-xs uppercase tracking-widest'>No future planning records found</p>
+                    <div className="md:col-span-2 py-12 text-center bg-background rounded-2xl border border-dashed border-border">
+                       <Clock className="w-8 h-8 text-muted-foreground mx-auto mb-4" />
+                       <p className='text-muted-foreground font-bold text-xs first-letter:uppercase '>No future planning records found</p>
                     </div>
                   )}
                 </div>
                 
                 {nextEnrollments.length > 0 && (
-                  <div className="mt-8 pt-8 border-t border-white/5 flex items-center justify-between">
-                     <p className="text-[10px] font-black text-white/40 uppercase tracking-widest">Enrollment Readiness</p>
-                     <p className="text-sm font-black text-indigo-300">{nextEnrollments.length} Courses Selected</p>
+                  <div className="mt-8 pt-8 border-t border-border flex items-center justify-between">
+                     <p className="text-xs font-bold text-muted-foreground first-letter:uppercase ">Enrollment Readiness</p>
+                     <p className="text-sm font-bold text-primary">{nextEnrollments.length} Courses Selected</p>
                   </div>
                 )}
               </div>
@@ -825,15 +817,15 @@ export function UserDetails() {
         )}
 
         {activeTab === 'history' && (
-          <div className='bg-white dark:bg-slate-800 rounded-[2rem] shadow-sm border border-slate-100 dark:border-white/5 overflow-hidden'>
+          <div className='bg-card rounded-2xl shadow-sm border border-slate-100 dark:border-white/5 overflow-hidden'>
             <div className='px-8 py-6 border-b border-slate-50 dark:border-white/5 flex items-center justify-between bg-slate-50/30 dark:bg-slate-900/30'>
               <div>
-                <h3 className='text-lg font-black text-slate-900 dark:text-white tracking-tight'>Academic History</h3>
-                <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">Complete course records from previous semesters</p>
+                <h3 className='text-lg font-bold text-slate-900 dark:text-white tracking-tight'>Academic History</h3>
+                <p className="text-xs font-bold text-slate-400 dark:text-slate-500 first-letter:uppercase ">Complete course records from previous semesters</p>
               </div>
               <button 
                 onClick={startAddingCourse}
-                className='flex items-center gap-2 px-5 py-2.5 bg-indigo-600 text-white rounded-2xl hover:bg-indigo-700 text-[10px] font-black uppercase tracking-widest transition-all shadow-lg shadow-indigo-100'
+                className='flex items-center gap-2 px-5 py-2.5 bg-indigo-600 text-white rounded-2xl hover:bg-indigo-700 text-xs font-bold first-letter:uppercase transition-all shadow-lg '
               >
                 <Plus className='w-4 h-4' />
                 Add Record
@@ -843,30 +835,30 @@ export function UserDetails() {
               <table className='w-full'>
                 <thead className="bg-slate-50/50 dark:bg-slate-900/50">
                   <tr>
-                    <th className='text-left px-8 py-4 text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest'>Semester</th>
-                    <th className='text-left px-8 py-4 text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest'>Course Info</th>
-                    <th className='text-left px-8 py-4 text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest'>Grade</th>
-                    <th className='text-left px-8 py-4 text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest text-center'>Credits</th>
-                    <th className='text-right px-8 py-4 text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest'>Actions</th>
+                    <th className='text-left px-8 py-4 text-xs font-bold text-slate-400 dark:text-slate-500 first-letter:uppercase '>Semester</th>
+                    <th className='text-left px-8 py-4 text-xs font-bold text-slate-400 dark:text-slate-500 first-letter:uppercase '>Course Info</th>
+                    <th className='text-left px-8 py-4 text-xs font-bold text-slate-400 dark:text-slate-500 first-letter:uppercase '>Grade</th>
+                    <th className='text-left px-8 py-4 text-xs font-bold text-slate-400 dark:text-slate-500 first-letter:uppercase text-center'>Credits</th>
+                    <th className='text-right px-8 py-4 text-xs font-bold text-slate-400 dark:text-slate-500 first-letter:uppercase '>Actions</th>
                   </tr>
                 </thead>
                 <tbody className='divide-y divide-slate-50 dark:divide-white/5'>
                   {completedCourses.map((c, i) => (
                     <tr key={i} className='hover:bg-slate-50/50 dark:hover:bg-white/5 group transition-colors'>
                       <td className='px-8 py-5'>
-                        <span className="text-xs font-black text-slate-900 dark:text-white">{c.semester_code}</span>
+                        <span className="text-xs font-bold text-slate-900 dark:text-white">{c.semester_code}</span>
                       </td>
                       <td className='px-8 py-5'>
-                        <div className="font-black text-sm text-slate-900 dark:text-white">{c.course_code}</div>
+                        <div className="font-bold text-sm text-slate-900 dark:text-white">{c.course_code}</div>
                         <div className="flex items-center gap-2 mt-0.5">
                           <div className={cn(
-                            "text-[9px] font-bold uppercase tracking-widest",
+                            "text-xs font-bold first-letter:uppercase ",
                             ['F', 'W', 'I'].includes(c.grade) ? "text-slate-400" : "text-indigo-500"
                           )}>
                             {['F', 'W', 'I'].includes(c.grade) ? 'Attempted' : 'Passed'}
                           </div>
                           {completedCourses.filter(cc => cc.course_code.toUpperCase() === c.course_code.toUpperCase()).length > 1 && (
-                            <span className="text-[8px] bg-amber-100 text-amber-600 px-1.5 py-0.5 rounded font-black uppercase tracking-tighter flex items-center gap-1">
+                            <span className="text-xs bg-amber-100 text-amber-600 px-1.5 py-0.5 rounded font-bold first-letter:uppercase flex items-center gap-1">
                               <RefreshCw className="w-2 h-2" /> Retake
                             </span>
                           )}
@@ -874,12 +866,12 @@ export function UserDetails() {
                       </td>
                       <td className='px-8 py-5'>
                         <span className={cn(
-                          'px-3 py-1 rounded-lg font-black text-xs border',
+                          'px-3 py-1 rounded-lg font-bold text-xs border',
                           c.grade === 'F' ? 'bg-rose-50 dark:bg-rose-500/10 text-rose-500 dark:text-rose-400 border-rose-100 dark:border-rose-500/20' : 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-100 dark:border-emerald-500/20'
                         )}>{c.grade}</span>
                       </td>
                       <td className='px-8 py-5 text-center'>
-                        <span className="text-sm font-black text-slate-700 dark:text-slate-300">{c.credits}</span>
+                        <span className="text-sm font-bold text-slate-700 dark:text-slate-300">{c.credits}</span>
                       </td>
                       <td className='px-8 py-5 text-right'>
                         <button 
@@ -894,7 +886,7 @@ export function UserDetails() {
                   {completedCourses.length === 0 && (
                     <tr>
                       <td colSpan={5} className='py-16 text-center'>
-                         <div className="text-slate-300 font-bold text-sm uppercase tracking-widest italic">No academic history records</div>
+                         <div className="text-slate-300 font-bold text-sm first-letter:uppercase italic">No academic history records</div>
                       </td>
                     </tr>
                   )}
@@ -905,11 +897,11 @@ export function UserDetails() {
         )}
 
         {activeTab === 'tasks' && (
-          <div className='bg-white dark:bg-slate-800 p-8 rounded-[2rem] shadow-sm border border-slate-100 dark:border-white/5'>
-            <h3 className='text-lg font-black text-slate-900 dark:text-white tracking-tight mb-8'>Student Task Ledger</h3>
+          <div className='bg-card p-8 rounded-2xl shadow-sm border border-slate-100 dark:border-white/5'>
+            <h3 className='text-lg font-bold text-slate-900 dark:text-white tracking-tight mb-8'>Tasks</h3>
             <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
               {tasks.length > 0 ? tasks.map((t, i) => (
-                <div key={i} className='flex items-center justify-between p-5 border border-slate-100 dark:border-white/5 rounded-[1.5rem] bg-slate-50/50 dark:bg-slate-900/50 hover:bg-white dark:hover:bg-slate-700 hover:shadow-md transition-all'>
+                <div key={i} className='flex items-center justify-between p-5 border border-slate-100 dark:border-white/5 rounded-2xl bg-slate-50/50 dark:bg-slate-900/50 hover:bg-white dark:hover:bg-slate-700 hover:shadow-md transition-all'>
                   <div className='flex items-center gap-4'>
                     <div className={cn(
                       "w-10 h-10 rounded-xl flex items-center justify-center shadow-sm",
@@ -918,17 +910,17 @@ export function UserDetails() {
                       {t.is_completed ? <CheckCircle2 className='h-5 w-5' /> : t.is_missed ? <AlertTriangle className='h-5 w-5' /> : <Clipboard className='h-5 w-5' />}
                     </div>
                     <div>
-                      <p className='font-black text-slate-900 dark:text-white text-sm'>{t.title}</p>
-                      <p className='text-[10px] font-bold text-indigo-500 dark:text-indigo-400 uppercase tracking-widest'>{t.course_code}</p>
+                      <p className='font-bold text-slate-900 dark:text-white text-sm'>{t.title}</p>
+                      <p className='text-xs font-bold text-indigo-500 dark:text-indigo-400 first-letter:uppercase '>{t.course_code}</p>
                     </div>
                   </div>
                   <div className="text-right">
-                    <span className='text-[10px] font-black text-slate-400 uppercase tracking-widest'>{new Date(t.due_date).toLocaleDateString([], { month: 'short', day: 'numeric' })}</span>
+                    <span className='text-xs font-bold text-slate-400 first-letter:uppercase '>{new Date(t.due_date).toLocaleDateString([], { month: 'short', day: 'numeric' })}</span>
                   </div>
                 </div>
               )) : (
-                <div className="md:col-span-2 py-12 text-center text-slate-300 font-bold text-sm uppercase tracking-widest">
-                   Clean Task List
+                <div className="md:col-span-2 py-12 text-center text-slate-300 font-bold text-sm first-letter:uppercase ">
+                   No tasks
                 </div>
               )}
             </div>
@@ -936,10 +928,10 @@ export function UserDetails() {
         )}
 
         {activeTab === 'marks' && (
-          <div className='bg-white dark:bg-slate-800 p-8 rounded-[2rem] shadow-sm border border-slate-100 dark:border-white/5'>
+          <div className='bg-card p-8 rounded-2xl shadow-sm border border-slate-100 dark:border-white/5'>
             <div className="flex items-center justify-between mb-8">
-              <h3 className='text-xl font-black text-slate-900 dark:text-white tracking-tight'>Portal Performance Data</h3>
-              <div className="px-4 py-1.5 bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 rounded-full text-[10px] font-black uppercase tracking-widest">Live Grade Report</div>
+              <h3 className='text-xl font-bold text-slate-900 dark:text-white tracking-tight'>Marks this semester</h3>
+              <div className="px-4 py-1.5 bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 rounded-full text-xs font-bold first-letter:uppercase ">Marks</div>
             </div>
             
             <div className='grid grid-cols-1 xl:grid-cols-2 gap-8'>
@@ -963,39 +955,39 @@ export function UserDetails() {
                   <motion.div 
                     key={i} 
                     whileHover={{ scale: 1.01 }}
-                    className='border border-slate-100 dark:border-white/5 rounded-[2.5rem] overflow-hidden bg-slate-50/50 dark:bg-slate-900/50 shadow-sm'
+                    className='border border-slate-100 dark:border-white/5 rounded-2xl overflow-hidden bg-slate-50/50 dark:bg-slate-900/50 shadow-sm'
                   >
-                    <div className='px-8 py-6 bg-white dark:bg-slate-800 border-b border-slate-100 dark:border-white/5 flex items-center justify-between'>
+                    <div className='px-8 py-6 bg-card border-b border-slate-100 dark:border-white/5 flex items-center justify-between'>
                       <div>
-                        <h4 className='font-black text-slate-900 dark:text-white text-lg'>{m.course_code}</h4>
-                        <p className="text-[9px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">Graded Component Breakdown</p>
+                        <h4 className='font-bold text-slate-900 dark:text-white text-lg'>{m.course_code}</h4>
+                        <p className="text-xs font-bold text-slate-400 dark:text-slate-500 first-letter:uppercase ">Graded Component Breakdown</p>
                       </div>
-                      <span className='text-[10px] font-black px-3 py-1 bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 rounded-full border border-indigo-100 dark:border-indigo-500/20 uppercase tracking-widest'>{m.semester_code}</span>
+                      <span className='text-xs font-bold px-3 py-1 bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 rounded-full border border-indigo-100 dark:border-indigo-500/20 first-letter:uppercase '>{m.semester_code}</span>
                     </div>
                     
                     <div className='p-8 space-y-3'>
                       {m.dist_quiz && m.dist_quiz > 0 && (
-                        <div className='bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-100 dark:border-white/5 shadow-sm group hover:border-indigo-100 dark:hover:border-indigo-500/30 transition-all'>
+                        <div className='bg-card p-5 rounded-2xl border border-slate-100 dark:border-white/5 shadow-sm group hover:border-indigo-100 dark:hover:border-indigo-500/30 transition-all'>
                           <div className='flex justify-between items-center'>
                             <div>
-                               <span className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest block mb-1">Quizzes ({m.quiz_strategy === 'best_n' ? `Best ${m.quiz_n}` : m.quiz_strategy === 'average_n' ? `Avg of ${m.quiz_n}` : 'All'})</span>
+                               <span className="text-xs font-bold text-slate-400 dark:text-slate-500 first-letter:uppercase block mb-1">Quizzes ({m.quiz_strategy === 'best_n' ? `Best ${m.quiz_n}` : m.quiz_strategy === 'average_n' ? `Avg of ${m.quiz_n}` : 'All'})</span>
                                <div className="flex gap-1">
                                   {m.obt_quizzes?.map((q: any, qi: number) => (
-                                     <span key={qi} className="px-2 py-0.5 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-white/10 rounded text-[10px] font-black text-slate-900 dark:text-white">{q}</span>
+                                     <span key={qi} className="px-2 py-0.5 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-white/10 rounded text-xs font-bold text-slate-900 dark:text-white">{q}</span>
                                   ))}
                                </div>
                             </div>
-                            <span className='text-lg font-black text-indigo-600 dark:text-indigo-400'>{(m.obt_quizzes?.reduce((a:number,b:number)=>a+b,0)/ (m.obt_quizzes?.length || 1)).toFixed(1)} <span className="text-slate-300 dark:text-slate-600 text-xs font-bold">/ {m.dist_quiz}</span></span>
+                            <span className='text-lg font-bold text-indigo-600 dark:text-indigo-400'>{(m.obt_quizzes?.reduce((a:number,b:number)=>a+b,0)/ (m.obt_quizzes?.length || 1)).toFixed(1)} <span className="text-slate-300 dark:text-slate-600 text-xs font-bold">/ {m.dist_quiz}</span></span>
                           </div>
                         </div>
                       )}
 
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         {activeComponents.map((comp, idx) => (
-                          <div key={idx} className='bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-100 dark:border-white/5 flex flex-col justify-center shadow-sm group hover:border-indigo-100 dark:hover:border-indigo-500/30 transition-all'>
-                            <span className='text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest block mb-1'>{comp.label}</span>
+                          <div key={idx} className='bg-card p-4 rounded-2xl border border-slate-100 dark:border-white/5 flex flex-col justify-center shadow-sm group hover:border-indigo-100 dark:hover:border-indigo-500/30 transition-all'>
+                            <span className='text-xs font-bold text-slate-400 dark:text-slate-500 first-letter:uppercase block mb-1'>{comp.label}</span>
                             <div className="flex items-baseline gap-1">
-                               <span className='text-lg font-black text-slate-900 dark:text-white'>{comp.obt ?? '-'}</span>
+                               <span className='text-lg font-bold text-slate-900 dark:text-white'>{comp.obt ?? '-'}</span>
                                <span className="text-xs font-bold text-slate-300 dark:text-slate-600">/ {comp.dist}</span>
                             </div>
                           </div>
@@ -1009,7 +1001,7 @@ export function UserDetails() {
                    <div className="w-20 h-20 bg-slate-50 rounded-3xl flex items-center justify-center mx-auto mb-6">
                       <GraduationCap className="w-10 h-10 text-slate-200" />
                    </div>
-                   <p className="text-slate-300 font-bold text-sm uppercase tracking-widest">No graded performance data synced yet</p>
+                   <p className="text-slate-300 font-bold text-sm first-letter:uppercase ">No graded performance data synced yet</p>
                 </div>
               )}
             </div>
@@ -1020,55 +1012,55 @@ export function UserDetails() {
           <div className='space-y-8 animate-in fade-in duration-500'>
             {/* Header & Local Device Notification Overview */}
             <div className='grid grid-cols-1 md:grid-cols-3 gap-6'>
-              <div className='bg-white dark:bg-slate-800 p-6 rounded-3xl border border-slate-100 dark:border-white/5 shadow-sm'>
+              <div className='bg-card p-6 rounded-3xl border border-slate-100 dark:border-white/5 shadow-sm'>
                 <div className='flex items-center gap-3 mb-3'>
                   <div className='p-2.5 bg-emerald-50 dark:bg-emerald-500/10 rounded-2xl'>
                     <Smartphone className='w-5 h-5 text-emerald-600 dark:text-emerald-400' />
                   </div>
                   <div>
-                    <h4 className='text-sm font-black text-slate-900 dark:text-white'>Device Deployments</h4>
-                    <p className='text-[10px] text-slate-400 dark:text-slate-500'>Active offline schedulers</p>
+                    <h4 className='text-sm font-bold text-slate-900 dark:text-white'>Device Deployments</h4>
+                    <p className='text-xs text-slate-400 dark:text-slate-500'>Active offline schedulers</p>
                   </div>
                 </div>
-                <p className='text-2xl font-black text-slate-900 dark:text-white'>
+                <p className='text-2xl font-bold text-slate-900 dark:text-white'>
                   {localNotifStates.length} <span className='text-xs font-semibold text-slate-400'>registered device(s)</span>
                 </p>
               </div>
 
-              <div className='bg-white dark:bg-slate-800 p-6 rounded-3xl border border-slate-100 dark:border-white/5 shadow-sm'>
+              <div className='bg-card p-6 rounded-3xl border border-slate-100 dark:border-white/5 shadow-sm'>
                 <div className='flex items-center gap-3 mb-3'>
                   <div className='p-2.5 bg-indigo-50 dark:bg-indigo-500/10 rounded-2xl'>
                     <BellRing className='w-5 h-5 text-indigo-600 dark:text-indigo-400' />
                   </div>
                   <div>
-                    <h4 className='text-sm font-black text-slate-900 dark:text-white'>Local Alarms Queued</h4>
-                    <p className='text-[10px] text-slate-400 dark:text-slate-500'>Upcoming 7-day window</p>
+                    <h4 className='text-sm font-bold text-slate-900 dark:text-white'>Local Alarms Queued</h4>
+                    <p className='text-xs text-slate-400 dark:text-slate-500'>Upcoming 7-day window</p>
                   </div>
                 </div>
-                <p className='text-2xl font-black text-indigo-600 dark:text-indigo-400'>
+                <p className='text-2xl font-bold text-indigo-600 dark:text-indigo-400'>
                   {localNotifStates.reduce((acc, curr) => acc + (curr.scheduled_count || 0), 0)} <span className='text-xs font-semibold text-slate-400'>scheduled alarms</span>
                 </p>
               </div>
 
-              <div className='bg-white dark:bg-slate-800 p-6 rounded-3xl border border-slate-100 dark:border-white/5 shadow-sm'>
+              <div className='bg-card p-6 rounded-3xl border border-slate-100 dark:border-white/5 shadow-sm'>
                 <div className='flex items-center gap-3 mb-3'>
                   <div className='p-2.5 bg-purple-50 dark:bg-purple-500/10 rounded-2xl'>
                     <Clock className='w-5 h-5 text-purple-600 dark:text-purple-400' />
                   </div>
                   <div>
-                    <h4 className='text-sm font-black text-slate-900 dark:text-white'>Custom Reminders</h4>
-                    <p className='text-[10px] text-slate-400 dark:text-slate-500'>User configured lead times</p>
+                    <h4 className='text-sm font-bold text-slate-900 dark:text-white'>Custom Reminders</h4>
+                    <p className='text-xs text-slate-400 dark:text-slate-500'>User configured lead times</p>
                   </div>
                 </div>
-                <p className='text-2xl font-black text-purple-600 dark:text-purple-400'>
+                <p className='text-2xl font-bold text-purple-600 dark:text-purple-400'>
                   {Object.keys(user.reminder_settings || {}).length} <span className='text-xs font-semibold text-slate-400'>course(s) customized</span>
                 </p>
               </div>
             </div>
 
             {/* Custom Lead Times per Course */}
-            <div className='bg-white dark:bg-slate-800 rounded-3xl p-6 border border-slate-100 dark:border-white/5 shadow-sm space-y-4'>
-              <h3 className='text-base font-black text-slate-900 dark:text-white flex items-center gap-2'>
+            <div className='bg-card rounded-3xl p-6 border border-slate-100 dark:border-white/5 shadow-sm space-y-4'>
+              <h3 className='text-base font-bold text-slate-900 dark:text-white flex items-center gap-2'>
                 <Clock className='w-5 h-5 text-indigo-500' />
                 Course-Specific Alarm Lead Times
               </h3>
@@ -1078,10 +1070,10 @@ export function UserDetails() {
                 <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3'>
                   {Object.entries(user.reminder_settings || {}).map(([course, minutes]) => (
                     <div key={course} className='p-3.5 bg-slate-50 dark:bg-slate-900/50 rounded-2xl border border-slate-200/60 dark:border-white/5 flex items-center justify-between'>
-                      <span className='font-black text-xs text-slate-900 dark:text-white font-mono'>{course}</span>
+                      <span className='font-bold text-xs text-slate-900 dark:text-white tabular-nums'>{course}</span>
                       <div className='flex gap-1.5'>
                         {(Array.isArray(minutes) ? minutes : []).map(m => (
-                          <span key={m} className='text-[10px] font-bold bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 px-2 py-0.5 rounded-full'>
+                          <span key={m} className='text-xs font-bold bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 px-2 py-0.5 rounded-full'>
                             {m}m
                           </span>
                         ))}
@@ -1093,10 +1085,10 @@ export function UserDetails() {
             </div>
 
             {/* Local Notification States (Device sync & offline health) */}
-            <div className='bg-white dark:bg-slate-800 rounded-3xl border border-slate-100 dark:border-white/5 shadow-sm overflow-hidden'>
+            <div className='bg-card rounded-3xl border border-slate-100 dark:border-white/5 shadow-sm overflow-hidden'>
               <div className='p-6 border-b border-slate-100 dark:border-white/5 bg-slate-50/50 dark:bg-slate-900/50 flex items-center justify-between'>
                 <div>
-                  <h3 className='text-base font-black text-slate-900 dark:text-white flex items-center gap-2'>
+                  <h3 className='text-base font-bold text-slate-900 dark:text-white flex items-center gap-2'>
                     <Smartphone className='w-5 h-5 text-emerald-500' />
                     Device Local Notification Deployments
                   </h3>
@@ -1114,24 +1106,24 @@ export function UserDetails() {
                     <div key={st.id} className='p-6 hover:bg-slate-50/50 dark:hover:bg-white/5 transition-colors space-y-4'>
                       <div className='flex flex-wrap items-center justify-between gap-3'>
                         <div className='flex items-center gap-3'>
-                          <span className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${
+                          <span className={`px-2.5 py-1 rounded-full text-xs font-bold first-letter:uppercase ${
                             st.platform === 'android' ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' :
                             st.platform === 'ios' ? 'bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400' :
                             'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                           }`}>
                             {st.platform}
                           </span>
-                          <span className='font-mono font-bold text-xs text-slate-700 dark:text-slate-300'>
+                          <span className='tabular-nums font-bold text-xs text-slate-700 dark:text-slate-300'>
                             Device ID: {st.device_id}
                           </span>
                           {st.semester_code && (
-                            <span className='text-[10px] font-bold bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 px-2 py-0.5 rounded-full'>
+                            <span className='text-xs font-bold bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 px-2 py-0.5 rounded-full'>
                               {st.semester_code}
                             </span>
                           )}
                         </div>
                         <div className='text-right'>
-                          <span className='text-[10px] text-slate-400 font-mono'>
+                          <span className='text-xs text-slate-400 tabular-nums'>
                             Last scheduled: {new Date(st.last_scheduled_at).toLocaleString()}
                           </span>
                         </div>
@@ -1139,19 +1131,19 @@ export function UserDetails() {
 
                       <div className='grid grid-cols-2 sm:grid-cols-4 gap-4 bg-slate-50 dark:bg-slate-900/40 p-4 rounded-2xl'>
                         <div>
-                          <p className='text-[10px] font-black uppercase tracking-widest text-slate-400'>Scheduled Alarms</p>
-                          <p className='text-lg font-black text-slate-900 dark:text-white mt-0.5'>{st.scheduled_count}</p>
+                          <p className='text-xs font-bold first-letter:uppercase text-slate-400'>Scheduled Alarms</p>
+                          <p className='text-lg font-bold text-slate-900 dark:text-white mt-0.5'>{st.scheduled_count}</p>
                         </div>
                         <div>
-                          <p className='text-[10px] font-black uppercase tracking-widest text-slate-400'>App Version</p>
-                          <p className='text-sm font-black text-slate-900 dark:text-white mt-0.5'>{st.metadata?.app_version || 'N/A'}</p>
+                          <p className='text-xs font-bold first-letter:uppercase text-slate-400'>App Version</p>
+                          <p className='text-sm font-bold text-slate-900 dark:text-white mt-0.5'>{st.metadata?.app_version || 'N/A'}</p>
                         </div>
                         <div>
-                          <p className='text-[10px] font-black uppercase tracking-widest text-slate-400'>OS Version</p>
+                          <p className='text-xs font-bold first-letter:uppercase text-slate-400'>OS Version</p>
                           <p className='text-xs font-semibold text-slate-700 dark:text-slate-300 mt-0.5 truncate' title={st.metadata?.os_version}>{st.metadata?.os_version || 'N/A'}</p>
                         </div>
                         <div>
-                          <p className='text-[10px] font-black uppercase tracking-widest text-slate-400'>Next Alert</p>
+                          <p className='text-xs font-bold first-letter:uppercase text-slate-400'>Next Alert</p>
                           <p className='text-xs font-semibold text-slate-700 dark:text-slate-300 mt-0.5'>
                             {st.metadata?.next_alert_time ? new Date(st.metadata.next_alert_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'None pending'}
                           </p>
@@ -1160,10 +1152,10 @@ export function UserDetails() {
 
                       {st.active_keys && st.active_keys.length > 0 && (
                         <div>
-                          <p className='text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2'>Active Alert Keys ({st.active_keys.length})</p>
+                          <p className='text-xs font-bold first-letter:uppercase text-slate-400 mb-2'>Active Alert Keys ({st.active_keys.length})</p>
                           <div className='flex flex-wrap gap-1.5 max-h-24 overflow-y-auto custom-scrollbar p-1'>
                             {st.active_keys.map((k) => (
-                              <span key={k} className='text-[9px] font-mono bg-white dark:bg-slate-800 border border-slate-200 dark:border-white/10 px-2 py-0.5 rounded-md text-slate-600 dark:text-slate-400'>
+                              <span key={k} className='text-xs tabular-nums bg-card border border-slate-200 dark:border-white/10 px-2 py-0.5 rounded-md text-slate-600 dark:text-slate-400'>
                                 {k}
                               </span>
                             ))}
@@ -1177,9 +1169,9 @@ export function UserDetails() {
             </div>
 
             {/* Cloud Push Notifications History for this User */}
-            <div className='bg-white dark:bg-slate-800 rounded-3xl border border-slate-100 dark:border-white/5 shadow-sm overflow-hidden'>
+            <div className='bg-card rounded-3xl border border-slate-100 dark:border-white/5 shadow-sm overflow-hidden'>
               <div className='p-6 border-b border-slate-100 dark:border-white/5 bg-slate-50/50 dark:bg-slate-900/50'>
-                <h3 className='text-base font-black text-slate-900 dark:text-white flex items-center gap-2'>
+                <h3 className='text-base font-bold text-slate-900 dark:text-white flex items-center gap-2'>
                   <BellRing className='w-5 h-5 text-indigo-500' />
                   Cloud Push Notification Log
                 </h3>
@@ -1197,16 +1189,16 @@ export function UserDetails() {
                       <div className='min-w-0 flex-1'>
                         <div className='flex items-center gap-2 mb-1'>
                           <span className='font-bold text-xs text-slate-900 dark:text-white truncate'>{n.title}</span>
-                          <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded-full ${n.is_dispatched ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600' : 'bg-amber-50 dark:bg-amber-500/10 text-amber-600'}`}>
+                          <span className={`text-xs font-bold first-letter:uppercase px-1.5 py-0.5 rounded-full ${n.is_dispatched ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600' : 'bg-amber-50 dark:bg-amber-500/10 text-amber-600'}`}>
                             {n.is_dispatched ? 'Dispatched' : 'Pending'}
                           </span>
-                          <span className='text-[8px] font-mono bg-slate-100 dark:bg-slate-900 px-1.5 py-0.5 rounded text-slate-500'>
+                          <span className='text-xs tabular-nums bg-slate-100 dark:bg-slate-900 px-1.5 py-0.5 rounded text-slate-500'>
                             {n.type}
                           </span>
                         </div>
                         <p className='text-xs text-slate-500 dark:text-slate-400 truncate'>{n.body}</p>
                       </div>
-                      <div className='text-right text-[10px] text-slate-400 font-mono shrink-0'>
+                      <div className='text-right text-xs text-slate-400 tabular-nums shrink-0'>
                         {new Date(n.trigger_at || n.created_at).toLocaleString()}
                       </div>
                     </div>
@@ -1220,9 +1212,9 @@ export function UserDetails() {
 
       {isEditingProfile && (
         <div className='fixed inset-0 bg-black/60 backdrop-blur-md z-50 flex items-center justify-center p-4 animate-in fade-in'>
-          <div className='bg-white dark:bg-slate-800 rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden border border-white/5'>
+          <div className='bg-card rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden border border-white/5'>
             <div className='px-8 py-6 border-b border-slate-100 dark:border-white/5 flex items-center justify-between bg-slate-50 dark:bg-slate-900/50'>
-              <h3 className='text-xl font-black text-slate-900 dark:text-white tracking-tight'>Edit Student Profile</h3>
+              <h3 className='text-xl font-bold text-slate-900 dark:text-white tracking-tight'>Edit Student Profile</h3>
               <button onClick={() => setIsEditingProfile(false)} className='p-2 hover:bg-slate-200 dark:hover:bg-white/10 rounded-full transition-colors'>
                 <X className='h-5 w-5 text-slate-500' />
               </button>
@@ -1230,7 +1222,7 @@ export function UserDetails() {
             <div className='p-8 space-y-6 max-h-[70vh] overflow-y-auto custom-scrollbar'>
               <div className='grid grid-cols-1 md:grid-cols-2 gap-6'>
                 <div className='space-y-1.5'>
-                  <label className='text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest'>Full Name</label>
+                  <label className='text-xs font-bold text-slate-400 dark:text-slate-500 first-letter:uppercase '>Full Name</label>
                   <input 
                     type='text' 
                     value={editForm.full_name || ''} 
@@ -1239,7 +1231,7 @@ export function UserDetails() {
                   />
                 </div>
                 <div className='space-y-1.5'>
-                  <label className='text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest'>Student ID</label>
+                  <label className='text-xs font-bold text-slate-400 dark:text-slate-500 first-letter:uppercase '>Student ID</label>
                   <input 
                     type='text' 
                     value={editForm.student_id || ''} 
@@ -1248,7 +1240,7 @@ export function UserDetails() {
                   />
                 </div>
                 <div className='space-y-1'>
-                  <label className='text-xs font-bold text-gray-500 uppercase'>Nickname</label>
+                  <label className='text-xs font-bold text-gray-500 first-letter:uppercase'>Nickname</label>
                   <input 
                     type='text' 
                     value={editForm.nickname || ''} 
@@ -1257,7 +1249,7 @@ export function UserDetails() {
                   />
                 </div>
                 <div className='space-y-1 md:col-span-2'>
-                  <label className='text-xs font-bold text-gray-500 uppercase'>Select Program</label>
+                  <label className='text-xs font-bold text-gray-500 first-letter:uppercase'>Select Program</label>
                   <select 
                     value={editForm.program_code || ''} 
                     onChange={e => {
@@ -1283,7 +1275,7 @@ export function UserDetails() {
                   </select>
                 </div>
                 <div className='space-y-1'>
-                  <label className='text-xs font-bold text-gray-500 uppercase'>Program Name (Display)</label>
+                  <label className='text-xs font-bold text-gray-500 first-letter:uppercase'>Program Name (Display)</label>
                   <input 
                     type='text' 
                     value={editForm.program_name || ''} 
@@ -1292,7 +1284,7 @@ export function UserDetails() {
                   />
                 </div>
                 <div className='space-y-1'>
-                  <label className='text-xs font-bold text-gray-500 uppercase'>Department Name (Display)</label>
+                  <label className='text-xs font-bold text-gray-500 first-letter:uppercase'>Department Name (Display)</label>
                   <input 
                     type='text' 
                     value={editForm.department_name || ''} 
@@ -1301,7 +1293,7 @@ export function UserDetails() {
                   />
                 </div>
                 <div className='space-y-1'>
-                  <label className='text-xs font-bold text-gray-500 uppercase'>CGPA</label>
+                  <label className='text-xs font-bold text-gray-500 first-letter:uppercase'>CGPA</label>
                   <input 
                     type='number' 
                     step='0.01'
@@ -1311,7 +1303,7 @@ export function UserDetails() {
                   />
                 </div>
                 <div className='space-y-1'>
-                  <label className='text-xs font-bold text-gray-500 uppercase'>Total Credits</label>
+                  <label className='text-xs font-bold text-gray-500 first-letter:uppercase'>Total Credits</label>
                   <input 
                     type='number' 
                     value={editForm.total_credits_earned || 0} 
@@ -1320,7 +1312,7 @@ export function UserDetails() {
                   />
                 </div>
                 <div className='space-y-1'>
-                  <label className='text-xs font-bold text-gray-500 uppercase'>Track</label>
+                  <label className='text-xs font-bold text-gray-500 first-letter:uppercase'>Track</label>
                   <select 
                     value={editForm.track || 'tri_semester'} 
                     onChange={e => setEditForm({...editForm, track: e.target.value as any})}
@@ -1331,7 +1323,7 @@ export function UserDetails() {
                   </select>
                 </div>
                 <div className='space-y-1'>
-                  <label className='text-xs font-bold text-gray-500 uppercase'>Onboarding Status</label>
+                  <label className='text-xs font-bold text-gray-500 first-letter:uppercase'>Onboarding Status</label>
                   <select 
                     value={editForm.onboarding_status || 'registered'} 
                     onChange={e => setEditForm({...editForm, onboarding_status: e.target.value})}
@@ -1347,14 +1339,14 @@ export function UserDetails() {
             <div className='px-8 py-6 border-t border-slate-100 dark:border-white/5 flex items-center justify-end gap-3 bg-slate-50 dark:bg-slate-900/50'>
               <button 
                 onClick={() => setIsEditingProfile(false)}
-                className='px-6 py-3 text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-white/10 rounded-2xl transition-all'
+                className='px-6 py-3 text-xs font-bold first-letter:uppercase text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-white/10 rounded-2xl transition-all'
               >
                 Cancel
               </button>
               <button 
                 onClick={handleUpdateProfile}
                 disabled={saving}
-                className='flex items-center gap-2 px-8 py-3 bg-indigo-600 text-white rounded-2xl hover:bg-indigo-700 disabled:opacity-50 text-[10px] font-black uppercase tracking-widest shadow-lg shadow-indigo-100 dark:shadow-none transition-all'
+                className='flex items-center gap-2 px-8 py-3 bg-indigo-600 text-white rounded-2xl hover:bg-indigo-700 disabled:opacity-50 text-xs font-bold first-letter:uppercase shadow-lg dark:shadow-none transition-all'
               >
                 {saving ? <RefreshCw className='h-4 w-4 animate-spin' /> : <Save className='h-4 w-4' />}
                 {saving ? 'Saving...' : 'Save Changes'}
@@ -1366,16 +1358,16 @@ export function UserDetails() {
 
       {isAddingCourse && (
         <div className='fixed inset-0 bg-black/60 backdrop-blur-md z-50 flex items-center justify-center p-4 animate-in fade-in'>
-          <div className='bg-white dark:bg-slate-800 rounded-3xl shadow-2xl w-full max-w-md overflow-hidden border border-white/5'>
+          <div className='bg-card rounded-3xl shadow-2xl w-full max-w-md overflow-hidden border border-white/5'>
             <div className='px-8 py-6 border-b border-slate-100 dark:border-white/5 flex items-center justify-between bg-slate-50 dark:bg-slate-900/50'>
-              <h3 className='text-xl font-black text-slate-900 dark:text-white tracking-tight'>Add Course Record</h3>
+              <h3 className='text-xl font-bold text-slate-900 dark:text-white tracking-tight'>Add Course Record</h3>
               <button onClick={() => setIsAddingCourse(false)} className='p-2 hover:bg-slate-200 dark:hover:bg-white/10 rounded-full transition-colors'>
                 <X className='h-5 w-5 text-slate-500' />
               </button>
             </div>
             <div className='p-8 space-y-6'>
               <div className='space-y-1.5'>
-                <label className='text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest'>Semester Code</label>
+                <label className='text-xs font-bold text-slate-400 dark:text-slate-500 first-letter:uppercase '>Semester Code</label>
                 <input 
                   type='text' 
                   placeholder='e.g. Summer 2026'
@@ -1385,7 +1377,7 @@ export function UserDetails() {
                 />
               </div>
               <div className='space-y-1.5'>
-                <label className='text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest'>Course Code</label>
+                <label className='text-xs font-bold text-slate-400 dark:text-slate-500 first-letter:uppercase '>Course Code</label>
                 <input 
                   type='text' 
                   placeholder='e.g. CSE103'
@@ -1396,7 +1388,7 @@ export function UserDetails() {
               </div>
               <div className='grid grid-cols-2 gap-6'>
                 <div className='space-y-1.5'>
-                  <label className='text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest'>Grade</label>
+                  <label className='text-xs font-bold text-slate-400 dark:text-slate-500 first-letter:uppercase '>Grade</label>
                   <select 
                     value={courseForm.grade || 'A'} 
                     onChange={e => setCourseForm({...courseForm, grade: e.target.value})}
@@ -1408,7 +1400,7 @@ export function UserDetails() {
                   </select>
                 </div>
                 <div className='space-y-1.5'>
-                  <label className='text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest'>Credits</label>
+                  <label className='text-xs font-bold text-slate-400 dark:text-slate-500 first-letter:uppercase '>Credits</label>
                   <input 
                     type='number' 
                     step='0.5'
@@ -1422,14 +1414,14 @@ export function UserDetails() {
             <div className='px-8 py-6 border-t border-slate-100 dark:border-white/5 flex items-center justify-end gap-3 bg-slate-50 dark:bg-slate-900/50'>
               <button 
                 onClick={() => setIsAddingCourse(false)}
-                className='px-6 py-3 text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-white/10 rounded-2xl transition-all'
+                className='px-6 py-3 text-xs font-bold first-letter:uppercase text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-white/10 rounded-2xl transition-all'
               >
                 Cancel
               </button>
               <button 
                 onClick={handleAddCourse}
                 disabled={saving || !courseForm.course_code || !courseForm.semester_code}
-                className='flex items-center gap-2 px-8 py-3 bg-indigo-600 text-white rounded-2xl hover:bg-indigo-700 disabled:opacity-50 text-[10px] font-black uppercase tracking-widest shadow-lg shadow-indigo-100 dark:shadow-none transition-all'
+                className='flex items-center gap-2 px-8 py-3 bg-indigo-600 text-white rounded-2xl hover:bg-indigo-700 disabled:opacity-50 text-xs font-bold first-letter:uppercase shadow-lg dark:shadow-none transition-all'
               >
                 {saving ? <RefreshCw className='h-4 w-4 animate-spin' /> : <Plus className='h-4 w-4' />}
                 {saving ? 'Adding...' : 'Add Record'}

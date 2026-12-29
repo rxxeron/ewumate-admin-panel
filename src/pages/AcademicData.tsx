@@ -165,20 +165,15 @@ export function AcademicData() {
     <div className="space-y-8 animate-in fade-in duration-700">
       <div className="flex flex-col md:flex-row justify-between gap-6 items-start md:items-center">
         <div>
-          <h1 className="text-3xl font-semibold text-foreground tracking-tight flex items-center gap-4">
-            <div className="p-3 bg-primary rounded-lg text-white shadow-lg shadow-sm dark:shadow-none">
-              <Database className="w-6 h-6" />
-            </div>
-            Academic Data
-          </h1>
-          <p className="text-muted-foreground font-bold text-[10px] uppercase tracking-wider mt-2 ml-1">Central Infrastructure Management</p>
+          <h1 className="page-title">Global Master Data</h1>
+          <p className="page-sub">Grades, programmes and scholarship rules</p>
         </div>
         <div className="flex flex-col sm:flex-row gap-4 items-center w-full md:w-auto">
           <div className="relative w-full sm:w-64 group">
             <Search className="w-4 h-4 text-slate-400 dark:text-slate-600 absolute left-4 top-1/2 -translate-y-1/2 group-focus-within:text-primary transition-colors" />
             <input
               type="text"
-              placeholder="Filter repository..."
+              placeholder="Search this table"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="w-full pl-11 pr-4 py-3.5 bg-card border border-slate-200 dark:border-border rounded-lg text-sm font-bold text-foreground focus:ring-4 focus:ring-ring dark:focus:ring-ring focus:border-indigo-500 outline-none transition-all placeholder:text-slate-300 dark:placeholder:text-slate-700 shadow-sm"
@@ -187,9 +182,9 @@ export function AcademicData() {
           {activeTab === 'active_semester' && (
             <Link
               to="/active-semester"
-              className="w-full sm:w-auto flex items-center justify-center gap-3 bg-slate-900 dark:bg-slate-900 text-white px-8 py-3.5 rounded-lg font-semibold text-[10px] uppercase tracking-wider hover:bg-slate-800 dark:hover:bg-slate-800 transition-all shadow-lg dark:shadow-none group border border-slate-800 dark:border-border"
+              className="w-full sm:w-auto flex items-center justify-center gap-3 bg-primary text-primary-foreground px-8 py-3.5 rounded-lg font-semibold text-xs first-letter:uppercase hover:bg-primary/90 dark:hover:bg-slate-800 transition-all shadow-lg dark:shadow-none group border border-slate-800 dark:border-border"
             >
-              <CalendarClock className="w-4 h-4 text-primary" /> Visual Track Editor
+              <CalendarClock className="w-4 h-4 text-primary" /> Edit as a form
             </Link>
           )}
           <button
@@ -198,9 +193,9 @@ export function AcademicData() {
               setIsEditing({});
               setEditForm({});
             }}
-            className="w-full sm:w-auto flex items-center justify-center gap-3 bg-primary text-white px-8 py-3.5 rounded-lg font-semibold text-[10px] uppercase tracking-wider hover:bg-primary/90 transition-all shadow-lg shadow-sm dark:shadow-none group"
+            className="w-full sm:w-auto flex items-center justify-center gap-3 bg-primary text-primary-foreground px-8 py-3.5 rounded-lg font-semibold text-xs first-letter:uppercase hover:bg-primary/90 transition-all shadow-lg shadow-sm dark:shadow-none group"
           >
-            <Plus className="w-4 h-4 group-hover:rotate-90 transition-transform" /> Add Record
+            <Plus className="w-4 h-4 transition-transform" /> Add a row
           </button>
         </div>
       </div>
@@ -215,7 +210,7 @@ export function AcademicData() {
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id as Tab)}
-            className={`flex items-center gap-2 px-6 py-4 font-semibold text-[10px] uppercase tracking-wider transition-all border-b-2 whitespace-nowrap ${
+            className={`flex items-center gap-2 px-6 py-4 font-semibold text-xs first-letter:uppercase transition-all border-b-2 whitespace-nowrap ${
               activeTab === tab.id 
                 ? 'border-indigo-600 text-primary dark:text-primary bg-primary/10/30 dark:bg-primary/5' 
                 : 'border-transparent text-muted-foreground hover:text-slate-900 dark:hover:text-slate-300 hover:bg-accent hover:text-accent-foreground'
@@ -231,7 +226,7 @@ export function AcademicData() {
         {loading ? (
           <div className="p-24 text-center">
             <Loader2 className="w-10 h-10 animate-spin mx-auto mb-4 text-primary" />
-            <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Querying database...</p>
+            <p className="text-xs font-semibold text-muted-foreground first-letter:uppercase ">Loading</p>
           </div>
         ) : (
           <div className="overflow-x-auto custom-scrollbar">
@@ -239,11 +234,11 @@ export function AcademicData() {
               <thead className="bg-background/50 border-b border-border">
                 <tr>
                   {columns[activeTab].map(col => (
-                    <th key={col.key} className="px-8 py-5 text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
+                    <th key={col.key} className="px-8 py-5 text-xs font-semibold text-muted-foreground first-letter:uppercase ">
                       {col.label}
                     </th>
                   ))}
-                  <th className="px-8 py-5 text-[10px] font-semibold text-muted-foreground uppercase tracking-wider text-right">Matrix</th>
+                  <th className="px-8 py-5 text-xs font-semibold text-muted-foreground first-letter:uppercase text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-50 dark:divide-white/5">
@@ -271,7 +266,7 @@ export function AcademicData() {
                     ))}
                     <td className="px-8 py-6 text-right">
                       <div className="flex items-center justify-end gap-3">
-                        <button onClick={() => handleSave(activeTab)} className="p-3 bg-primary text-white rounded-xl hover:bg-primary transition-all shadow-lg shadow-sm/20"><Check className="w-4 h-4" /></button>
+                        <button onClick={() => handleSave(activeTab)} className="p-3 bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 transition-all shadow-lg "><Check className="w-4 h-4" /></button>
                         <button onClick={() => {setIsAdding(false); setIsEditing(null);}} className="p-3 bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300 rounded-xl hover:bg-slate-200 dark:hover:bg-white/20 transition-all"><X className="w-4 h-4" /></button>
                       </div>
                     </td>
@@ -329,7 +324,7 @@ export function AcademicData() {
                                         className="cursor-pointer inline-block"
                                       >
                                         <span className={cn(
-                                          "inline-flex items-center px-2.5 py-0.5 rounded-full text-[9px] font-semibold uppercase tracking-wider border shadow-sm transition-all hover:scale-105 active:scale-95",
+                                          "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold first-letter:uppercase border shadow-sm transition-all ",
                                           row[col.key]
                                             ? 'bg-primary/10 dark:bg-primary/10 text-primary dark:text-primary border-primary/20 dark:border-primary/20'
                                             : 'bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-100 dark:border-rose-500/20'
@@ -348,7 +343,7 @@ export function AcademicData() {
                       <td className="px-8 py-6 text-right">
                         {isEditingRow ? (
                           <div className="flex items-center justify-end gap-3">
-                            <button onClick={() => handleSave(activeTab)} className="p-3 bg-primary text-white rounded-xl hover:bg-primary transition-all shadow-lg shadow-sm/20"><Check className="w-4 h-4" /></button>
+                            <button onClick={() => handleSave(activeTab)} className="p-3 bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 transition-all shadow-lg "><Check className="w-4 h-4" /></button>
                             <button onClick={() => setIsEditing(null)} className="p-3 bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300 rounded-xl hover:bg-slate-200 dark:hover:bg-white/20 transition-all"><X className="w-4 h-4" /></button>
                           </div>
                         ) : (
@@ -367,8 +362,8 @@ export function AcademicData() {
                         <div className="w-20 h-20 bg-background rounded-3xl flex items-center justify-center mx-auto mb-6">
                            <Database className="w-10 h-10 text-slate-200 dark:text-slate-800" />
                         </div>
-                        <h3 className="text-lg font-semibold text-foreground">No Matrix Entries</h3>
-                        <p className="text-muted-foreground text-sm font-medium mt-2">Adjust your search or add a new record to this quadrant.</p>
+                        <h3 className="text-lg font-semibold text-foreground">Nothing here yet</h3>
+                        <p className="text-muted-foreground text-sm font-medium mt-2">Try another word, or add a row.</p>
                      </td>
                    </tr>
                 )}

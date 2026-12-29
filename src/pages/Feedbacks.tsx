@@ -195,21 +195,18 @@ export function Feedbacks() {
     <div className="space-y-6 max-w-6xl mx-auto">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 px-2">
         <div>
-          <h2 className="text-3xl font-bold text-foreground tracking-tight flex items-center gap-3">
-            <Mail className="w-8 h-8 text-primary dark:text-primary" />
-            Feedback & Issue Inbox
-          </h2>
-          <p className="text-muted-foreground mt-1">Manage and respond to student reports and suggestions.</p>
+          <h1 className="page-title">Feedback Inbox</h1>
+          <p className="page-sub">Replies reach the student as a notification</p>
         </div>
         
         <div className="flex items-center gap-3">
-          <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Filter:</label>
+          <label className="text-xs font-bold text-muted-foreground first-letter:uppercase ">Filter:</label>
           <select 
             className="border-border rounded-xl shadow-sm focus:ring-2 focus:ring-ring text-sm font-bold px-4 py-2 dark:bg-slate-800 dark:text-white outline-none transition-all"
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
           >
-            <option value="all">All Entries</option>
+            <option value="all">All messages</option>
             <option value="pending">Pending</option>
             <option value="in_progress">In Progress</option>
             <option value="resolved">Resolved</option>
@@ -221,15 +218,15 @@ export function Feedbacks() {
       {loading ? (
         <div className="flex flex-col items-center justify-center p-20 gap-4">
           <div className="animate-spin rounded-full h-10 w-10 border-4 border-indigo-500 border-t-transparent"></div>
-          <p className="text-muted-foreground font-bold text-xs uppercase ">Synchronizing Inbox...</p>
+          <p className="text-muted-foreground font-bold text-xs first-letter:uppercase ">Loading feedback</p>
         </div>
       ) : filteredFeedbacks.length === 0 ? (
         <div className="bg-card rounded-3xl shadow-sm border border-gray-100 dark:border-border p-16 text-center">
           <div className="bg-muted w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6">
             <Mail className="h-10 w-10 text-gray-300 dark:text-slate-700" />
           </div>
-          <h3 className="text-xl font-bold text-foreground">Clean Inbox</h3>
-          <p className="mt-2 text-gray-500 dark:text-slate-500 text-sm max-w-xs mx-auto">No feedbacks match the current filter. Everything is up to date.</p>
+          <h3 className="text-xl font-bold text-foreground">Nothing here</h3>
+          <p className="mt-2 text-gray-500 dark:text-slate-500 text-sm max-w-xs mx-auto">No message matches this filter.</p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -251,10 +248,10 @@ export function Feedbacks() {
                 >
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-3 mb-2">
-                      <span className={`px-2 py-0.5 text-[10px] font-semibold rounded-md border ${getStatusColor(feedback.status)} uppercase tracking-wider`}>
+                      <span className={`px-2 py-0.5 text-xs font-semibold rounded-md border ${getStatusColor(feedback.status)} first-letter:uppercase `}>
                         {feedback.status.replace('_', ' ')}
                       </span>
-                      <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+                      <span className="text-xs font-bold text-muted-foreground first-letter:uppercase ">
                         {new Date(feedback.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
                       </span>
                     </div>
@@ -264,13 +261,13 @@ export function Feedbacks() {
                     <div className="flex items-center gap-2 mt-1">
                       <User className="w-3.5 h-3.5 text-primary" />
                       <span className="text-xs font-bold text-gray-600 dark:text-slate-400">{feedback.profiles?.full_name || 'Anonymous'}</span>
-                      <span className="text-[10px] text-muted-foreground font-mono">({feedback.profiles?.student_id || 'N/A'})</span>
+                      <span className="text-xs text-muted-foreground tabular-nums">({feedback.profiles?.student_id || 'N/A'})</span>
                     </div>
                   </div>
                   
                   <div className="flex items-center gap-4 shrink-0">
                     <div className="text-right hidden md:block">
-                      <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Responses</p>
+                      <p className="text-xs font-bold text-muted-foreground first-letter:uppercase ">Responses</p>
                       <p className="text-sm font-semibold text-primary dark:text-primary">{(feedback.comments || []).length}</p>
                     </div>
                     <div className={`w-8 h-8 rounded-full flex items-center justify-center bg-muted text-muted-foreground transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}`}>
@@ -287,8 +284,8 @@ export function Feedbacks() {
                       {/* Top Action Bar: Status Dropdown */}
                       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-background/50 p-4 rounded-lg border border-border">
                         <div>
-                           <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider block mb-1">Feedback Status</label>
-                           <p className="text-xs text-muted-foreground font-medium">Update the current resolution phase of this report.</p>
+                           <label className="text-xs font-semibold text-muted-foreground first-letter:uppercase block mb-1">Feedback Status</label>
+                           <p className="text-xs text-muted-foreground font-medium">Where this report stands</p>
                         </div>
                         <select
                           value={feedback.status}
@@ -304,7 +301,7 @@ export function Feedbacks() {
 
                       {/* Original Message Section */}
                       <div className="space-y-3">
-                        <label className="text-[10px] font-semibold text-primary dark:text-primary uppercase tracking-wider block">Original Student Report</label>
+                        <label className="text-xs font-semibold text-primary dark:text-primary first-letter:uppercase block">What the student wrote</label>
                         <div className="bg-card/50 p-6 rounded-3xl border border-border shadow-sm">
                           <p className="text-gray-800 dark:text-slate-200 text-lg leading-relaxed whitespace-pre-wrap">{feedback.message}</p>
                         </div>
@@ -313,8 +310,8 @@ export function Feedbacks() {
                       {/* Conversation Timeline */}
                       <div className="space-y-6">
                         <div className="flex items-center justify-between">
-                           <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Conversation & Resolution History</label>
-                           <span className="text-[10px] font-bold text-primary bg-primary/10 dark:bg-primary/10 px-2 py-0.5 rounded-full uppercase tracking-tighter">
+                           <label className="text-xs font-semibold text-muted-foreground first-letter:uppercase ">Messages</label>
+                           <span className="text-xs font-bold text-primary bg-primary/10 dark:bg-primary/10 px-2 py-0.5 rounded-full first-letter:uppercase ">
                             {(feedback.comments || []).length} Message{(feedback.comments || []).length !== 1 ? 's' : ''}
                            </span>
                         </div>
@@ -330,16 +327,16 @@ export function Feedbacks() {
                               }`}
                             >
                               <div className="flex justify-between items-start mb-2">
-                                <span className={`text-[10px] font-semibold uppercase tracking-wider ${comment.is_admin ? 'text-primary' : 'text-primary'}`}>
+                                <span className={`text-xs font-semibold first-letter:uppercase ${comment.is_admin ? 'text-primary' : 'text-primary'}`}>
                                   {comment.is_admin ? 'Admin Response' : 'Student Message'}
                                 </span>
                                 <div className="flex items-center gap-3">
-                                  <span className="text-[9px] text-slate-400 dark:text-slate-600 font-bold uppercase">
+                                  <span className="text-xs text-slate-400 dark:text-slate-600 font-bold first-letter:uppercase">
                                     {new Date(comment.created_at).toLocaleDateString()} • {new Date(comment.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                                   </span>
                                   <button 
                                     onClick={() => deleteComment(feedback.id, comment.id)}
-                                    className="text-[9px] text-rose-400 opacity-0 group-hover:opacity-100 transition-opacity hover:text-rose-600 font-semibold uppercase"
+                                    className="text-xs text-rose-400 opacity-0 group-hover:opacity-100 transition-opacity hover:text-rose-600 font-semibold first-letter:uppercase"
                                   >
                                     Delete
                                   </button>
@@ -359,7 +356,7 @@ export function Feedbacks() {
                           ))}
                           {(!feedback.comments || feedback.comments.length === 0) && (
                             <div className="py-12 text-center bg-muted/50 rounded-lg border border-dashed border-slate-200 dark:border-border">
-                              <p className="text-[10px] font-bold text-slate-400 dark:text-slate-600 uppercase ">No response history available</p>
+                              <p className="text-xs font-bold text-slate-400 dark:text-slate-600 first-letter:uppercase ">No response history available</p>
                             </div>
                           )}
                         </div>
@@ -379,7 +376,7 @@ export function Feedbacks() {
                               }}
                             />
                             <div className="absolute bottom-6 right-6 pointer-events-none">
-                               <p className="text-[9px] text-primary dark:text-primary font-semibold uppercase tracking-wider bg-primary/10 dark:bg-primary/10 px-3 py-1 rounded-full">
+                               <p className="text-xs text-primary dark:text-primary font-semibold first-letter:uppercase bg-primary/10 dark:bg-primary/10 px-3 py-1 rounded-full">
                                  Press Enter to Send
                                </p>
                             </div>

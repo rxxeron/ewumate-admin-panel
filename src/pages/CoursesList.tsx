@@ -113,13 +113,10 @@ export function CoursesList() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-lg bg-primary/10 text-primary">
-            <BookOpen className="w-5 h-5" />
-          </div>
           <div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-foreground tracking-tight">Course Catalog</h2>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              {totalCourses.toLocaleString()} section schedules recorded for {selectedSemester || 'active term'}
+            <h1 className="page-title">Course Catalog</h1>
+            <p className="page-sub">
+              {totalCourses.toLocaleString()} sections in {selectedSemester || 'active term'}
             </p>
           </div>
         </div>
@@ -144,7 +141,7 @@ export function CoursesList() {
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-9 h-10"
-            placeholder="Search by course code (e.g. CSE103) or course name..."
+            placeholder="Course code or name"
           />
         </div>
 
@@ -178,19 +175,19 @@ export function CoursesList() {
           <Table className="w-full">
             <thead className="bg-muted/50 border-b border-border">
               <tr>
-                <th className="px-6 py-3.5 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                <th className="px-6 py-3.5 text-left text-xs font-semibold text-muted-foreground first-letter:uppercase ">
                   Course Code
                 </th>
-                <th className="px-6 py-3.5 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                <th className="px-6 py-3.5 text-left text-xs font-semibold text-muted-foreground first-letter:uppercase ">
                   Course Title
                 </th>
-                <th className="px-6 py-3.5 text-center text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                <th className="px-6 py-3.5 text-center text-xs font-semibold text-muted-foreground first-letter:uppercase ">
                   Section
                 </th>
-                <th className="px-6 py-3.5 text-center text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                <th className="px-6 py-3.5 text-center text-xs font-semibold text-muted-foreground first-letter:uppercase ">
                   Credits
                 </th>
-                <th className="px-6 py-3.5 text-right text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                <th className="px-6 py-3.5 text-right text-xs font-semibold text-muted-foreground first-letter:uppercase ">
                   Faculty
                 </th>
               </tr>
@@ -209,7 +206,7 @@ export function CoursesList() {
               ) : courses.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-6 py-16 text-center text-muted-foreground text-sm">
-                    No course sections found for the current query in table <code className="font-mono text-xs">{toCourseTableName(selectedSemester)}</code>.
+                    No course sections found for the current query in table <code className="tabular-nums text-xs">{toCourseTableName(selectedSemester)}</code>.
                   </td>
                 </tr>
               ) : (
@@ -222,7 +219,7 @@ export function CoursesList() {
                     className="hover:bg-muted/50 transition-colors"
                   >
                     <td className="px-6 py-3.5">
-                      <span className="font-mono font-semibold text-sm text-primary">
+                      <span className="tabular-nums font-semibold text-sm text-primary">
                         {course.course_code}
                       </span>
                     </td>
@@ -232,17 +229,17 @@ export function CoursesList() {
                       </div>
                     </td>
                     <td className="px-6 py-3.5 text-center">
-                      <span className="px-2.5 py-0.5 bg-primary/10 text-primary rounded-md text-xs font-semibold font-mono">
+                      <span className="px-2.5 py-0.5 bg-primary/10 text-primary rounded-md text-xs font-semibold tabular-nums">
                         Sec {course.section_number}
                       </span>
                     </td>
                     <td className="px-6 py-3.5 text-center">
-                      <span className="text-sm font-medium text-foreground font-mono">
+                      <span className="text-sm font-medium text-foreground tabular-nums">
                         {course.credit_val ?? 3.0}
                       </span>
                     </td>
                     <td className="px-6 py-3.5 text-right">
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-muted text-foreground border border-border text-xs font-semibold font-mono">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-muted text-foreground border border-border text-xs font-semibold tabular-nums">
                         <Zap className="w-3 h-3 text-primary" />
                         {course.faculty_initials || 'TBA'}
                       </span>

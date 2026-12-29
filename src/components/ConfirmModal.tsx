@@ -70,13 +70,13 @@ export function ConfirmModal({
         {requireTypedConfirmation && (
           <div className="my-4">
             <p className="text-sm font-medium mb-2 text-foreground">
-              Please type <span className="font-mono bg-muted px-1 py-0.5 rounded select-all">{requireTypedConfirmation}</span> to confirm.
+              Please type <span className="tabular-nums bg-muted px-1 py-0.5 rounded select-all">{requireTypedConfirmation}</span> to confirm.
             </p>
             <Input 
               value={typedValue}
               onChange={(e) => setTypedValue(e.target.value)}
               placeholder={requireTypedConfirmation}
-              className="font-mono"
+              className="tabular-nums"
             />
           </div>
         )}

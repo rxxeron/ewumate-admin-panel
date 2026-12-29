@@ -152,13 +152,8 @@ export function ScreenLocks() {
     <div className="space-y-6 w-full">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight flex items-center gap-3">
-            <ShieldAlert className="w-8 h-8 text-amber-500" />
-            Screen Locks (Realtime)
-          </h2>
-          <p className="text-sm text-gray-500 dark:text-slate-400 mt-1">
-            Toggle any screen or Advising Sniper tab ON/OFF in real time. Exempted users (Student ID, Email, or User ID) bypass locks.
-          </p>
+          <h1 className="page-title">Screen Locks</h1>
+          <p className="page-sub">A locked screen shows your message instead. Students you list can still open it.</p>
         </div>
 
         <div className="flex items-center gap-3">
@@ -178,9 +173,9 @@ export function ScreenLocks() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-200 dark:border-white/5 p-5">
+        <div className="bg-card rounded-2xl shadow-sm border border-gray-200 dark:border-white/5 p-5">
           <label className="block text-xs font-bold text-gray-600 dark:text-slate-400 mb-1.5">
-            Default Redirect Message (used if a screen has no custom message)
+            Message when a screen has none of its own
           </label>
           <input
             type="text"
@@ -191,10 +186,10 @@ export function ScreenLocks() {
           />
         </div>
 
-        <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-emerald-200 dark:border-emerald-500/20 p-5">
+        <div className="bg-card rounded-2xl shadow-sm border border-emerald-200 dark:border-emerald-500/20 p-5">
           <label className="flex items-center gap-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-400 mb-1.5">
             <UserCheck className="w-4 h-4" />
-            Global Bypass Users (overcome ALL screen locks — Student IDs, Emails, or User UUIDs)
+            Students who can open every locked screen (student ID, email or user ID)
           </label>
           <input
             type="text"
@@ -213,7 +208,7 @@ export function ScreenLocks() {
             <div
               key={s.path}
               className={cn(
-                'p-4 rounded-2xl border transition-colors space-y-3 bg-white dark:bg-slate-800 shadow-sm',
+                'p-4 rounded-2xl border transition-colors space-y-3 bg-card shadow-sm',
                 rule.locked
                   ? 'border-red-300 dark:border-red-500/40 bg-red-50/40 dark:bg-red-500/5'
                   : 'border-gray-200 dark:border-white/5'
@@ -221,11 +216,11 @@ export function ScreenLocks() {
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-0.5">
+                  <span className="inline-block text-xs font-bold first-letter:uppercase text-indigo-600 dark:text-indigo-400 mb-0.5">
                     {s.group}
                   </span>
                   <p className="text-sm font-bold text-gray-900 dark:text-white leading-snug">{s.label}</p>
-                  <p className="text-[11px] font-mono text-gray-400 dark:text-slate-500 truncate mt-0.5">{s.path}</p>
+                  <p className="text-xs tabular-nums text-gray-400 dark:text-slate-500 truncate mt-0.5">{s.path}</p>
                 </div>
                 <button
                   type="button"
@@ -245,7 +240,7 @@ export function ScreenLocks() {
                 </button>
               </div>
 
-              <div className="flex items-center gap-1.5 text-[11px] font-semibold">
+              <div className="flex items-center gap-1.5 text-xs font-semibold">
                 {rule.locked ? (
                   <span className="inline-flex items-center gap-1 text-red-600 dark:text-red-400">
                     <Lock className="w-3.5 h-3.5" /> Locked (Redirects to Dashboard)
@@ -267,7 +262,7 @@ export function ScreenLocks() {
                   }))
                 }
                 className="w-full px-3 py-1.5 text-xs rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-slate-900 text-gray-800 dark:text-slate-200"
-                placeholder="Custom redirect message (optional)"
+                placeholder="Its own message, if you want one"
               />
 
               <input
@@ -280,7 +275,7 @@ export function ScreenLocks() {
                   }))
                 }
                 className="w-full px-3 py-1.5 text-xs rounded-xl border border-emerald-200/70 dark:border-emerald-500/20 bg-emerald-50/30 dark:bg-slate-900 text-gray-800 dark:text-slate-200"
-                placeholder="Bypass users (Student ID, Email, UUID)"
+                placeholder="Students who can still open it"
               />
             </div>
           );

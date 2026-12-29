@@ -311,25 +311,22 @@ export function DataQuality() {
     <div className="space-y-8 animate-in fade-in duration-700">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
         <div>
-          <h1 className="text-3xl font-semibold text-foreground tracking-tight flex items-center gap-3">
-            <ShieldCheck className="w-8 h-8 text-primary dark:text-primary" />
-            Data Integrity Guard
-          </h1>
-          <p className="text-muted-foreground font-bold text-[10px] uppercase tracking-wider mt-1">
+          <h1 className="page-title">Data Integrity</h1>
+          <p className="page-sub">
             {auditType === 'courses' ? (
-              <>Auditing <span className="text-primary dark:text-primary">{activeSemester || '...'}</span> for catalog anomalies</>
+              <>Checking <span className="text-primary dark:text-primary">{activeSemester || '...'}</span> for missing or repeated course data</>
             ) : (
-              <>Auditing global student profile database for vitals anomalies</>
+              <>Checking students for missing details</>
             )}
           </p>
         </div>
         <button
           onClick={runAudit}
           disabled={loading || (auditType === 'courses' && !activeSemester)}
-          className="w-full md:w-auto flex items-center justify-center gap-2 px-6 py-3 bg-card border border-border rounded-lg shadow-sm hover:bg-accent hover:text-accent-foreground text-foreground font-semibold text-[10px] uppercase tracking-wider transition-all disabled:opacity-50"
+          className="w-full md:w-auto flex items-center justify-center gap-2 px-6 py-3 bg-card border border-border rounded-lg shadow-sm hover:bg-accent hover:text-accent-foreground text-foreground font-semibold text-xs first-letter:uppercase transition-all disabled:opacity-50"
         >
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-          Execute Audit
+          Check again
         </button>
       </div>
 
@@ -337,23 +334,23 @@ export function DataQuality() {
       <div className="flex gap-2 border-b border-border pb-px overflow-x-auto">
         <button
           onClick={() => { setAuditType('courses'); setSearchFilter(''); }}
-          className={`flex items-center gap-2 px-6 py-4 font-semibold text-[10px] uppercase tracking-wider border-b-2 whitespace-nowrap ${
+          className={`flex items-center gap-2 px-6 py-4 font-semibold text-xs first-letter:uppercase border-b-2 whitespace-nowrap ${
             auditType === 'courses' 
               ? 'border-indigo-600 text-primary dark:text-primary bg-primary/10/30 dark:bg-primary/5' 
               : 'border-transparent text-muted-foreground hover:text-slate-900 dark:hover:text-slate-300'
           }`}
         >
-          Catalog Integrity
+          Courses
         </button>
         <button
           onClick={() => { setAuditType('users'); setSearchFilter(''); }}
-          className={`flex items-center gap-2 px-6 py-4 font-semibold text-[10px] uppercase tracking-wider border-b-2 whitespace-nowrap ${
+          className={`flex items-center gap-2 px-6 py-4 font-semibold text-xs first-letter:uppercase border-b-2 whitespace-nowrap ${
             auditType === 'users' 
               ? 'border-indigo-600 text-primary dark:text-primary bg-primary/10/30 dark:bg-primary/5' 
               : 'border-transparent text-muted-foreground hover:text-slate-900 dark:hover:text-slate-300'
           }`}
         >
-          Student Profile Integrity
+          Students
         </button>
       </div>
 
@@ -362,24 +359,24 @@ export function DataQuality() {
         stats && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             <div className="bg-card rounded-3xl shadow-sm border border-border p-6">
-              <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Total Sections</p>
+              <p className="text-xs font-semibold text-muted-foreground first-letter:uppercase ">Total Sections</p>
               <p className="text-3xl font-semibold text-foreground mt-1">{stats.totalSections}</p>
-              <p className="text-[10px] text-primary font-semibold uppercase tracking-wider mt-2">{stats.totalUniqueCourses} Unique Courses</p>
+              <p className="text-xs text-primary font-semibold first-letter:uppercase mt-2">{stats.totalUniqueCourses} Unique Courses</p>
             </div>
             <div className={`rounded-3xl shadow-sm border p-6 ${stats.completePercent >= 95 ? 'bg-primary/10 dark:bg-primary/10 border-primary/20 dark:border-primary/20' : stats.completePercent >= 80 ? 'bg-primary/10 dark:bg-primary/10 border-primary/20 dark:border-primary/20' : 'bg-rose-50 dark:bg-rose-500/10 border-rose-100 dark:border-rose-500/20'}`}>
-              <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Completeness Score</p>
+              <p className="text-xs font-semibold text-muted-foreground first-letter:uppercase ">Complete</p>
               <p className={`text-3xl font-semibold mt-1 ${stats.completePercent >= 95 ? 'text-primary dark:text-primary' : stats.completePercent >= 80 ? 'text-primary dark:text-primary' : 'text-rose-600 dark:text-rose-400'}`}>{stats.completePercent}%</p>
-              <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mt-2">{issues.length} Flagged Sections</p>
+              <p className="text-xs font-semibold text-muted-foreground first-letter:uppercase mt-2">{issues.length} Flagged Sections</p>
             </div>
             <div className="bg-card rounded-3xl shadow-sm border border-border p-6">
-              <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Identity Gaps</p>
+              <p className="text-xs font-semibold text-muted-foreground first-letter:uppercase ">No teacher</p>
               <p className={`text-3xl font-semibold mt-1 ${stats.missingFaculty > 0 ? 'text-primary' : 'text-primary'}`}>{stats.missingFaculty}</p>
-              <p className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider mt-2">Missing Faculty Initials</p>
+              <p className="text-xs text-muted-foreground font-semibold first-letter:uppercase mt-2">Sections without initials</p>
             </div>
             <div className="bg-card rounded-3xl shadow-sm border border-border p-6">
-              <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Duplicates</p>
+              <p className="text-xs font-semibold text-muted-foreground first-letter:uppercase ">Duplicates</p>
               <p className={`text-3xl font-semibold mt-1 ${stats.duplicates > 0 ? 'text-rose-500' : 'text-primary'}`}>{stats.duplicates}</p>
-              <p className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider mt-2">Section Overlaps</p>
+              <p className="text-xs text-muted-foreground font-semibold first-letter:uppercase mt-2">Repeated sections</p>
             </div>
           </div>
         )
@@ -388,58 +385,58 @@ export function DataQuality() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             <div className="bg-card rounded-3xl shadow-sm border border-border p-6 flex flex-col justify-between">
               <div>
-                <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Total Students</p>
+                <p className="text-xs font-semibold text-muted-foreground first-letter:uppercase ">Total Students</p>
                 <p className="text-3xl font-semibold text-foreground mt-1">{userStats.totalUsers.toLocaleString()}</p>
               </div>
               <div className="flex gap-4 border-t border-border pt-3 mt-3">
                 <div>
                   <p className="text-primary font-semibold text-xs">{userStats.completeUsers}</p>
-                  <p className="text-[8px] font-bold text-slate-400 uppercase">Complete</p>
+                  <p className="text-xs font-bold text-slate-400 first-letter:uppercase">Complete</p>
                 </div>
                 <div>
                   <p className="text-primary font-semibold text-xs">{userStats.registeredCount + userStats.historyCount}</p>
-                  <p className="text-[8px] font-bold text-slate-400 uppercase">Incomplete</p>
+                  <p className="text-xs font-bold text-slate-400 first-letter:uppercase">Incomplete</p>
                 </div>
               </div>
             </div>
             <div className={`rounded-3xl shadow-sm border p-6 ${userStats.completePercent >= 90 ? 'bg-primary/10 dark:bg-primary/10 border-primary/20 dark:border-primary/20' : userStats.completePercent >= 70 ? 'bg-primary/10 dark:bg-primary/10 border-primary/20 dark:border-primary/20' : 'bg-rose-50 dark:bg-rose-500/10 border-rose-100 dark:border-rose-500/20'}`}>
-              <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Onboarding Success Rate</p>
+              <p className="text-xs font-semibold text-muted-foreground first-letter:uppercase ">Onboarding Success Rate</p>
               <p className={`text-3xl font-semibold mt-1 ${userStats.completePercent >= 90 ? 'text-primary dark:text-primary' : userStats.completePercent >= 70 ? 'text-primary dark:text-primary' : 'text-rose-600 dark:text-rose-400'}`}>{userStats.completePercent}%</p>
-              <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mt-2">{userIssues.length} Students in Drop-Off</p>
+              <p className="text-xs font-bold text-muted-foreground first-letter:uppercase mt-2">{userIssues.length} Students in Drop-Off</p>
             </div>
             <div className="bg-card rounded-3xl shadow-sm border border-border p-6 flex flex-col justify-between">
               <div>
-                <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Stage Drop-offs</p>
+                <p className="text-xs font-semibold text-muted-foreground first-letter:uppercase ">Stage Drop-offs</p>
                 <p className="text-3xl font-semibold text-primary mt-1">{userStats.registeredCount + userStats.historyCount}</p>
               </div>
               <div className="flex gap-4 border-t border-border pt-3 mt-3">
                 <div>
                   <p className="text-primary font-semibold text-xs">{userStats.registeredCount}</p>
-                  <p className="text-[8px] font-bold text-slate-400 uppercase">Stage 1 (Reg)</p>
+                  <p className="text-xs font-bold text-slate-400 first-letter:uppercase">Stage 1 (Reg)</p>
                 </div>
                 <div>
                   <p className="text-primary font-semibold text-xs">{userStats.historyCount}</p>
-                  <p className="text-[8px] font-bold text-slate-400 uppercase">Stage 2 (Hist)</p>
+                  <p className="text-xs font-bold text-slate-400 first-letter:uppercase">Stage 2 (Hist)</p>
                 </div>
               </div>
             </div>
             <div className="bg-card rounded-3xl shadow-sm border border-border p-6 flex flex-col justify-between">
               <div>
-                <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Vitals Anomalies</p>
+                <p className="text-xs font-semibold text-muted-foreground first-letter:uppercase ">Missing details</p>
                 <p className="text-3xl font-semibold text-rose-500 mt-1">{userStats.missingDept + userStats.missingProg + userStats.anomalousCredits}</p>
               </div>
               <div className="flex gap-3 border-t border-border pt-3 mt-3">
                 <div>
                   <p className="text-rose-400 font-semibold text-xs">{userStats.missingDept}</p>
-                  <p className="text-[8px] font-bold text-slate-400 uppercase">No Dept</p>
+                  <p className="text-xs font-bold text-slate-400 first-letter:uppercase">No Dept</p>
                 </div>
                 <div>
                   <p className="text-rose-400 font-semibold text-xs">{userStats.missingProg}</p>
-                  <p className="text-[8px] font-bold text-slate-400 uppercase">No Prog</p>
+                  <p className="text-xs font-bold text-slate-400 first-letter:uppercase">No Prog</p>
                 </div>
                 <div>
                   <p className="text-rose-400 font-semibold text-xs">{userStats.anomalousCredits}</p>
-                  <p className="text-[8px] font-bold text-slate-400 uppercase">Unsynced</p>
+                  <p className="text-xs font-bold text-slate-400 first-letter:uppercase">Unsynced</p>
                 </div>
               </div>
             </div>
@@ -452,13 +449,13 @@ export function DataQuality() {
         <div className="bg-rose-50 dark:bg-rose-500/10 rounded-3xl shadow-sm border border-rose-100 dark:border-rose-500/20 overflow-hidden animate-in slide-in-from-top-4">
           <div className="px-8 py-5 border-b border-rose-100 dark:border-rose-500/20 flex items-center gap-3">
             <Copy className="w-5 h-5 text-rose-500" />
-            <h3 className="text-lg font-semibold text-rose-900 dark:text-white tracking-tight">Duplication Matrix ({duplicates.length})</h3>
+            <h3 className="text-lg font-semibold text-rose-900 dark:text-white tracking-tight">Repeated ({duplicates.length})</h3>
           </div>
           <div className="p-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             {duplicates.map(d => (
               <div key={d.key} className="bg-card p-4 rounded-lg border border-rose-100 dark:border-border flex justify-between items-center shadow-sm">
                 <span className="font-semibold text-sm text-foreground tracking-tight">{d.key}</span>
-                <span className="bg-rose-100 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-[10px] font-semibold px-2.5 py-1 rounded-lg uppercase">{d.count}x</span>
+                <span className="bg-rose-100 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-semibold px-2.5 py-1 rounded-lg first-letter:uppercase">{d.count}x</span>
               </div>
             ))}
           </div>
@@ -471,7 +468,7 @@ export function DataQuality() {
           <div className="flex items-center gap-3">
             <AlertTriangle className="w-5 h-5 text-primary" />
             <h3 className="text-xl font-semibold text-foreground tracking-tight">
-              Audit Log ({auditType === 'courses' ? filtered.length : filteredUsers.length} Alerts)
+              To look at ({auditType === 'courses' ? filtered.length : filteredUsers.length} Alerts)
             </h3>
           </div>
           <div className="relative w-full md:w-80">
@@ -495,7 +492,7 @@ export function DataQuality() {
               { id: 'incomplete', label: 'Incomplete Onboarding', count: userStats.registeredCount + userStats.historyCount },
               { id: 'stage1', label: 'Stage 1 Drop-offs', count: userStats.registeredCount },
               { id: 'stage2', label: 'Stage 2 Drop-offs', count: userStats.historyCount },
-              { id: 'anomalies', label: 'Vitals Anomalies', count: userStats.missingDept + userStats.missingProg + userStats.anomalousCredits },
+              { id: 'anomalies', label: 'Missing details', count: userStats.missingDept + userStats.missingProg + userStats.anomalousCredits },
             ].map(opt => {
               const isActive = userFilter === opt.id;
               return (
@@ -503,15 +500,15 @@ export function DataQuality() {
                   key={opt.id}
                   onClick={() => setUserFilter(opt.id as any)}
                   className={cn(
-                    "flex items-center gap-2 px-3.5 py-2 border rounded-xl text-[10px] font-semibold uppercase tracking-wider transition-all cursor-pointer",
+                    "flex items-center gap-2 px-3.5 py-2 border rounded-xl text-xs font-semibold first-letter:uppercase transition-all cursor-pointer",
                     isActive
-                      ? 'bg-primary border-indigo-600 text-white shadow-lg shadow-sm dark:shadow-none'
+                      ? 'bg-primary border-indigo-600 text-primary-foreground shadow-lg shadow-sm dark:shadow-none'
                       : 'bg-card border-border text-slate-500 hover:text-slate-900 dark:hover:text-slate-300'
                   )}
                 >
                   <span>{opt.label}</span>
                   <span className={cn(
-                    "px-1.5 py-0.5 rounded-lg text-[9px] font-semibold border ml-1",
+                    "px-1.5 py-0.5 rounded-lg text-xs font-semibold border ml-1",
                     isActive
                       ? 'bg-white/20 border-white/20 text-white'
                       : 'bg-slate-50 dark:bg-slate-800 border-border text-muted-foreground'
@@ -527,25 +524,25 @@ export function DataQuality() {
         {loading ? (
           <div className="p-24 text-center">
             <RefreshCw className="w-12 h-12 text-primary animate-spin mx-auto mb-4" />
-            <p className="text-muted-foreground font-bold text-[10px] uppercase tracking-wider">Scanning central repository...</p>
+            <p className="text-muted-foreground font-bold text-xs first-letter:uppercase ">Checking</p>
           </div>
         ) : auditType === 'courses' ? (
           filtered.length === 0 ? (
             <div className="p-24 text-center">
               <ShieldCheck className="w-16 h-16 text-primary mx-auto mb-4" />
-              <p className="text-xl font-semibold text-foreground tracking-tight">All Clear!</p>
-              <p className="text-sm text-muted-foreground font-medium mt-1">No data quality anomalies detected in this quadrant.</p>
+              <p className="text-xl font-semibold text-foreground tracking-tight">All good</p>
+              <p className="text-sm text-muted-foreground font-medium mt-1">Nothing is missing or repeated.</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left">
                 <thead className="bg-slate-50/50 dark:bg-slate-900/50 border-b border-border">
                   <tr>
-                    <th className="px-8 py-5 text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Course Code</th>
-                    <th className="px-8 py-5 text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Identification</th>
-                    <th className="px-8 py-5 text-center text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Sec</th>
-                    <th className="px-8 py-5 text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Faculty / Credits</th>
-                    <th className="px-8 py-5 text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Anomaly Signature</th>
+                    <th className="px-8 py-5 text-xs font-semibold text-muted-foreground first-letter:uppercase ">Course Code</th>
+                    <th className="px-8 py-5 text-xs font-semibold text-muted-foreground first-letter:uppercase ">Identification</th>
+                    <th className="px-8 py-5 text-center text-xs font-semibold text-muted-foreground first-letter:uppercase ">Sec</th>
+                    <th className="px-8 py-5 text-xs font-semibold text-muted-foreground first-letter:uppercase ">Faculty / Credits</th>
+                    <th className="px-8 py-5 text-xs font-semibold text-muted-foreground first-letter:uppercase ">What is wrong</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-50 dark:divide-white/5">
@@ -553,19 +550,19 @@ export function DataQuality() {
                     <tr key={issue.id} className="hover:bg-primary/10/30 dark:hover:bg-primary/5 transition-colors group">
                       <td className="px-8 py-5 text-sm font-semibold text-foreground tracking-tight">{issue.course_code}</td>
                       <td className="px-8 py-5">
-                        <div className="text-sm font-bold text-foreground">{issue.course_name || <span className="text-rose-500 italic">Missing Signature</span>}</div>
+                        <div className="text-sm font-bold text-foreground">{issue.course_name || <span className="text-rose-500 italic">Missing</span>}</div>
                       </td>
                       <td className="px-8 py-5 text-center">
                         <div className="w-8 h-8 mx-auto flex items-center justify-center bg-background rounded-lg text-xs font-semibold text-foreground border border-border">{issue.section_number ?? '—'}</div>
                       </td>
                       <td className="px-8 py-5">
-                        <div className="text-xs font-semibold text-primary dark:text-primary uppercase">{issue.faculty_initials || <span className="text-rose-500">TBA</span>}</div>
-                        <div className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider mt-0.5">{issue.credit_val ?? '0.0'} Credits</div>
+                        <div className="text-xs font-semibold text-primary dark:text-primary first-letter:uppercase">{issue.faculty_initials || <span className="text-rose-500">TBA</span>}</div>
+                        <div className="text-xs text-muted-foreground font-bold first-letter:uppercase mt-0.5">{issue.credit_val ?? '0.0'} Credits</div>
                       </td>
                       <td className="px-8 py-5">
                         <div className="flex flex-wrap gap-1.5">
                           {issue.issues.map((iss, idx) => (
-                            <span key={idx} className="text-[10px] font-semibold bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 px-2.5 py-1 rounded-lg border border-rose-100 dark:border-rose-500/20 uppercase tracking-tighter">{iss}</span>
+                            <span key={idx} className="text-xs font-semibold bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 px-2.5 py-1 rounded-lg border border-rose-100 dark:border-rose-500/20 first-letter:uppercase ">{iss}</span>
                           ))}
                         </div>
                       </td>
@@ -574,8 +571,8 @@ export function DataQuality() {
                 </tbody>
               </table>
               {filtered.length > 100 && (
-                <div className="p-6 text-center text-[10px] font-semibold text-muted-foreground uppercase tracking-wider bg-muted/50">
-                  Truncated View: Showing 100 of {filtered.length} Alerts. Refine search for full access.
+                <div className="p-6 text-center text-xs font-semibold text-muted-foreground first-letter:uppercase bg-muted/50">
+                  Showing 100 of {filtered.length} Alerts. Refine search for full access.
                 </div>
               )}
             </div>
@@ -584,7 +581,7 @@ export function DataQuality() {
           filteredUsers.length === 0 ? (
             <div className="p-24 text-center">
               <ShieldCheck className="w-16 h-16 text-primary mx-auto mb-4" />
-              <p className="text-xl font-semibold text-foreground tracking-tight">Ecosystem Optimal</p>
+              <p className="text-xl font-semibold text-foreground tracking-tight">All good</p>
               <p className="text-sm text-muted-foreground font-medium mt-1">100% of analyzed profiles conform to onboarding specs.</p>
             </div>
           ) : (
@@ -592,10 +589,10 @@ export function DataQuality() {
               <table className="w-full text-left">
                 <thead className="bg-slate-50/50 dark:bg-slate-900/50 border-b border-border">
                   <tr>
-                    <th className="px-8 py-5 text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Student Profile</th>
-                    <th className="px-8 py-5 text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Departmental Hub</th>
-                    <th className="px-8 py-5 text-center text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Onboarding Status</th>
-                    <th className="px-8 py-5 text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Anomaly Signatures</th>
+                    <th className="px-8 py-5 text-xs font-semibold text-muted-foreground first-letter:uppercase ">Student Profile</th>
+                    <th className="px-8 py-5 text-xs font-semibold text-muted-foreground first-letter:uppercase ">Department</th>
+                    <th className="px-8 py-5 text-center text-xs font-semibold text-muted-foreground first-letter:uppercase ">Onboarding Status</th>
+                    <th className="px-8 py-5 text-xs font-semibold text-muted-foreground first-letter:uppercase ">What is wrong</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-50 dark:divide-white/5">
@@ -607,22 +604,22 @@ export function DataQuality() {
                     >
                       <td className="px-8 py-5">
                         <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-xl bg-primary/10 dark:bg-primary/10 flex items-center justify-center font-semibold text-primary text-xs shrink-0 group-hover:scale-105 transition-transform">
+                          <div className="w-9 h-9 rounded-xl bg-primary/10 dark:bg-primary/10 flex items-center justify-center font-semibold text-primary text-xs shrink-0 transition-transform">
                             {u.full_name.substring(0, 1)}
                           </div>
                           <div>
                             <div className="text-sm font-semibold text-foreground leading-tight group-hover:text-primary transition-colors">{u.full_name}</div>
-                            <div className="text-[9px] font-bold text-muted-foreground uppercase tracking-wider mt-0.5">{u.student_id}</div>
+                            <div className="text-xs font-bold text-muted-foreground first-letter:uppercase mt-0.5">{u.student_id}</div>
                           </div>
                         </div>
                       </td>
                       <td className="px-8 py-5">
                         <div className="text-xs font-semibold text-foreground">{u.program_code}</div>
-                        <div className="text-[9px] font-bold text-muted-foreground uppercase mt-0.5 leading-none">{u.department_name}</div>
+                        <div className="text-xs font-bold text-muted-foreground first-letter:uppercase mt-0.5 leading-none">{u.department_name}</div>
                       </td>
                       <td className="px-8 py-5 text-center">
                         <span className={cn(
-                          "inline-flex items-center px-2 py-0.5 rounded-md text-[9px] font-semibold uppercase tracking-wider shadow-sm border",
+                          "inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold first-letter:uppercase shadow-sm border",
                           u.status === 'completed' 
                             ? 'bg-primary/10 dark:bg-primary/10 text-primary dark:text-primary border-primary/20 dark:border-primary/20'
                             : u.status === 'course_history'
@@ -635,15 +632,15 @@ export function DataQuality() {
                       <td className="px-8 py-5">
                         <div className="flex flex-wrap gap-1.5">
                           {u.issues.length === 0 ? (
-                            <span className="text-[10px] font-semibold px-2.5 py-1 rounded-lg border uppercase tracking-tighter bg-primary/10 dark:bg-primary/10 text-primary dark:text-primary border-primary/20 dark:border-primary/20">
-                              Optimal Profile
+                            <span className="text-xs font-semibold px-2.5 py-1 rounded-lg border first-letter:uppercase bg-primary/10 dark:bg-primary/10 text-primary dark:text-primary border-primary/20 dark:border-primary/20">
+                              Complete
                             </span>
                           ) : (
                             u.issues.map((iss, idx) => (
                               <span 
                                 key={idx} 
                                 className={cn(
-                                  "text-[10px] font-semibold px-2.5 py-1 rounded-lg border uppercase tracking-tighter",
+                                  "text-xs font-semibold px-2.5 py-1 rounded-lg border first-letter:uppercase ",
                                   iss.includes('incomplete')
                                     ? 'bg-primary/10 dark:bg-primary/10 text-primary dark:text-primary border-primary/20 dark:border-primary/20'
                                     : 'bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-100 dark:border-rose-500/20'
@@ -660,8 +657,8 @@ export function DataQuality() {
                 </tbody>
               </table>
               {filteredUsers.length > 100 && (
-                <div className="p-6 text-center text-[10px] font-semibold text-muted-foreground uppercase tracking-wider bg-muted/50">
-                  Truncated View: Showing 100 of {filteredUsers.length} Alerts. Refine search for full access.
+                <div className="p-6 text-center text-xs font-semibold text-muted-foreground first-letter:uppercase bg-muted/50">
+                  Showing 100 of {filteredUsers.length} Alerts. Refine search for full access.
                 </div>
               )}
             </div>

@@ -182,10 +182,10 @@ export function AuthGuard() {
       <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-4 p-4 text-center">
         {loading ? <Loader2 className="w-8 h-8 text-primary animate-spin" /> : null}
         <div className="space-y-1">
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">
+          <p className="text-xs font-semibold text-muted-foreground first-letter:uppercase ">
             {networkError ? 'Unable to verify admin session' : 'Verifying security credentials...'}
           </p>
-          <p className="text-[11px] text-muted-foreground/70">
+          <p className="text-xs text-muted-foreground/70">
             {networkError
               ? 'Check your network connection and retry. Your session was not cleared.'
               : 'Validating encrypted session and administrative role'}

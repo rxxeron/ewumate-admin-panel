@@ -37,7 +37,7 @@ export class ErrorBoundary extends Component<Props, State> {
           <div className="max-w-md w-full bg-destructive/10 text-destructive rounded-xl p-6 flex flex-col items-center text-center">
             <AlertCircle className="w-12 h-12 mb-4 opacity-80" />
             <h2 className="text-lg font-bold mb-2">Something went wrong</h2>
-            <p className="text-sm opacity-80 mb-6 font-mono break-words">
+            <p className="text-sm opacity-80 mb-6 tabular-nums break-words">
               {this.state.error?.message || 'An unexpected error occurred'}
             </p>
             <Button 

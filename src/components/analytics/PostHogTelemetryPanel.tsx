@@ -167,10 +167,10 @@ export function PostHogTelemetryPanel() {
         <div>
           <div className="flex items-center gap-2.5">
             <h3 className="text-base font-semibold text-foreground">
-              PostHog Behavioral Telemetry & Error Tracking
+              Use of the app
             </h3>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-              Zero DB Load
+            <span className="px-2 py-0.5 rounded-full text-xs font-semibold first-letter:uppercase bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+              From PostHog
             </span>
           </div>
           <p className="text-xs text-muted-foreground mt-1">
@@ -255,7 +255,7 @@ export function PostHogTelemetryPanel() {
       {loading && !data ? (
         <div className="py-12 flex items-center justify-center text-xs text-muted-foreground gap-2">
           <RefreshCcw className="w-4 h-4 animate-spin text-primary" />
-          Loading PostHog telemetry...
+          Loading
         </div>
       ) : data?.configured && data.summary ? (
         <div className="space-y-6">
@@ -278,9 +278,9 @@ export function PostHogTelemetryPanel() {
               { label: `Errors (${days}D)`, value: data.summary.totalErrors, sub: 'Unhandled + caught', danger: data.summary.totalErrors > 0 },
             ].map((card, i) => (
               <div key={i} className="p-4 rounded-xl bg-muted/40 border border-border">
-                <p className="text-[11px] font-medium text-muted-foreground">{card.label}</p>
+                <p className="text-xs font-medium text-muted-foreground">{card.label}</p>
                 <p className={`text-2xl font-bold mt-1 ${card.danger ? 'text-rose-500' : 'text-foreground'}`}>{card.value}</p>
-                <p className="text-[11px] text-muted-foreground mt-0.5">{card.sub}</p>
+                <p className="text-xs text-muted-foreground mt-0.5">{card.sub}</p>
               </div>
             ))}
           </div>
@@ -300,9 +300,9 @@ export function PostHogTelemetryPanel() {
                       <XAxis dataKey="date" tick={{ fontSize: 10 }} />
                       <YAxis tick={{ fontSize: 10 }} allowDecimals={false} />
                       <Tooltip />
-                      <Bar dataKey="users" name="Users" fill="#3b82f6" radius={[3, 3, 0, 0]} />
+                      <Bar dataKey="users" name="Users" fill="#1561BD" radius={[3, 3, 0, 0]} />
                       <Bar dataKey="opens" name="Sessions" fill="#06b6d4" radius={[3, 3, 0, 0]} />
-                      <Bar dataKey="screens" name="Screens" fill="#8b5cf6" radius={[3, 3, 0, 0]} />
+                      <Bar dataKey="screens" name="Screens" fill="#1561BD" radius={[3, 3, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -322,8 +322,8 @@ export function PostHogTelemetryPanel() {
                       <XAxis dataKey="hour" tick={{ fontSize: 9 }} interval={2} />
                       <YAxis tick={{ fontSize: 10 }} allowDecimals={false} />
                       <Tooltip />
-                      <Bar dataKey="events" name="Events" fill="#10b981" radius={[3, 3, 0, 0]} />
-                      <Bar dataKey="users" name="Unique Users" fill="#6366f1" radius={[3, 3, 0, 0]} />
+                      <Bar dataKey="events" name="Events" fill="#0A7567" radius={[3, 3, 0, 0]} />
+                      <Bar dataKey="users" name="Unique Users" fill="#1561BD" radius={[3, 3, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -366,9 +366,9 @@ export function PostHogTelemetryPanel() {
                 <div className="flex items-center justify-between">
                   <h4 className="text-xs font-semibold text-foreground flex items-center gap-2">
                     <Clock className="w-4 h-4 text-primary" />
-                    User Retention Cohorts (D1 – D30)
+                    Students who come back
                   </h4>
-                  <span className="text-[11px] text-muted-foreground">
+                  <span className="text-xs text-muted-foreground">
                     Cohort size: {data.retentionCohorts.totalCohort} users
                   </span>
                 </div>
@@ -377,14 +377,14 @@ export function PostHogTelemetryPanel() {
                     const pct = b.eligible > 0 ? Math.round((b.retained / b.eligible) * 100) : 0;
                     return (
                       <div key={idx} className="p-3 rounded-lg bg-background border border-border text-center space-y-1">
-                        <p className="text-[11px] font-medium text-muted-foreground">{b.label}</p>
+                        <p className="text-xs font-medium text-muted-foreground">{b.label}</p>
                         <p className="text-lg font-bold text-foreground">{pct}%</p>
-                        <p className="text-[10px] text-muted-foreground">{b.retained}/{b.eligible}</p>
+                        <p className="text-xs text-muted-foreground">{b.retained}/{b.eligible}</p>
                       </div>
                     );
                   })}
                 </div>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   Retention populates automatically as today&apos;s users return on Day 1, 3, 7, 14, and 30.
                 </p>
               </div>
@@ -435,7 +435,7 @@ export function PostHogTelemetryPanel() {
                     <div key={idx} className="flex items-center justify-between py-1.5 border-b border-border/60 last:border-0 text-xs">
                       <div className="truncate">
                         <span className="font-semibold text-foreground">v{v.version}</span>
-                        <span className="ml-1.5 px-1.5 py-0.5 rounded bg-muted text-[10px] uppercase text-muted-foreground">{v.platform}</span>
+                        <span className="ml-1.5 px-1.5 py-0.5 rounded bg-muted text-xs first-letter:uppercase text-muted-foreground">{v.platform}</span>
                       </div>
                       <span className="text-muted-foreground shrink-0">{v.users}u • {v.events}e</span>
                     </div>
@@ -459,7 +459,7 @@ export function PostHogTelemetryPanel() {
                       <div className="truncate">
                         <span className="font-semibold text-foreground">{p.program}</span>
                         {p.batch !== '-' && (
-                          <span className="ml-1.5 px-1.5 py-0.5 rounded bg-muted text-[10px] text-muted-foreground">{p.batch}</span>
+                          <span className="ml-1.5 px-1.5 py-0.5 rounded bg-muted text-xs text-muted-foreground">{p.batch}</span>
                         )}
                       </div>
                       <span className="text-muted-foreground shrink-0">{p.users}u • {p.events}e</span>
@@ -473,7 +473,7 @@ export function PostHogTelemetryPanel() {
             <div className="p-4 rounded-xl bg-muted/20 border border-border space-y-3">
               <h4 className="text-xs font-semibold text-foreground flex items-center gap-2">
                 <Zap className="w-4 h-4 text-primary" />
-                Feature Usage
+                Features used
               </h4>
               <div className="space-y-2">
                 {(data.featureEvents ?? []).length === 0 ? (
@@ -481,7 +481,7 @@ export function PostHogTelemetryPanel() {
                 ) : (
                   data.featureEvents!.map((f, idx) => (
                     <div key={idx} className="flex items-center justify-between py-1.5 border-b border-border/60 last:border-0 text-xs gap-2">
-                      <span className="font-mono text-[11px] text-foreground truncate">{f.event}</span>
+                      <span className="tabular-nums text-xs text-foreground truncate">{f.event}</span>
                       <span className="text-muted-foreground shrink-0">{f.total} ({f.users}u)</span>
                     </div>
                   ))
@@ -538,7 +538,7 @@ export function PostHogTelemetryPanel() {
               </div>
               {histStats.growthData.length > 0 && (
                 <div className="pt-2">
-                  <p className="text-[11px] font-medium text-muted-foreground mb-2">Daily New Sign-Ups ({days}D)</p>
+                  <p className="text-xs font-medium text-muted-foreground mb-2">Daily New Sign-Ups ({days}D)</p>
                   <div className="h-[160px] w-full">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={histStats.growthData}>
@@ -546,7 +546,7 @@ export function PostHogTelemetryPanel() {
                         <XAxis dataKey="date" tick={{ fontSize: 10 }} />
                         <YAxis tick={{ fontSize: 10 }} allowDecimals={false} />
                         <Tooltip />
-                        <Bar dataKey="count" name="New Sign-Ups" fill="#6366f1" radius={[3, 3, 0, 0]} />
+                        <Bar dataKey="count" name="New Sign-Ups" fill="#1561BD" radius={[3, 3, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -582,7 +582,7 @@ export function PostHogTelemetryPanel() {
                         <td className="py-2 font-medium text-foreground truncate max-w-[220px]">
                           {u.email || u.distinctId}
                         </td>
-                        <td className="py-2 uppercase text-[10px] text-muted-foreground">{u.platform}</td>
+                        <td className="py-2 first-letter:uppercase text-xs text-muted-foreground">{u.platform}</td>
                         <td className="py-2 text-muted-foreground">v{u.appVersion}</td>
                         <td className="py-2 text-center font-semibold text-foreground">{u.sessions}</td>
                         <td className="py-2 text-center text-muted-foreground">{u.screens}</td>
@@ -617,8 +617,8 @@ export function PostHogTelemetryPanel() {
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="text-xs font-semibold text-rose-500">{err.type}</span>
-                        <span className="px-1.5 py-0.5 rounded bg-muted text-[10px] font-mono text-muted-foreground">{err.context}</span>
-                        <span className="px-1.5 py-0.5 rounded bg-muted text-[10px] text-muted-foreground">v{err.appVersion} • {err.platform}</span>
+                        <span className="px-1.5 py-0.5 rounded bg-muted text-xs tabular-nums text-muted-foreground">{err.context}</span>
+                        <span className="px-1.5 py-0.5 rounded bg-muted text-xs text-muted-foreground">v{err.appVersion} • {err.platform}</span>
                       </div>
                       <p className="text-xs text-foreground mt-1 line-clamp-2 break-words" title={err.message}>{err.message}</p>
                     </div>

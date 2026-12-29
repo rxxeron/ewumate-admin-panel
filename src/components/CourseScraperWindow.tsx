@@ -184,7 +184,7 @@ export default function CourseScraperWindow() {
       <div className="flex items-center justify-between gap-3 mb-6 flex-wrap">
         <div className="flex items-center gap-3">
           <CalendarClock className="w-5 h-5 text-primary" />
-          <h2 className="text-lg font-bold text-foreground">Automatic Course Scraper</h2>
+          <h2 className="text-lg font-bold text-foreground">Automatic course update</h2>
         </div>
         {saved && (
           <span
@@ -198,7 +198,7 @@ export default function CourseScraperWindow() {
       </div>
       <p className="text-sm text-muted-foreground mb-6">
         While this is on, courses update from the portal every day at 05:00 and 17:00. Dates are optional: set them to
-        limit it to a period. You can also update by hand below: Execute Extraction, check the preview, then SYNC TO DB.
+        limit it to a period. You can also update by hand below: Read the portal, check the preview, then Save to the app.
         Faculty sync is always manual.
       </p>
       {loadError && <p className="text-sm text-red-500">Could not load the current window: {loadError}</p>}
@@ -226,7 +226,7 @@ export default function CourseScraperWindow() {
             <span className="text-sm font-semibold text-foreground">{saved.enabled ? 'On' : 'Off'}</span>
           </div>
           <div className="space-y-2">
-            <label htmlFor="scraper-window-start" className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider ml-1">
+            <label htmlFor="scraper-window-start" className="text-xs font-bold text-muted-foreground first-letter:uppercase ml-1">
               Start date (optional)
             </label>
             <input
@@ -239,7 +239,7 @@ export default function CourseScraperWindow() {
             />
           </div>
           <div className="space-y-2">
-            <label htmlFor="scraper-window-end" className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider ml-1">
+            <label htmlFor="scraper-window-end" className="text-xs font-bold text-muted-foreground first-letter:uppercase ml-1">
               End date (optional)
             </label>
             <input
@@ -255,7 +255,7 @@ export default function CourseScraperWindow() {
           <button
             onClick={() => handleSave(draft)}
             disabled={saving || !dirty || !datesValid}
-            className="px-5 py-3 bg-primary rounded-xl text-xs font-semibold text-white disabled:opacity-50"
+            className="px-5 py-3 bg-primary rounded-xl text-xs font-semibold text-primary-foreground disabled:opacity-50"
           >
             {saving ? 'Saving...' : 'Save dates'}
           </button>

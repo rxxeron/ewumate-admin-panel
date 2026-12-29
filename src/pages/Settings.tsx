@@ -292,16 +292,13 @@ export function Settings() {
   return (
     <div className="space-y-8 w-full">
       <div className="flex justify-between items-center">
-        <h2 className="text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight flex items-center gap-3">
-          <SettingsIcon className="w-8 h-8 text-indigo-600 dark:text-indigo-400" />
-          App Config & Version CMS
-        </h2>
+        <h1 className="page-title">App Config</h1>
         <div className="flex items-center gap-3">
           <button
             onClick={() => { fetchConfigs(); fetchVersionStats(); }}
-            className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-white/5 px-4 py-2 rounded-lg shadow-sm text-sm font-medium hover:bg-gray-50 dark:hover:bg-white/10 flex items-center gap-2 transition-all text-slate-700 dark:text-slate-300"
+            className="bg-card border border-gray-200 dark:border-white/5 px-4 py-2 rounded-lg shadow-sm text-sm font-medium hover:bg-gray-50 dark:hover:bg-white/10 flex items-center gap-2 transition-all text-slate-700 dark:text-slate-300"
           >
-            <RefreshCw className="w-4 h-4" /> Refresh Data
+            <RefreshCw className="w-4 h-4" /> Refresh
           </button>
         </div>
       </div>
@@ -313,23 +310,23 @@ export function Settings() {
             <div className="p-6 bg-muted/40 border-b border-border">
               <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
                 <RefreshCw className="w-5 h-5 text-primary" />
-                Active Version Settings
+                App version
               </h3>
             </div>
             <div className="p-6 space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label className="block text-xs font-bold text-muted-foreground uppercase tracking-widest mb-2">Target Live Version</label>
+                  <label className="block text-xs font-bold text-muted-foreground first-letter:uppercase mb-2">Newest version</label>
                   <input 
                     type="text"
                     defaultValue={updateConfig?.latest_version || ''}
                     onBlur={(e) => handleUpdate('update_info', { latest_version: e.target.value })}
-                    className="w-full border border-border rounded-xl bg-background p-3 text-sm focus:ring-2 focus:ring-primary transition-all font-mono text-foreground placeholder:text-muted-foreground"
+                    className="w-full border border-border rounded-xl bg-background p-3 text-sm focus:ring-2 focus:ring-primary transition-all tabular-nums text-foreground placeholder:text-muted-foreground"
                     placeholder="e.g. 2.0.1"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-muted-foreground uppercase tracking-widest mb-2">Update Download URL</label>
+                  <label className="block text-xs font-bold text-muted-foreground first-letter:uppercase mb-2">Update Download URL</label>
                   <input 
                     type="text"
                     defaultValue={updateConfig?.download_url || ''}
@@ -342,7 +339,7 @@ export function Settings() {
 
               <div className="flex items-center justify-between p-4 bg-muted/30 rounded-xl border border-border">
                 <div>
-                  <h4 className="font-bold text-gray-900 dark:text-white">Show Update Prompt to Users</h4>
+                  <h4 className="font-bold text-gray-900 dark:text-white">Ask students to update</h4>
                   <p className="text-xs text-gray-500 dark:text-slate-500">When enabled, students on older versions will see the update alert.</p>
                 </div>
                 <button
@@ -355,20 +352,20 @@ export function Settings() {
             </div>
           </div>
 
-          {/* AdMob Monetization Controls Card */}
+          {/* Ads Card */}
           <div className="bg-card rounded-2xl shadow-sm border border-border overflow-hidden">
             <div className="p-6 bg-muted/40 border-b border-border">
               <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
                 <Globe className="w-5 h-5 text-primary" />
-                AdMob Monetization Controls
+                Ads
               </h3>
             </div>
             <div className="p-6 space-y-6">
               {/* Master Global Toggle */}
               <div className="flex items-center justify-between p-4 bg-muted/30 rounded-xl border border-border">
                 <div>
-                  <h4 className="font-bold text-foreground">Enable Mobile Advertisements (Master Switch)</h4>
-                  <p className="text-xs text-muted-foreground mt-1">When disabled, all ads are turned off instantly across the entire app regardless of other settings.</p>
+                  <h4 className="font-bold text-foreground">Show ads</h4>
+                  <p className="text-xs text-muted-foreground mt-1">Off hides every ad in the app at once.</p>
                 </div>
                 <button
                   type="button"
@@ -386,7 +383,7 @@ export function Settings() {
                 <div className="space-y-6 border-t border-border pt-6">
                   {/* Format Toggles */}
                   <div>
-                    <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-4">Ad Format Toggles</h4>
+                    <h4 className="text-xs font-bold text-muted-foreground first-letter:uppercase mb-4">Kinds of ads</h4>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                       {[
                         { key: 'banner_enabled', title: 'Banner Ads', desc: 'Tiny rectangular ads at bottom slots.' },
@@ -396,7 +393,7 @@ export function Settings() {
                         <div key={format.key} className="flex items-center justify-between p-4 bg-muted/20 rounded-xl border border-border">
                           <div className="mr-4">
                             <h5 className="font-bold text-sm text-foreground">{format.title}</h5>
-                            <p className="text-[10px] text-muted-foreground mt-0.5">{format.desc}</p>
+                            <p className="text-xs text-muted-foreground mt-0.5">{format.desc}</p>
                           </div>
                           <button
                             type="button"
@@ -413,9 +410,9 @@ export function Settings() {
                     </div>
                   </div>
 
-                  {/* Screen Placement Toggles */}
+                  {/* Where ads show */}
                   <div>
-                    <h4 className="text-xs font-bold text-gray-400 dark:text-slate-500 uppercase tracking-widest mb-4">Screen Placement Toggles</h4>
+                    <h4 className="text-xs font-bold text-gray-400 dark:text-slate-500 first-letter:uppercase mb-4">Where ads show</h4>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                       {[
                         { key: 'pre_advising', title: 'Pre-Advising Interstitials', desc: 'Ad shown before schedule combinations.' },
@@ -431,7 +428,7 @@ export function Settings() {
                         <div key={screen.key} className="flex items-center justify-between p-3.5 bg-slate-50/50 dark:bg-slate-900/30 rounded-xl border border-gray-100 dark:border-white/5">
                           <div className="mr-4">
                             <h5 className="font-bold text-xs text-gray-900 dark:text-white">{screen.title}</h5>
-                            <p className="text-[9px] text-gray-500 dark:text-slate-500 mt-0.5">{screen.desc}</p>
+                            <p className="text-xs text-gray-500 dark:text-slate-500 mt-0.5">{screen.desc}</p>
                           </div>
                           <button
                             type="button"
@@ -456,8 +453,8 @@ export function Settings() {
           </div>
 
           {/* Promo Banner Card */}
-          <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-pink-100 dark:border-white/5 overflow-hidden">
-            <div className="p-6 bg-gradient-to-r from-pink-50 to-white dark:from-slate-900 dark:to-slate-800 border-b border-pink-100 dark:border-white/5">
+          <div className="bg-card rounded-2xl shadow-sm border border-pink-100 dark:border-white/5 overflow-hidden">
+            <div className="p-6 bg-muted border-b border-pink-100 dark:border-white/5">
               <h3 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
                 <ImageIcon className="w-5 h-5 text-pink-500 dark:text-pink-400" />
                 Promo Banner (Dashboard Top)
@@ -486,7 +483,7 @@ export function Settings() {
 
               {/* Image URL */}
               <div>
-                <label className="block text-xs font-bold text-gray-400 dark:text-slate-500 uppercase tracking-widest mb-2">Image / GIF URL</label>
+                <label className="block text-xs font-bold text-gray-400 dark:text-slate-500 first-letter:uppercase mb-2">Image / GIF URL</label>
                 <input
                   key={promoBanner?.value?.image_url}
                   type="text"
@@ -499,7 +496,7 @@ export function Settings() {
                   placeholder="https://example.com/banner.gif"
                 />
                 <div className="flex items-center gap-3 mt-2 flex-wrap">
-                  <span className="inline-flex items-center gap-1.5 bg-pink-50 dark:bg-pink-500/10 text-pink-600 dark:text-pink-400 text-xs font-black px-3 py-1 rounded-full border border-pink-200 dark:border-pink-500/20 tracking-wide">
+                  <span className="inline-flex items-center gap-1.5 bg-pink-50 dark:bg-pink-500/10 text-pink-600 dark:text-pink-400 text-xs font-bold px-3 py-1 rounded-full border border-pink-200 dark:border-pink-500/20 ">
                     📐 800 × 120 px
                   </span>
                   <span className="inline-flex items-center gap-1.5 bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-slate-400 text-xs font-semibold px-3 py-1 rounded-full border border-slate-200 dark:border-white/10">
@@ -513,7 +510,7 @@ export function Settings() {
 
               {/* Link URL */}
               <div>
-                <label className="block text-xs font-bold text-gray-400 dark:text-slate-500 uppercase tracking-widest mb-2">Tap Destination URL</label>
+                <label className="block text-xs font-bold text-gray-400 dark:text-slate-500 first-letter:uppercase mb-2">Tap Destination URL</label>
                 <input
                   key={promoBanner?.value?.link_url}
                   type="text"
@@ -522,13 +519,13 @@ export function Settings() {
                   className="w-full border border-gray-200 dark:border-white/10 rounded-xl bg-gray-50 dark:bg-slate-900 p-3 text-sm focus:ring-2 focus:ring-pink-500 transition-all text-slate-900 dark:text-white"
                   placeholder="https://your-destination.com"
                 />
-                <p className="text-[10px] text-gray-400 dark:text-slate-600 mt-1">Leave blank to make the banner non-clickable.</p>
+                <p className="text-xs text-gray-400 dark:text-slate-600 mt-1">Leave blank to make the banner non-clickable.</p>
               </div>
 
               {/* Live Preview */}
               {promoBanner?.value?.image_url && (
                 <div>
-                  <label className="block text-xs font-bold text-gray-400 dark:text-slate-500 uppercase tracking-widest mb-2">Live Preview</label>
+                  <label className="block text-xs font-bold text-gray-400 dark:text-slate-500 first-letter:uppercase mb-2">Live Preview</label>
                   <div className="rounded-2xl overflow-hidden border border-gray-100 dark:border-white/5 bg-slate-900" style={{ height: 120 }}>
                     {bannerPreviewError ? (
                       <div className="flex items-center justify-center h-full text-red-400 text-sm gap-2">
@@ -544,8 +541,8 @@ export function Settings() {
                     )}
                   </div>
                   {promoBanner?.value?.link_url && (
-                    <p className="text-[10px] text-gray-400 dark:text-slate-600 mt-2">
-                      → Tapping opens: <span className="text-pink-500 font-mono">{promoBanner.value.link_url}</span>
+                    <p className="text-xs text-gray-400 dark:text-slate-600 mt-2">
+                      → Tapping opens: <span className="text-pink-500 tabular-nums">{promoBanner.value.link_url}</span>
                     </p>
                   )}
                 </div>
@@ -554,8 +551,8 @@ export function Settings() {
           </div>
 
           {/* Donation Popup Settings Card */}
-          <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-pink-100 dark:border-white/5 overflow-hidden">
-            <div className="p-6 bg-gradient-to-r from-pink-50 to-white dark:from-slate-900 dark:to-slate-800 border-b border-pink-100 dark:border-white/5">
+          <div className="bg-card rounded-2xl shadow-sm border border-pink-100 dark:border-white/5 overflow-hidden">
+            <div className="p-6 bg-muted border-b border-pink-100 dark:border-white/5">
               <h3 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
                 <Heart className="w-5 h-5 text-pink-500 dark:text-pink-400" />
                 Donation Popup Settings
@@ -585,8 +582,8 @@ export function Settings() {
           </div>
 
           {/* Screen Access Controls (Kill Switch) */}
-          <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-200 dark:border-white/5 overflow-hidden">
-            <div className="p-6 bg-gradient-to-r from-amber-50 to-white dark:from-slate-900 dark:to-slate-800 border-b border-amber-100 dark:border-white/5 flex flex-wrap items-center justify-between gap-4">
+          <div className="bg-card rounded-2xl shadow-sm border border-gray-200 dark:border-white/5 overflow-hidden">
+            <div className="p-6 bg-muted border-b border-amber-100 dark:border-white/5 flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h3 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
                   <ShieldAlert className="w-5 h-5 text-amber-500 dark:text-amber-400" />
@@ -633,7 +630,7 @@ export function Settings() {
                       <div className="flex items-center justify-between gap-2">
                         <div className="min-w-0">
                           <p className="text-sm font-bold text-gray-900 dark:text-white truncate">{s.label}</p>
-                          <p className="text-[11px] font-mono text-gray-400 dark:text-slate-500 truncate">{s.path}</p>
+                          <p className="text-xs tabular-nums text-gray-400 dark:text-slate-500 truncate">{s.path}</p>
                         </div>
                         <button
                           type="button"
@@ -661,7 +658,7 @@ export function Settings() {
                             },
                           }))
                         }
-                        className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-gray-200 dark:border-white/10 bg-white dark:bg-slate-900 text-gray-800 dark:text-slate-200"
+                        className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-gray-200 dark:border-white/10 bg-card text-gray-800 dark:text-slate-200"
                         placeholder="Custom message when locked (optional)"
                       />
                     </div>
@@ -672,10 +669,10 @@ export function Settings() {
           </div>
 
           {/* Available Versions List */}
-          <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-200 dark:border-white/5 overflow-hidden">
+          <div className="bg-card rounded-2xl shadow-sm border border-gray-200 dark:border-white/5 overflow-hidden">
             <div className="p-6 border-b border-gray-100 dark:border-white/5 bg-gray-50/50 dark:bg-slate-900/50">
-              <h3 className="text-lg font-bold text-gray-900 dark:text-white">Detected App Versions & User Adoption</h3>
-              <p className="text-xs text-gray-500 dark:text-slate-500">Live breakdown of which versions your students are currently using.</p>
+              <h3 className="text-lg font-bold text-gray-900 dark:text-white">Versions students use</h3>
+              <p className="text-xs text-gray-500 dark:text-slate-500">The version each student last opened.</p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 divide-y md:divide-y-0 divide-gray-100 dark:divide-white/5">
               {Object.entries(versionStats).sort((a, b) => b[1].count - a[1].count).map(([version, data], idx) => {
@@ -697,11 +694,11 @@ export function Settings() {
                     >
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-3 mb-2">
-                          <span className={`text-lg font-mono font-bold truncate ${isLatest ? 'text-indigo-600 dark:text-indigo-400' : 'text-gray-700 dark:text-slate-300'}`}>
+                          <span className={`text-lg tabular-nums font-bold truncate ${isLatest ? 'text-indigo-600 dark:text-indigo-400' : 'text-gray-700 dark:text-slate-300'}`}>
                             {/^\d/.test(version) ? `v${version}` : version}
                           </span>
                           {isLatest && (
-                            <span className="bg-emerald-100 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-[9px] px-2 py-0.5 rounded-full font-black uppercase tracking-wider shrink-0">
+                            <span className="bg-emerald-100 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-xs px-2 py-0.5 rounded-full font-bold first-letter:uppercase shrink-0">
                               Live
                             </span>
                           )}
@@ -713,14 +710,14 @@ export function Settings() {
                               style={{ width: `${percentage}%` }}
                             />
                           </div>
-                          <span className="text-[10px] text-gray-400 dark:text-slate-500 font-black uppercase tracking-widest shrink-0">
+                          <span className="text-xs text-gray-400 dark:text-slate-500 font-bold first-letter:uppercase shrink-0">
                             {isExpanded ? '▲' : '▼'}
                           </span>
                         </div>
                       </div>
                       <div className="text-right ml-6 shrink-0">
-                        <p className="text-xl font-black text-gray-900 dark:text-white leading-none">{data.count}</p>
-                        <p className="text-[9px] font-black text-gray-400 dark:text-slate-500 uppercase tracking-widest mt-1">Users</p>
+                        <p className="text-xl font-bold text-gray-900 dark:text-white leading-none">{data.count}</p>
+                        <p className="text-xs font-bold text-gray-400 dark:text-slate-500 first-letter:uppercase mt-1">Users</p>
                       </div>
                     </div>
 
@@ -728,17 +725,17 @@ export function Settings() {
                       <div className="px-6 pb-6 bg-gray-50/30 dark:bg-slate-900/30">
                         <div className="border border-gray-200 dark:border-white/5 rounded-xl overflow-hidden shadow-sm">
                           <table className="w-full text-left text-sm">
-                            <thead className="bg-white dark:bg-slate-800 border-b border-gray-200 dark:border-white/5 text-gray-400 dark:text-slate-500 text-[9px] font-black uppercase tracking-widest">
+                            <thead className="bg-card border-b border-gray-200 dark:border-white/5 text-gray-400 dark:text-slate-500 text-xs font-bold first-letter:uppercase ">
                               <tr>
                                 <th className="px-3 py-2">Name</th>
                                 <th className="px-3 py-2 text-right">ID</th>
                               </tr>
                             </thead>
-                            <tbody className="divide-y divide-gray-100 dark:divide-white/5 bg-white dark:bg-slate-800">
+                            <tbody className="divide-y divide-gray-100 dark:divide-white/5 bg-card">
                               {data.students.slice(0, 50).map((student: any) => (
                                 <tr key={student.student_id} className="hover:bg-gray-50 dark:hover:bg-white/5 transition-colors">
                                   <td className="px-3 py-2 font-bold text-slate-700 dark:text-slate-300 text-xs truncate max-w-[120px]">{student.full_name || 'N/A'}</td>
-                                  <td className="px-3 py-2 font-mono text-slate-500 dark:text-slate-500 text-[10px] text-right">{student.student_id || 'N/A'}</td>
+                                  <td className="px-3 py-2 tabular-nums text-slate-500 dark:text-slate-500 text-xs text-right">{student.student_id || 'N/A'}</td>
                                 </tr>
                               ))}
                             </tbody>

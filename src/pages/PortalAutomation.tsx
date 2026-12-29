@@ -504,24 +504,21 @@ export function PortalAutomation() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] dark:bg-slate-950 p-4 md:p-8 font-sans animate-in fade-in duration-500 transition-colors duration-300">
+    <div className="">
       <div className="max-w-[1400px] mx-auto space-y-6">
         
         {/* Header */}
-        <div className="bg-card rounded-3xl p-5 sm:p-8 shadow-sm border border-border flex flex-wrap gap-4 items-center justify-between transition-colors">
+        <div className="flex flex-wrap gap-4 items-center justify-between">
           <div className="flex items-center gap-6">
-            <div className="p-4 bg-primary rounded-lg shadow-lg">
-              <Globe className="w-8 h-8 text-white" />
-            </div>
             <div>
-              <h1 className="text-3xl font-semibold text-foreground tracking-tight">Portal Scraper <span className="text-primary dark:text-primary font-semibold">Pro</span></h1>
-              <p className="text-muted-foreground text-sm font-medium mt-1">v2.5 Automated Extraction System</p>
+              <h1 className="page-title">Portal Scraper</h1>
+              <p className="page-sub">Reads sections, rooms and teachers from the EWU portal</p>
             </div>
           </div>
           <div className="flex gap-4">
             <div className="px-6 py-3 bg-muted rounded-lg border border-border text-center">
               <div className="text-xl font-semibold text-foreground">{scrapedData.length}</div>
-              <div className="text-[9px] font-bold text-muted-foreground uppercase tracking-wider">Records Found</div>
+              <div className="text-xs font-bold text-muted-foreground first-letter:uppercase ">sections read</div>
             </div>
           </div>
         </div>
@@ -529,61 +526,61 @@ export function PortalAutomation() {
         {/* Top Systems Row (Horizontal Layout) */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="bg-card rounded-3xl p-6 shadow-sm border border-border transition-colors">
-            <h3 className="font-bold text-foreground mb-4 flex items-center gap-3"><ShieldCheck className="w-5 h-5 text-primary dark:text-primary" /> Extraction Check</h3>
+            <h3 className="font-bold text-foreground mb-4 flex items-center gap-3"><ShieldCheck className="w-5 h-5 text-primary dark:text-primary" /> Last check</h3>
             <div className="flex items-center justify-between gap-4">
               {quality.map((item, i) => (
                 <div key={i} className="flex-1 min-w-0 flex gap-3 bg-muted p-3 rounded-lg border border-border">
                   <div className={`w-1 h-full rounded-full ${item.c}`} />
                   <div>
-                    <h4 className="text-[9px] font-semibold text-foreground uppercase tracking-wider">{item.t}</h4>
-                    <p className="text-[10px] text-muted-foreground font-bold">{item.d}</p>
+                    <h4 className="text-xs font-semibold text-foreground first-letter:uppercase ">{item.t}</h4>
+                    <p className="text-xs text-muted-foreground font-bold">{item.d}</p>
                   </div>
                 </div>
               ))}
             </div>
           </div>
-          <div className={`rounded-3xl p-6 text-white shadow-xl flex items-center justify-between transition-colors ${isAzureLive === 'live' ? 'bg-slate-900 dark:bg-indigo-900' : isAzureLive === 'checking' ? 'bg-slate-800' : 'bg-rose-900'}`}>
+          <div className="bg-card rounded-3xl p-6 flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <div className={`w-3 h-3 rounded-full animate-pulse ${isAzureLive === 'live' ? 'bg-primary' : isAzureLive === 'checking' ? 'bg-primary' : 'bg-rose-500'}`} />
+              <div className={`w-3 h-3 rounded-full ${isAzureLive === 'live' ? 'bg-emerald-600' : isAzureLive === 'checking' ? 'bg-slate-400' : 'bg-rose-500'}`} />
               <div>
-                <span className="text-[10px] font-semibold uppercase tracking-wider opacity-60">System Pulse</span>
-                <h4 className="font-bold text-sm">Azure Cloud Core: {isAzureLive.toUpperCase()}</h4>
+                <span className="text-xs font-semibold first-letter:uppercase opacity-60">Azure server</span>
+                <h4 className="font-semibold text-[15px]">{isAzureLive === 'live' ? 'Working' : isAzureLive === 'checking' ? 'Checking' : 'Not answering'}</h4>
               </div>
             </div>
-            <button onClick={checkAzureHealth} className="p-2 bg-white/10 hover:bg-white/20 rounded-xl transition-all"><Zap className="w-4 h-4" /></button>
+            <button onClick={checkAzureHealth} className="p-2 bg-muted rounded-xl" aria-label="Check the server" title="Check the server"><Zap className="w-4 h-4" /></button>
           </div>
         </div>
 
         <CourseScraperWindow />
 
-        {/* Mission Configuration */}
+        {/* Read the portal now */}
         <div className="bg-card rounded-3xl p-8 shadow-sm border border-border transition-colors">
           <div className="flex items-center gap-3 mb-8">
             <div className="w-1 h-6 bg-primary dark:bg-indigo-400 rounded-full" />
-            <h2 className="text-lg font-bold text-foreground">Mission Configuration</h2>
+            <h2 className="text-lg font-bold text-foreground">Read the portal now</h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
             <div className="space-y-2">
-              <label htmlFor="scraper-student-id" className="text-[10px] font-bold text-slate-400 uppercase tracking-wider ml-1">Student ID</label>
+              <label htmlFor="scraper-student-id" className="text-xs font-bold text-slate-400 first-letter:uppercase ml-1">Student ID</label>
               <div className="relative">
                 <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-300" />
                 <input type="text" id="scraper-student-id" value={id} onChange={(e) => setId(e.target.value)} disabled={!configLoaded || savingCreds} placeholder={configLoaded ? '' : 'Loading...'} className="w-full bg-background border border-slate-100 dark:border-border rounded-xl pl-11 pr-4 py-3 text-sm font-bold text-foreground" />
               </div>
             </div>
             <div className="space-y-2">
-              <label htmlFor="scraper-password" className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider ml-1">Portal Password (saved encrypted, not shown)</label>
+              <label htmlFor="scraper-password" className="text-xs font-bold text-muted-foreground first-letter:uppercase ml-1">Portal Password (saved encrypted, not shown)</label>
               <div className="relative flex gap-2">
                 <div className="relative flex-1">
                   <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-300 dark:text-slate-600" />
                   <input type="password" id="scraper-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} disabled={!configLoaded || savingCreds} placeholder="New password" autoComplete="new-password" className="w-full bg-background border border-slate-100 dark:border-border rounded-xl pl-11 pr-4 py-3 text-sm font-bold text-foreground" />
                 </div>
-                <button onClick={handleSaveCredentials} disabled={!configLoaded || savingCreds || !newPassword} className="px-4 py-3 bg-primary rounded-xl text-xs font-semibold text-white disabled:opacity-50">
+                <button onClick={handleSaveCredentials} disabled={!configLoaded || savingCreds || !newPassword} className="px-4 py-3 bg-primary rounded-xl text-xs font-semibold text-primary-foreground disabled:opacity-50">
                   {savingCreds ? 'Saving...' : 'Save'}
                 </button>
               </div>
             </div>
             <div className="space-y-2">
-              <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider ml-1">Target Semester</label>
+              <label className="text-xs font-bold text-muted-foreground first-letter:uppercase ml-1">Semester</label>
               <div className="relative">
                 <Calendar className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-300 dark:text-slate-600" />
                 <select value={semester} onChange={(e) => setSemester(e.target.value)} className="w-full bg-background border border-slate-100 dark:border-border rounded-xl pl-11 pr-10 py-3 text-sm font-bold text-foreground focus:bg-white dark:focus:bg-slate-800 focus:ring-2 focus:ring-ring dark:focus:ring-ring outline-none appearance-none transition-all cursor-pointer">
@@ -595,9 +592,9 @@ export function PortalAutomation() {
           <button 
             onClick={handleStartScrape}
             disabled={status === 'running' || isAzureLive !== 'live'}
-            className="w-full py-4 rounded-lg bg-primary dark:bg-primary hover:bg-primary/90 dark:hover:bg-primary text-white font-bold text-xs uppercase  flex items-center justify-center gap-3 transition-all shadow-lg dark:shadow-none active:scale-[0.98]"
+            className="w-full py-4 rounded-lg bg-primary dark:bg-primary hover:bg-primary/90 dark:hover:bg-primary text-primary-foreground font-bold text-xs first-letter:uppercase flex items-center justify-center gap-3 transition-all shadow-lg dark:shadow-none "
           >
-            {status === 'running' ? <><Loader2 className="w-4 h-4 animate-spin" /><span>Processing Catalog...</span></> : <><Play className="w-4 h-4 fill-current" /><span>Execute Extraction</span></>}
+            {status === 'running' ? <><Loader2 className="w-4 h-4 animate-spin" /><span>Reading</span></> : <><Play className="w-4 h-4 fill-current" /><span>Read the portal</span></>}
           </button>
         </div>
 
@@ -606,9 +603,9 @@ export function PortalAutomation() {
           <div className="bg-slate-900 rounded-3xl p-6 shadow-2xl border border-slate-800 animate-in slide-in-from-top-4 duration-500">
             <div className="flex items-center gap-3 mb-4 text-primary dark:text-indigo-300">
               <Terminal className="w-5 h-5" />
-              <h3 className="text-xs font-semibold uppercase tracking-wider">Extraction Logs</h3>
+              <h3 className="text-xs font-semibold first-letter:uppercase ">What happened</h3>
             </div>
-            <div className="space-y-2 max-h-[200px] overflow-y-auto font-mono text-[11px]">
+            <div className="space-y-2 max-h-[200px] overflow-y-auto tabular-nums text-xs">
               {logs.map((log, i) => (
                 <div key={i} className="flex gap-4 border-b border-border pb-1">
                   <span className="text-white/30">[{log.time}]</span>
@@ -619,13 +616,13 @@ export function PortalAutomation() {
           </div>
         )}
 
-        {/* Extraction Results */}
+        {/* What was read */}
         {scrapedData.length > 0 && (
           <div className="bg-card rounded-3xl overflow-hidden shadow-sm border border-border transition-colors">
             <div className="p-6 bg-background/50 border-b border-border flex flex-col md:flex-row items-center justify-between gap-6">
               <div className="flex items-center gap-4">
                 <div className="p-3 bg-primary dark:bg-primary rounded-xl shadow-lg"><TableIcon className="w-5 h-5 text-white" /></div>
-                <h3 className="text-xl font-semibold text-foreground">Extraction Results</h3>
+                <h3 className="text-xl font-semibold text-foreground">What was read</h3>
               </div>
               
               <div className="flex-1 max-w-md mx-4">
@@ -642,22 +639,22 @@ export function PortalAutomation() {
               </div>
 
               <div className="flex items-center gap-3">
-                <button onClick={handleGeneratePDF} disabled={withTeacher === 0} title={withTeacher === 0 ? 'No teachers in this extraction' : undefined} className="disabled:opacity-50 px-5 py-3.5 bg-violet-500 hover:bg-violet-600 rounded-lg text-xs font-semibold text-white transition-all shadow-lg active:scale-95 flex items-center gap-2">
+                <button onClick={handleGeneratePDF} disabled={withTeacher === 0} title={withTeacher === 0 ? 'No teachers in this extraction' : undefined} className="disabled:opacity-50 px-5 py-3.5 bg-violet-500 hover:bg-violet-600 rounded-lg text-xs font-semibold text-white transition-all shadow-lg flex items-center gap-2">
                   <FileText className="w-4 h-4" /> PDF
                 </button>
-                <button onClick={handlePushToSupabase} disabled={isPushing} className="px-8 py-3.5 bg-primary hover:bg-primary rounded-lg text-xs font-semibold text-white transition-all shadow-lg active:scale-95 flex items-center gap-2">
-                  {isPushing ? <Loader2 className="w-4 h-4 animate-spin" /> : <CloudUpload className="w-4 h-4" />} SYNC TO DB
+                <button onClick={handlePushToSupabase} disabled={isPushing} className="px-8 py-3.5 bg-primary hover:bg-primary rounded-lg text-xs font-semibold text-primary-foreground transition-all shadow-lg flex items-center gap-2">
+                  {isPushing ? <Loader2 className="w-4 h-4 animate-spin" /> : <CloudUpload className="w-4 h-4" />} Save to the app
                 </button>
               </div>
             </div>
               {withTeacher === 0 && (
                 <p className="px-6 py-3 text-xs text-amber-600 dark:text-amber-400 bg-amber-500/10 border-b border-border">
-                  The portal does not list teachers here any more. SYNC TO DB updates times, rooms and seats, and keeps the teachers you already have.
+                  The portal does not list teachers here any more. Save to the app updates times, rooms and seats, and keeps the teachers you already have.
                 </p>
               )}
               <div className="overflow-x-auto">
                 <table className="w-full text-left">
-                  <thead className="bg-card sticky top-0 z-20 border-b-2 border-border shadow-sm text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
+                  <thead className="bg-card sticky top-0 z-20 border-b-2 border-border shadow-sm text-xs font-semibold text-muted-foreground first-letter:uppercase ">
                     <tr>
                       <th className="px-4 py-5 w-20">Prog</th>
                       <th className="px-4 py-5">Description</th>
@@ -672,20 +669,20 @@ export function PortalAutomation() {
                     {filteredData.map((item, idx) => {
                       const distinctTypes = Array.from(new Set(item.schedule_data?.map((s) => s.type || 'Theory')));
                       return (
-                        <tr key={idx} className="hover:bg-accent hover:text-accent-foreground transition-colors group text-[11px]">
+                        <tr key={idx} className="hover:bg-accent hover:text-accent-foreground transition-colors group text-xs">
                           <td className="px-4 py-4">
-                            <span className="font-semibold bg-primary/10 dark:bg-primary/10 text-primary dark:text-primary px-2 py-1 rounded-lg uppercase border border-primary/20 dark:border-primary/20">
+                            <span className="font-semibold bg-primary/10 dark:bg-primary/10 text-primary dark:text-primary px-2 py-1 rounded-lg first-letter:uppercase border border-primary/20 dark:border-primary/20">
                               {item.dedicated_department || '—'}
                             </span>
                           </td>
                           <td className="px-4 py-4">
                             <div className="font-semibold text-foreground">{item.course_code}</div>
-                            <div className="text-[10px] text-muted-foreground font-bold truncate max-w-[150px]" title={item.course_name}>{item.course_name}</div>
+                            <div className="text-xs text-muted-foreground font-bold truncate max-w-[150px]" title={item.course_name}>{item.course_name}</div>
                           </td>
                           <td className="px-4 py-4">
                             <div className="w-8 h-8 mx-auto flex items-center justify-center bg-muted rounded-lg font-semibold border border-slate-100 dark:border-border text-foreground">{item.section_number}</div>
                           </td>
-                          <td className="px-4 py-4 font-semibold text-primary dark:text-primary uppercase">{item.faculty_initials || 'TBA'}</td>
+                          <td className="px-4 py-4 font-semibold text-primary dark:text-primary first-letter:uppercase">{item.faculty_initials || 'TBA'}</td>
                           <td className="px-4 py-4">
                             <div className="font-semibold text-foreground mb-1">{item.capacity}</div>
                             <div className="w-16 bg-slate-100 dark:bg-white/10 h-1 rounded-full overflow-hidden">
@@ -707,7 +704,7 @@ export function PortalAutomation() {
                             </div>
                           </td>
                           <td className="px-4 py-4">
-                            <div className="font-semibold text-primary dark:text-primary bg-primary/10 dark:bg-primary/10 px-2 py-1 rounded-lg border border-primary/20 dark:border-primary/20 text-center uppercase text-[9px]">
+                            <div className="font-semibold text-primary dark:text-primary bg-primary/10 dark:bg-primary/10 px-2 py-1 rounded-lg border border-primary/20 dark:border-primary/20 text-center first-letter:uppercase text-xs">
                               {distinctTypes.join(' / ')}
                             </div>
                           </td>
@@ -728,8 +725,8 @@ export function PortalAutomation() {
                 <History className="w-5 h-5 text-primary dark:text-primary" />
               </div>
               <div>
-                <h2 className="text-lg font-bold text-foreground">Activity Feed</h2>
-                <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider">Recent Portal Syncs</p>
+                <h2 className="text-lg font-bold text-foreground">Past runs</h2>
+                <p className="text-xs text-muted-foreground font-bold first-letter:uppercase ">The latest first</p>
               </div>
             </div>
             <div className="flex items-center gap-3">
@@ -742,8 +739,8 @@ export function PortalAutomation() {
               </button>
               {syncHistory.length > 0 && (
                 <div className="flex items-center gap-2 px-3 py-1 bg-primary/10 dark:bg-primary/10 rounded-full border border-primary/20 dark:border-primary/20">
-                  <div className="w-2 h-2 bg-primary rounded-full animate-pulse" />
-                  <span className="text-[10px] font-semibold text-primary dark:text-primary uppercase">Live Audit</span>
+                  <div className="w-2 h-2 bg-primary rounded-full " />
+                  <span className="text-xs font-semibold text-primary dark:text-primary first-letter:uppercase">Live</span>
                 </div>
               )}
             </div>
@@ -753,7 +750,7 @@ export function PortalAutomation() {
               <div className="flex flex-col items-center justify-center py-12 bg-muted rounded-lg border border-dashed border-slate-200 dark:border-border">
                 <History className="w-8 h-8 text-slate-300 dark:text-slate-700 mb-2" />
                 <p className="text-muted-foreground text-sm font-medium">No sync records found yet.</p>
-                <p className="text-[10px] text-slate-300 dark:text-slate-700 uppercase font-semibold mt-1 tracking-tighter">History will appear after your first sync</p>
+                <p className="text-xs text-slate-300 dark:text-slate-700 first-letter:uppercase font-semibold mt-1 ">History will appear after your first sync</p>
               </div>
             ) : (
               syncHistory.map((h, i) => (
@@ -765,9 +762,9 @@ export function PortalAutomation() {
                     <div>
                       <h4 className="font-semibold text-foreground text-sm flex items-center gap-2">
                         {h.semester}
-                        <span className="text-[9px] px-1.5 py-0.5 bg-slate-100 dark:bg-white/10 rounded text-muted-foreground font-bold">STABLE</span>
+                        <span className="text-xs px-1.5 py-0.5 bg-slate-100 dark:bg-white/10 rounded text-muted-foreground font-bold">STABLE</span>
                       </h4>
-                      <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
+                      <p className="text-xs text-muted-foreground font-bold first-letter:uppercase ">
                         {new Date(h.created_at).toLocaleDateString()} @ {new Date(h.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </p>
                     </div>
@@ -776,11 +773,11 @@ export function PortalAutomation() {
                     <div className="flex gap-4 border-r border-border pr-6">
                       <div className="text-center">
                         <div className="text-primary dark:text-primary font-semibold text-xs">+{h.added}</div>
-                        <div className="text-[8px] font-semibold text-slate-300 dark:text-slate-600 uppercase">New</div>
+                        <div className="text-xs font-semibold text-slate-300 dark:text-slate-600 first-letter:uppercase">New</div>
                       </div>
                       <div className="text-center">
                         <div className="text-primary dark:text-primary font-semibold text-xs">~{h.updated}</div>
-                        <div className="text-[8px] font-semibold text-slate-300 dark:text-slate-600 uppercase">Mods</div>
+                        <div className="text-xs font-semibold text-slate-300 dark:text-slate-600 first-letter:uppercase">Mods</div>
                       </div>
                     </div>
                     <button 
@@ -788,8 +785,8 @@ export function PortalAutomation() {
                       disabled={historyLoading === h.semester}
                       className={`p-2.5 rounded-xl text-white shadow-lg shadow-sm transition-all cursor-pointer ${
                         historyLoading === h.semester 
-                          ? 'bg-slate-400 animate-pulse cursor-wait' 
-                          : 'bg-primary hover:bg-primary/90 active:scale-95'
+                          ? 'bg-slate-400 cursor-wait' 
+                          : 'bg-primary hover:bg-primary/90 '
                       }`}
                       title="Download Full Report"
                     >

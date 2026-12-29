@@ -41,12 +41,12 @@ export function UserPostHogCard({ userId }: { userId: string }) {
   const posthogPersonUrl = `https://us.posthog.com/project/765838/persons/${encodeURIComponent(userId)}`;
 
   return (
-    <div className="bg-card rounded-[2rem] p-8 shadow-sm border border-border space-y-5">
+    <div className="bg-card rounded-2xl p-8 shadow-sm border border-border space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="text-base font-bold text-foreground flex items-center gap-2">
             <Activity className="w-4 h-4 text-primary" />
-            Live Student Telemetry (PostHog • 30D)
+            Use of the app, last 30 days
           </h3>
           <p className="text-xs text-muted-foreground mt-0.5">
             Individual screen history, sessions, app version, and errors for this student
@@ -75,32 +75,32 @@ export function UserPostHogCard({ userId }: { userId: string }) {
       {loading && !data ? (
         <div className="py-6 text-xs text-muted-foreground flex items-center gap-2">
           <RefreshCcw className="w-3.5 h-3.5 animate-spin text-primary" />
-          Loading student telemetry...
+          Loading
         </div>
       ) : data?.configured && data.summary ? (
         <div className="space-y-5">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="p-3 rounded-2xl bg-muted/40 border border-border">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Sessions (30D)</p>
-              <p className="text-xl font-black text-foreground mt-1">{data.summary.sessions}</p>
+              <p className="text-xs font-bold first-letter:uppercase text-muted-foreground">Sessions (30D)</p>
+              <p className="text-xl font-bold text-foreground mt-1">{data.summary.sessions}</p>
             </div>
             <div className="p-3 rounded-2xl bg-muted/40 border border-border">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Screen Views</p>
-              <p className="text-xl font-black text-foreground mt-1">{data.summary.screens}</p>
+              <p className="text-xs font-bold first-letter:uppercase text-muted-foreground">Screen Views</p>
+              <p className="text-xl font-bold text-foreground mt-1">{data.summary.screens}</p>
             </div>
             <div className="p-3 rounded-2xl bg-muted/40 border border-border">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
+              <p className="text-xs font-bold first-letter:uppercase text-muted-foreground flex items-center gap-1">
                 <Smartphone className="w-3 h-3" /> Device / App
               </p>
-              <p className="text-xs font-bold text-foreground mt-1.5 uppercase">
+              <p className="text-xs font-bold text-foreground mt-1.5 first-letter:uppercase">
                 {data.summary.platform} • v{data.summary.appVersion}
               </p>
             </div>
             <div className="p-3 rounded-2xl bg-muted/40 border border-border">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
+              <p className="text-xs font-bold first-letter:uppercase text-muted-foreground flex items-center gap-1">
                 <AlertTriangle className="w-3 h-3" /> Errors (30D)
               </p>
-              <p className={`text-xl font-black mt-1 ${data.summary.errors > 0 ? 'text-rose-500' : 'text-foreground'}`}>
+              <p className={`text-xl font-bold mt-1 ${data.summary.errors > 0 ? 'text-rose-500' : 'text-foreground'}`}>
                 {data.summary.errors}
               </p>
             </div>
@@ -133,14 +133,14 @@ export function UserPostHogCard({ userId }: { userId: string }) {
               ) : (
                 <div className="max-h-48 overflow-y-auto space-y-1.5 pr-1">
                   {data.recentEvents!.map((ev, i) => (
-                    <div key={i} className="flex items-center justify-between gap-2 text-[11px] py-1 border-b border-border/50 last:border-0">
+                    <div key={i} className="flex items-center justify-between gap-2 text-xs py-1 border-b border-border/50 last:border-0">
                       <div className="truncate">
-                        <span className={`font-mono font-semibold ${ev.event === '$exception' ? 'text-rose-500' : 'text-foreground'}`}>
+                        <span className={`tabular-nums font-semibold ${ev.event === '$exception' ? 'text-rose-500' : 'text-foreground'}`}>
                           {ev.event}
                         </span>
                         {ev.detail && <span className="text-muted-foreground ml-1.5">({ev.detail})</span>}
                       </div>
-                      <span className="text-[10px] text-muted-foreground shrink-0">
+                      <span className="text-xs text-muted-foreground shrink-0">
                         {ev.timestamp ? new Date(ev.timestamp).toLocaleString() : ''}
                       </span>
                     </div>
@@ -151,7 +151,7 @@ export function UserPostHogCard({ userId }: { userId: string }) {
           </div>
         </div>
       ) : (
-        <p className="text-xs text-muted-foreground">No PostHog telemetry available yet for this student.</p>
+        <p className="text-xs text-muted-foreground">Nothing recorded for this student yet.</p>
       )}
     </div>
   );

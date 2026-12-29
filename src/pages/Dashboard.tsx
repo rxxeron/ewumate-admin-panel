@@ -1,17 +1,12 @@
-import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
+import { ChevronRight, FolderOpen, Globe, Mail, Megaphone } from 'lucide-react';
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { supabase } from '../lib/supabase';
-import { 
-  Users, BookOpen, Activity, GraduationCap, Clock, 
-  CalendarClock, Mail, Search, Zap, ShieldCheck, 
-  TrendingUp, ArrowUpRight, RefreshCcw
-} from 'lucide-react';
-import { 
-  XAxis, YAxis, CartesianGrid, 
-  Tooltip, ResponsiveContainer, AreaChart, Area 
-} from 'recharts';
-import { motion } from 'framer-motion';
+import { semesterName } from '../lib/vault';
+import { Button } from '../components/ui/Button';
+import { Facts, PageHeader } from '../components/ui/Page';
 import type { Profile, DashboardStats, SemesterTrackStats } from '../types';
 import { useTheme } from '../components/ThemeContext';
 import { CardSkeleton, Skeleton } from '../components/Skeleton';
@@ -20,7 +15,6 @@ import { SystemDiagnostics } from '../components/dashboard/SystemDiagnostics';
 import { cn } from '../lib/utils';
 
 export function Dashboard() {
-  const navigate = useNavigate();
   const { theme } = useTheme();
   const [stats, setStats] = useState<DashboardStats>({
     users: 0,
@@ -48,11 +42,6 @@ export function Dashboard() {
   });
   const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
-  
-  // Search state
-  const [searchTerm, setSearchTerm] = useState('');
-  const [searchResults, setSearchResults] = useState<Profile[]>([]);
-
   
 
   const fetchDashboardData = async (silent = false) => {
@@ -127,7 +116,7 @@ export function Dashboard() {
       }
     } catch (err) {
       console.error('Failed to fetch dashboard data:', err);
-      toast.error('Failed to load real-time dashboard analytics');
+      toast.error('The dashboard did not load. Please try again.');
     } finally {
       setLoading(false);
       setIsRefreshing(false);
@@ -162,37 +151,9 @@ export function Dashboard() {
       toast.error(`Failed to update ${track}: ${error.message}`);
       fetchDashboardData(true);
     } else {
-      toast.success(`${track.replace('_', ' ')} ${field === 'is_advising_open' ? 'Advising' : 'Next Semester'} set to ${newValue ? 'ON' : 'OFF'}`);
+      toast.success(`${trackName(track)}: ${field === 'is_advising_open' ? 'advising' : 'next semester screen'} is ${newValue ? 'on' : 'off'}`);
     }
   };
-
-  // Handle Search
-  useEffect(() => {
-    const delayDebounceFn = setTimeout(async () => {
-      if (searchTerm.trim().length < 2) {
-        setSearchResults([]);
-        return;
-      }
-
-
-      try {
-        const safeTerm = searchTerm.replace(/[,()]/g, '');
-        const { data } = await supabase
-          .from('profiles')
-          .select('id, full_name, student_id, program_code')
-          .or(`full_name.ilike.%${safeTerm}%,student_id.ilike.%${safeTerm}%`)
-          .limit(5);
-        
-        setSearchResults((data as Profile[]) || []);
-      } catch (err) {
-        console.error('Search failed:', err);
-      } finally {
-
-      }
-    }, 300);
-
-    return () => clearTimeout(delayDebounceFn);
-  }, [searchTerm]);
 
   if (loading) {
     return (
@@ -215,538 +176,110 @@ export function Dashboard() {
     );
   }
 
-  return (
-    <div className="space-y-8 animate-in fade-in duration-700">
-      {/* Header Section */}
-      <div className="flex flex-col md:flex-row justify-between gap-6 items-start md:items-center">
-        <div>
-          <h2 className="text-2xl sm:text-3xl font-semibold text-foreground tracking-tight flex items-center gap-3">
-            Platform Insights
-            {isRefreshing && <RefreshCcw className="w-5 h-5 text-primary animate-spin" />}
-          </h2>
-          <p className="text-muted-foreground font-bold text-xs   mt-1">Live Statistics & Global Overview</p>
-        </div>
+  const axis = theme === 'dark' ? '#9C90B8' : '#7B6F93';
+  const accent = theme === 'dark' ? '#7DB9FF' : '#1561BD';
+  const line = theme === 'dark' ? '#42375F' : '#E9DFE0';
+  const day = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  const seen = (d?: string | null) => d ? new Date(d).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }) : 'Never';
+  const most = Math.max(1, ...topScreens.map(t => t.users));
 
-        <div className="flex items-center gap-3 w-full md:w-auto">
-          <div className="relative flex-1 md:w-80">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-            <input
-              type="text"
-              className="w-full pl-11 pr-4 py-3 bg-card border border-slate-200 dark:border-border rounded-lg text-sm font-bold text-foreground focus:ring-2 focus:ring-ring dark:focus:ring-ring outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-slate-500 shadow-sm"
-              placeholder="Search students..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
-            {searchResults.length > 0 && (
-              <motion.div 
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="absolute z-50 mt-2 w-full bg-card rounded-lg shadow-sm border border-border overflow-hidden"
-              >
-                {searchResults.map((user) => (
-                  <button
-                    key={user.id}
-                    className="w-full text-left p-4 hover:bg-accent hover:text-accent-foreground border-b border-border last:border-0 transition-colors"
-                    onClick={() => navigate(`/users/${user.id}`)}
-                  >
-                    <div className="font-semibold text-foreground">{user.full_name}</div>
-                    <div className="text-xs text-primary font-semibold  ">{user.student_id} • {user.program_code}</div>
-                  </button>
-                ))}
-              </motion.div>
-            )}
-          </div>
-          <button 
-            onClick={() => fetchDashboardData(true)}
-            className="p-3 bg-card border border-slate-200 dark:border-border rounded-lg text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-all shadow-sm"
-          >
-            <RefreshCcw className={cn("w-5 h-5", isRefreshing && "animate-spin")} />
-          </button>
-        </div>
-      </div>
-      
-      {/* Top Stats Grid */}
+  return (
+    <div className="space-y-5">
+      <PageHeader title="Platform Insights" sub={new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}>
+        <Button variant="secondary" onClick={() => fetchDashboardData(true)} disabled={isRefreshing}>{isRefreshing ? 'Refreshing' : 'Refresh'}</Button>
+      </PageHeader>
+
       <StatsGrid stats={stats} />
 
-      {/* Main Analytics Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-        {/* Registration Chart */}
-        <div className="lg:col-span-2 bg-card rounded-lg sm:rounded-lg p-4 sm:p-8 shadow-sm border border-border flex flex-col overflow-hidden">
-          <div className="flex items-center justify-between mb-8">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-primary/10 dark:bg-primary/10 rounded-lg">
-                <TrendingUp className="w-5 h-5 text-primary dark:text-primary" />
-              </div>
-              <div>
-                <h3 className="text-lg font-semibold text-foreground tracking-tight">Growth Trend</h3>
-                <p className="text-xs text-muted-foreground dark:text-slate-500  ">New users per day (Last 14 days)</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2 px-3 py-1 bg-primary/10 dark:bg-primary/10 text-primary dark:text-primary rounded-full text-xs font-semibold ">
-              <ArrowUpRight className="w-3 h-3" />
-              Rising
-            </div>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <Panel title="Growth trend" sub="New students per day, last 14 days">
+          <ResponsiveContainer width="100%" height={230}>
+            <BarChart data={registrationTrend} margin={{ top: 8, right: 0, bottom: 0, left: -22 }}>
+              <CartesianGrid vertical={false} stroke={line} />
+              <XAxis dataKey="date" tickFormatter={day} axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: axis }} minTickGap={28} />
+              <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: axis }} allowDecimals={false} />
+              <Tooltip cursor={{ fill: line, opacity: 0.4 }} content={<Tip unit="new students" />} />
+              <Bar dataKey="count" fill={accent} radius={[4, 4, 0, 0]} isAnimationActive={false} />
+            </BarChart>
+          </ResponsiveContainer>
+        </Panel>
+        <Panel title="Activity" sub={`Students per day, last ${activityTrend.length || 7} days`}>
+          <ResponsiveContainer width="100%" height={230}>
+            <AreaChart data={activityTrend} margin={{ top: 8, right: 0, bottom: 0, left: -22 }}>
+              <CartesianGrid vertical={false} stroke={line} />
+              <XAxis dataKey="date" tickFormatter={day} axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: axis }} minTickGap={28} />
+              <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: axis }} allowDecimals={false} />
+              <Tooltip content={<Tip unit="students" />} />
+              <Area type="linear" dataKey="users" stroke={accent} strokeWidth={2.5} fill={accent} fillOpacity={0.14} isAnimationActive={false} />
+            </AreaChart>
+          </ResponsiveContainer>
+        </Panel>
+      </div>
+
+      <div className="grid grid-cols-1 xl:grid-cols-[1fr_300px] gap-5">
+        <div className="bg-card rounded-2xl p-5 divide-y divide-border">
+          <div className="pb-5"><SystemDiagnostics /></div>
+          <div className="py-5">
+            <Heading title="Feedback" action="Manage" to="/feedbacks" />
+            <Facts items={[[stats.pendingFeedbacks, 'pending'], [stats.inProgressFeedbacks, 'in progress'], [stats.resolvedFeedbacks, 'resolved'], [stats.ignoredFeedbacks, 'ignored']]} />
           </div>
-          
-          <div className="flex-1 h-[280px] w-full">
-            <ResponsiveContainer width="100%" height={280}>
-              <AreaChart data={registrationTrend}>
-                <defs>
-                  <linearGradient id="colorTotal" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#6366f1" stopOpacity={0.3}/>
-                    <stop offset="95%" stopColor="#6366f1" stopOpacity={0}/>
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={theme === 'dark' ? '#334155' : '#f1f5f9'} />
-                <XAxis 
-                  dataKey="date" 
-                  axisLine={false} 
-                  tickLine={false} 
-                  tick={{ fontSize: 10, fontWeight: 'bold', fill: '#94a3b8' }} 
-                  dy={10}
-                />
-                <YAxis 
-                  axisLine={false} 
-                  tickLine={false} 
-                  tick={{ fontSize: 10, fontWeight: 'bold', fill: '#94a3b8' }} 
-                />
-                <Tooltip 
-                  contentStyle={{ 
-                    borderRadius: '16px', 
-                    border: 'none', 
-                    boxShadow: '0 20px 25px -5px rgb(0 0 0 / 0.1)',
-                    fontSize: '12px',
-                    fontWeight: 'bold'
-                  }}
-                />
-                <Area 
-                  type="monotone" 
-                  dataKey="count" 
-                  stroke="#6366f1" 
-                  strokeWidth={4} 
-                  fillOpacity={1} 
-                  fill="url(#colorTotal)" 
-                />
-              </AreaChart>
-            </ResponsiveContainer>
+          <div className="pt-5">
+            <Heading title="Study vault" action="Manage" to="/study-vault" />
+            <Facts items={[[vaultStats.pending, 'to check'], [vaultStats.removalRequested, 'to remove'], [vaultStats.approved, 'live'], [vaultStats.rejected, 'declined']]} />
           </div>
         </div>
-
-        {/* Activity Trend Chart */}
-        <div className="lg:col-span-2 bg-card rounded-lg sm:rounded-lg p-4 sm:p-8 shadow-sm border border-border flex flex-col overflow-hidden">
-          <div className="flex items-center justify-between mb-8">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-primary/10 dark:bg-primary/10 rounded-lg">
-                <Activity className="w-5 h-5 text-primary dark:text-primary" />
-              </div>
-              <div>
-                <h3 className="text-lg font-semibold text-foreground tracking-tight">Activity Heatmap</h3>
-                <p className="text-xs text-muted-foreground dark:text-slate-500  ">Active users per day (Last 7 days)</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2 px-3 py-1 bg-primary/10 dark:bg-primary/10 text-primary dark:text-primary rounded-full text-xs font-semibold ">
-              7D Window
-            </div>
+        <div className="bg-card rounded-2xl p-5">
+          <h2 className="font-semibold text-[17px] mb-1">Quick actions</h2>
+          <div className="divide-y divide-border">
+            {([[Mail, 'Feedback', '/feedbacks'], [FolderOpen, 'Study vault', '/study-vault'], [Globe, 'Run the scraper', '/scraper'], [Megaphone, 'Send a notification', '/notifications']] as const).map(([Icon, label, to]) => (
+              <Link key={to} to={to} className="flex items-center gap-3 h-14 text-[15px] hover:text-primary">
+                <Icon className="w-5 h-5 text-primary" /> <span className="mr-auto">{label}</span> <ChevronRight className="w-5 h-5 text-muted-foreground" />
+              </Link>
+            ))}
           </div>
-          
-          <div className="flex-1 h-[280px] w-full">
-            <ResponsiveContainer width="100%" height={280}>
-              <AreaChart data={activityTrend}>
-                <defs>
-                  <linearGradient id="colorActive" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#10b981" stopOpacity={0.3}/>
-                    <stop offset="95%" stopColor="#10b981" stopOpacity={0}/>
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={theme === 'dark' ? '#334155' : '#f1f5f9'} />
-                <XAxis 
-                  dataKey="date" 
-                  axisLine={false} 
-                  tickLine={false} 
-                  tick={{ fontSize: 10, fontWeight: 'bold', fill: '#94a3b8' }} 
-                  dy={10}
-                />
-                <YAxis 
-                  axisLine={false} 
-                  tickLine={false} 
-                  tick={{ fontSize: 10, fontWeight: 'bold', fill: '#94a3b8' }} 
-                />
-                <Tooltip 
-                  contentStyle={{ 
-                    borderRadius: '16px', 
-                    border: 'none', 
-                    boxShadow: '0 20px 25px -5px rgb(0 0 0 / 0.1)',
-                    fontSize: '12px',
-                    fontWeight: 'bold'
-                  }}
-                />
-                <Area 
-                  type="monotone" 
-                  dataKey="users" 
-                  name="Active Users"
-                  stroke="#10b981" 
-                  strokeWidth={4} 
-                  fillOpacity={1} 
-                  fill="url(#colorActive)" 
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
-        {/* System Health / Status */}
-        <div className="lg:col-span-4 grid grid-cols-1 md:grid-cols-4 gap-8">
-           <div className="md:col-span-3 bg-card rounded-lg sm:rounded-lg p-6 sm:p-8 shadow-sm border border-border flex flex-col">
-              <SystemDiagnostics />
-
-              {/* Feedback Breakdown */}
-              <div className="mt-8 pt-8 border-t border-border">
-                <div className="flex items-center justify-between mb-6">
-                  <h3 className="text-sm font-semibold text-foreground tracking-tight  ">Feedback Resolution</h3>
-                  <button onClick={() => navigate('/feedbacks')} className="text-xs font-semibold text-primary hover:underline">Manage Feedbacks</button>
-                </div>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  {[
-                    { label: 'Pending', count: stats.pendingFeedbacks, color: 'text-amber-600 dark:text-amber-400' },
-                    { label: 'In Progress', count: stats.inProgressFeedbacks, color: 'text-blue-600 dark:text-blue-400' },
-                    { label: 'Resolved', count: stats.resolvedFeedbacks, color: 'text-emerald-600 dark:text-emerald-400' },
-                    { label: 'Ignored', count: stats.ignoredFeedbacks, color: 'text-muted-foreground' }
-                  ].map((stat, i) => (
-                    <div key={i} className="p-3.5 rounded-lg bg-muted/50 border border-border">
-                      <p className="text-xs font-medium text-muted-foreground mb-1">{stat.label}</p>
-                      <p className={cn("text-xl font-bold", stat.color)}>{stat.count}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Study Vault Breakdown */}
-              <div className="mt-8 pt-8 border-t border-border">
-                <div className="flex items-center justify-between mb-6">
-                  <h3 className="text-sm font-semibold text-foreground tracking-tight">Vault Moderation</h3>
-                  <button onClick={() => navigate('/study-vault')} className="text-xs font-semibold text-primary hover:underline">Manage Vault</button>
-                </div>
-                <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-                  {[
-                    { label: 'Pending', count: vaultStats.pending, color: 'text-amber-600 dark:text-amber-400' },
-                    { label: 'Removal Req.', count: vaultStats.removalRequested, color: 'text-rose-600 dark:text-rose-400' },
-                    { label: 'Approved', count: vaultStats.approved, color: 'text-emerald-600 dark:text-emerald-400' },
-                    { label: 'Rejected', count: vaultStats.rejected, color: 'text-muted-foreground' },
-                    { label: 'Total Items', count: vaultStats.total, color: 'text-primary', isTotal: true }
-                  ].map((stat, i) => (
-                    <div key={i} className={cn("p-3.5 rounded-lg bg-muted/50 border border-border", stat.isTotal && "border-primary/30")}>
-                      <p className="text-xs font-medium text-muted-foreground mb-1">{stat.label}</p>
-                      <p className={cn("text-xl font-bold", stat.color)}>{stat.count}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-           </div>
-            
-            <div className="bg-card rounded-lg sm:rounded-lg p-6 sm:p-8 shadow-sm border border-border flex flex-col justify-between">
-              <div>
-                <div className="flex items-center gap-3 mb-8">
-                  <div className="p-2.5 rounded-lg bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary">
-                    <Zap className="w-5 h-5 animate-pulse" />
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-semibold text-foreground tracking-tight  ">Quick Actions</h3>
-                    <p className="text-xs text-muted-foreground dark:text-slate-500   mt-0.5">Control Shortcuts</p>
-                  </div>
-                </div>
-
-                <div className="flex flex-col gap-4">
-                  {/* Feedback Action */}
-                  <button 
-                    className="w-full p-4 bg-muted/40 hover:bg-muted/80 rounded-xl text-foreground font-semibold text-xs border border-border hover:-translate-y-0.5 active:translate-y-0 transition-all flex items-center justify-between group"
-                    onClick={() => navigate('/feedbacks')}
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 rounded-lg bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary">
-                        <Mail className="w-4 h-4" />
-                      </div>
-                      <span className="text-foreground font-semibold">Feedback Panel</span>
-                    </div>
-                    <ArrowUpRight className="w-4 h-4 text-muted-foreground group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-                  </button>
-
-                  {/* Study Vault Action */}
-                  <button 
-                    className="w-full p-4 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs rounded-xl shadow-md hover:-translate-y-0.5 active:translate-y-0 transition-all flex items-center justify-between group"
-                    onClick={() => navigate('/study-vault')}
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 rounded-lg bg-white/20 text-white">
-                        <BookOpen className="w-4 h-4" />
-                      </div>
-                      <span className="text-white font-semibold">Study Vault</span>
-                    </div>
-                    <ArrowUpRight className="w-4 h-4 text-white/80 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-                  </button>
-
-                  {/* Scraper Action */}
-                  <button 
-                    className="w-full p-4 bg-muted/40 hover:bg-muted/80 rounded-xl text-foreground font-semibold text-xs border border-border hover:-translate-y-0.5 active:translate-y-0 transition-all flex items-center justify-between group"
-                    onClick={() => navigate('/scraper')}
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 rounded-lg bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary">
-                        <Zap className="w-4 h-4" />
-                      </div>
-                      <span className="text-foreground font-semibold">Launch Scraper</span>
-                    </div>
-                    <ArrowUpRight className="w-4 h-4 text-muted-foreground group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-                  </button>
-                </div>
-              </div>
-              
-              <div className="mt-8 p-4 bg-background/50 rounded-lg border border-border text-xs font-medium text-muted-foreground text-center leading-relaxed">
-                EWUmate Administrative Shortcuts console. Select any action above to manage respective systems.
-              </div>
-            </div>
         </div>
       </div>
 
-      {/* Semester Tracks */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {Object.entries(semesterStats).map(([track, data]) => (
-          <motion.div 
-            key={track} 
-            whileHover={{ y: -4 }}
-            className="bg-card rounded-lg sm:rounded-lg shadow-sm border border-border overflow-hidden flex flex-col"
-          >
-            <div className="px-8 py-6 border-b border-border flex items-center justify-between bg-muted/50">
-              <div className="flex items-center gap-3">
-                <CalendarClock className="w-5 h-5 text-primary dark:text-primary" />
-                <h3 className="text-lg font-semibold text-foreground capitalize tracking-tight">{track.replace('_', ' ')}</h3>
-              </div>
-              <div className="px-3 py-1 bg-card rounded-full border border-slate-200 dark:border-border text-xs font-semibold text-muted-foreground  ">Active Track</div>
+          <div key={track} className="bg-card rounded-2xl p-5">
+            <Heading title={trackName(track)} action="Edit dates" to="/active-semester" />
+            <div className="grid grid-cols-2 gap-5">
+              {([['Current', data.current, data.current_courses, data.current_sections], ['Next', data.next, data.next_courses, data.next_sections]] as const).map(([label, name, courses, sections]) => (
+                <div key={label}>
+                  <div className="text-[13px] text-muted-foreground">{label}</div>
+                  <div className="font-display font-bold text-xl">{semesterName(name) || 'Not set'}</div>
+                  <div className="text-[13px] text-muted-foreground">{(courses ?? 0).toLocaleString()} courses, {(sections ?? 0).toLocaleString()} sections</div>
+                </div>
+              ))}
             </div>
-            
-            <div className="grid grid-cols-2 divide-x divide-slate-50 dark:divide-white/5 flex-1">
-              <div className="p-8 text-center">
-                <p className="text-xs text-muted-foreground dark:text-slate-500   mb-2">Current</p>
-                <h4 className="text-xl font-semibold text-primary dark:text-primary mb-4">{data.current || 'N/A'}</h4>
-                <div className="flex justify-center gap-3">
-                  <div className="px-3 py-2 bg-muted rounded-lg border border-border flex flex-col">
-                    <span className="text-sm font-semibold text-foreground">{data.current_courses}</span>
-                    <span className="text-xs font-bold text-muted-foreground ">Courses</span>
-                  </div>
-                  <div className="px-3 py-2 bg-muted rounded-lg border border-border flex flex-col">
-                    <span className="text-sm font-semibold text-foreground">{data.current_sections}</span>
-                    <span className="text-xs font-bold text-muted-foreground ">Sec</span>
-                  </div>
-                </div>
-              </div>
-              
-              <div className="p-8 text-center bg-muted/10">
-                <p className="text-xs text-muted-foreground dark:text-slate-500   mb-2">Upcoming</p>
-                <h4 className="text-xl font-semibold text-primary dark:text-primary mb-4">{data.next || 'N/A'}</h4>
-                <div className="flex justify-center gap-3">
-                  <div className="px-3 py-2 bg-card rounded-lg border border-border flex flex-col shadow-sm">
-                    <span className="text-sm font-semibold text-foreground">{data.next_courses}</span>
-                    <span className="text-xs font-bold text-muted-foreground ">Courses</span>
-                  </div>
-                  <div className="px-3 py-2 bg-card rounded-lg border border-border flex flex-col shadow-sm">
-                    <span className="text-sm font-semibold text-foreground">{data.next_sections}</span>
-                    <span className="text-xs font-bold text-muted-foreground ">Sec</span>
-                  </div>
-                </div>
-              </div>
+            <div className="grid sm:grid-cols-2 gap-x-8 gap-y-3 mt-4 pt-4 border-t border-border">
+              <Toggle label="Advising system" on={data.is_advising_open} onChange={() => toggleTrackState(track, 'is_advising_open', data.is_advising_open)} />
+              <Toggle label="Next semester screen" on={data.is_next_semester_open} onChange={() => toggleTrackState(track, 'is_next_semester_open', data.is_next_semester_open)} />
             </div>
-
-            {/* Quick Status Toggles */}
-            <div className="p-6 bg-muted/30 border-t border-border grid grid-cols-2 gap-4">
-              {/* Advising Toggle */}
-              <div 
-                onClick={() => toggleTrackState(track, 'is_advising_open', data.is_advising_open)}
-                className={`p-3.5 rounded-lg border transition-all cursor-pointer flex items-center justify-between group/toggle ${
-                  data.is_advising_open 
-                    ? 'bg-primary/10 dark:bg-primary/10 border-primary/20 dark:border-primary/20 shadow-sm' 
-                    : 'bg-card border-border hover:border-slate-200 dark:hover:border-border'
-                }`}
-              >
-                <div>
-                  <p className={`text-xs font-semibold   mb-0.5 ${
-                    data.is_advising_open ? 'text-primary dark:text-primary' : 'text-muted-foreground'
-                  }`}>Advising System</p>
-                  <p className="text-xs font-semibold text-foreground">
-                    {data.is_advising_open ? 'OPEN' : 'CLOSED'}
-                  </p>
-                </div>
-                <div className={`w-9 h-5 rounded-full relative transition-colors ${
-                  data.is_advising_open ? 'bg-primary' : 'bg-slate-200 dark:bg-slate-700'
-                }`}>
-                  <div className={`absolute top-1 w-3 h-3 bg-white rounded-full transition-all ${
-                    data.is_advising_open ? 'left-5' : 'left-1'
-                  }`} />
-                </div>
-              </div>
-
-              {/* Next Semester Toggle */}
-              <div 
-                onClick={() => toggleTrackState(track, 'is_next_semester_open', data.is_next_semester_open)}
-                className={`p-3.5 rounded-lg border transition-all cursor-pointer flex items-center justify-between group/toggle ${
-                  data.is_next_semester_open 
-                    ? 'bg-primary/10 dark:bg-primary/10 border-primary/20 dark:border-primary/20 shadow-sm' 
-                    : 'bg-card border-border hover:border-slate-200 dark:hover:border-border'
-                }`}
-              >
-                <div>
-                  <p className={`text-xs font-semibold   mb-0.5 ${
-                    data.is_next_semester_open ? 'text-primary dark:text-primary' : 'text-muted-foreground'
-                  }`}>Next Sem Screen</p>
-                  <p className="text-xs font-semibold text-foreground">
-                    {data.is_next_semester_open ? 'VISIBLE' : 'HIDDEN'}
-                  </p>
-                </div>
-                <div className={`w-9 h-5 rounded-full relative transition-colors ${
-                  data.is_next_semester_open ? 'bg-primary' : 'bg-slate-200 dark:bg-slate-700'
-                }`}>
-                  <div className={`absolute top-1 w-3 h-3 bg-white rounded-full transition-all ${
-                    data.is_next_semester_open ? 'left-5' : 'left-1'
-                  }`} />
-                </div>
-              </div>
-            </div>
-          </motion.div>
+          </div>
         ))}
       </div>
 
-      {/* Tables Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {/* Recent Registrations */}
-        <div className="bg-card rounded-lg sm:rounded-lg shadow-sm border border-border overflow-hidden">
-          <div className="px-6 sm:px-8 py-5 sm:py-6 border-b border-border flex items-center justify-between">
-            <h3 className="text-base sm:text-lg font-semibold text-foreground flex items-center gap-3 tracking-tight">
-              <div className="w-2 h-2 rounded-full bg-primary" />
-              New Students
-            </h3>
-            <button className="text-xs font-semibold text-primary dark:text-primary   hover:underline" onClick={() => navigate('/users')}>View All</button>
-          </div>
-          <div className="overflow-x-auto custom-scrollbar">
-            <table className="w-full min-w-[500px] sm:min-w-0">
-              <thead className="bg-muted/50">
-                <tr>
-                  <th className="px-8 py-4 text-left text-xs text-muted-foreground dark:text-slate-500  ">Student Info</th>
-                  <th className="px-8 py-4 text-left text-xs text-muted-foreground dark:text-slate-500  ">Join Date</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-50 dark:divide-white/5">
-                {recentUsers.map((user) => (
-                  <tr key={user.id} className="hover:bg-accent hover:text-accent-foreground cursor-pointer transition-colors group" onClick={() => navigate(`/users/${user.id}`)}>
-                    <td className="px-8 py-5">
-                      <div className="flex items-center gap-4">
-                        <div className="w-10 h-10 rounded-lg bg-slate-100 dark:bg-slate-700 flex items-center justify-center font-semibold text-muted-foreground group-hover:bg-primary/10 dark:group-hover:bg-primary/10 group-hover:text-primary transition-all  text-xs">
-                          {user.full_name?.substring(0, 2)}
-                        </div>
-                        <div>
-                          <div className="text-sm font-semibold text-foreground">{user.full_name || 'Unknown'}</div>
-                          <div className="text-xs text-primary font-bold  ">{user.student_id || '-'}</div>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-8 py-5">
-                      <div className="text-xs font-bold text-foreground">
-                        {new Date(user.created_at).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}
-                      </div>
-                      <div className="text-xs text-muted-foreground font-bold">
-                        {new Date(user.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', timeZoneName: 'short' })}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        {/* Recent Activity (Historical + Live PostHog Sessions) */}
-        <div className="bg-card rounded-lg shadow-sm border border-border overflow-hidden">
-          <div className="px-8 py-6 border-b border-border flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-foreground flex items-center gap-3 tracking-tight">
-              <div className="w-2 h-2 rounded-full bg-primary" />
-              Recent Activity
-            </h3>
-            <button className="text-xs font-semibold text-primary dark:text-primary hover:underline" onClick={() => navigate('/users')}>View All</button>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-muted/50">
-                <tr>
-                  <th className="px-8 py-4 text-left text-xs text-muted-foreground dark:text-slate-500">User</th>
-                  <th className="px-8 py-4 text-center text-xs text-muted-foreground dark:text-slate-500">Active Days</th>
-                  <th className="px-8 py-4 text-left text-xs text-muted-foreground dark:text-slate-500">Last Active</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-50 dark:divide-white/5">
-                {activeUsers.map((user) => {
-                  // app_open_count counts days with an app open; PostHog sessions are shown beside it.
-                  const activeDays = user.app_open_count || 0;
-                  const lastTs = user.phLastSeen || user.last_active_at;
-                  return (
-                    <tr key={user.id} className="hover:bg-accent hover:text-accent-foreground cursor-pointer transition-colors group" onClick={() => navigate(`/users/${user.id}`)}>
-                      <td className="px-8 py-5">
-                        <div className="text-sm font-semibold text-foreground truncate max-w-[150px]">{user.full_name || 'Unknown'}</div>
-                        <div className="text-xs text-primary font-bold">{user.student_id || '-'}</div>
-                      </td>
-                      <td className="px-8 py-5 text-center">
-                        <span className="px-3 py-1 bg-muted rounded-lg text-xs font-semibold text-foreground border border-border">
-                          {activeDays}
-                          {user.phSessions ? <span className="ml-1 text-[10px] text-emerald-500" title="PostHog sessions">{user.phSessions} sessions</span> : null}
-                        </span>
-                      </td>
-                      <td className="px-8 py-5">
-                        <div className="text-xs font-bold text-foreground">
-                          {lastTs ? new Date(lastTs).toLocaleDateString([], { month: 'short', day: 'numeric' }) : 'Never'}
-                        </div>
-                        <div className="text-xs text-muted-foreground font-bold">
-                          {lastTs ? new Date(lastTs).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', timeZoneName: 'short' }) : '-'}
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </div>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <People title="New students" people={recentUsers} fact={u => u.program_code || u.student_id || ''} time={u => day(u.created_at)} />
+        <People
+          title="Recent activity" people={activeUsers}
+          fact={u => `${u.app_open_count || 0} active days${u.phSessions ? `, ${u.phSessions} sessions this week` : ''}`} time={u => seen(u.phLastSeen || u.last_active_at)}
+        />
       </div>
 
-      {/* Top Screens (PostHog 7D) */}
       {topScreens.length > 0 && (
-        <div className="bg-card rounded-lg shadow-sm border border-border overflow-hidden">
-          <div className="px-8 py-6 border-b border-border flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-foreground flex items-center gap-3 tracking-tight">
-              <div className="w-2 h-2 rounded-full bg-primary" />
-              Top Screens (PostHog 7D)
-            </h3>
-            <button className="text-xs font-semibold text-primary dark:text-primary hover:underline" onClick={() => navigate('/analytics')}>Full Telemetry</button>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-muted/50">
-                <tr>
-                  <th className="px-8 py-4 text-left text-xs text-muted-foreground dark:text-slate-500">Screen</th>
-                  <th className="px-8 py-4 text-center text-xs text-muted-foreground dark:text-slate-500">Views</th>
-                  <th className="px-8 py-4 text-right text-xs text-muted-foreground dark:text-slate-500">Unique Users</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-50 dark:divide-white/5">
-                {topScreens.map((s) => (
-                  <tr key={s.screen} className="hover:bg-accent hover:text-accent-foreground cursor-pointer transition-colors" onClick={() => navigate('/analytics')}>
-                    <td className="px-8 py-4 text-sm font-semibold text-foreground">{s.screen}</td>
-                    <td className="px-8 py-4 text-center">
-                      <span className="px-3 py-1 bg-muted rounded-lg text-xs font-semibold text-foreground border border-border">
-                        {s.views}
-                      </span>
-                    </td>
-                    <td className="px-8 py-4 text-right text-xs font-bold text-foreground">{s.users}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+        <div className="bg-card rounded-2xl p-5">
+          <Heading title="Top screens this week" action="See all" to="/analytics" />
+          <div className="space-y-3">
+            {topScreens.map(t => (
+              <div key={t.screen} className="grid grid-cols-[minmax(0,180px)_1fr_auto] items-center gap-4 text-sm">
+                <span className="truncate">{t.screen}</span>
+                <span className="h-2 rounded-full bg-muted overflow-hidden"><span className="block h-full rounded-full bg-primary" style={{ width: `${t.users / most * 100}%` }} /></span>
+                <span className="text-[13px] text-muted-foreground whitespace-nowrap">{t.users.toLocaleString()} students, {t.views.toLocaleString()} views</span>
+              </div>
+            ))}
           </div>
         </div>
       )}
@@ -754,4 +287,68 @@ export function Dashboard() {
   );
 }
 
+const trackName = (t: string) => ({ tri_semester: 'Tri-semester', bi_semester_phrm: 'Bi-semester, Pharmacy', bi_semester_llb: 'Bi-semester, Law' }[t] ?? t.replace(/_/g, ' '));
 
+function Panel({ title, sub, children }: { title: string; sub: string; children: ReactNode }) {
+  return (
+    <div className="bg-card rounded-2xl p-5 min-w-0">
+      <h2 className="font-semibold text-[17px]">{title}</h2>
+      <p className="text-[13px] text-muted-foreground mt-1 mb-4">{sub}</p>
+      {children}
+    </div>
+  );
+}
+
+function Heading({ title, action, to }: { title: string; action: string; to: string }) {
+  return (
+    <div className="flex items-center justify-between gap-3 mb-4">
+      <h2 className="font-semibold text-[17px]">{title}</h2>
+      <Link to={to} className="text-sm font-semibold text-primary hover:underline">{action}</Link>
+    </div>
+  );
+}
+
+function Toggle({ label, on, onChange }: { label: string; on: boolean; onChange: () => void }) {
+  return (
+    <label className="flex items-center justify-between gap-3 text-[15px] cursor-pointer">
+      {label}
+      <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={onChange} className={cn('w-11 h-6.5 rounded-full p-[3px] transition-colors shrink-0', on ? 'bg-primary' : 'bg-border')}>
+        <span className={cn('block w-5 h-5 rounded-full bg-white transition-transform', on && 'translate-x-[18px]')} />
+      </button>
+    </label>
+  );
+}
+
+type Person = Profile & { phSessions?: number; phLastSeen?: string | null };
+function People({ title, people, fact, time }: { title: string; people: Person[]; fact: (u: Person) => string; time: (u: Person) => string }) {
+  return (
+    <div className="bg-card rounded-2xl p-5">
+      <Heading title={title} action="See all" to="/users" />
+      <div className="divide-y divide-border -my-1">
+        {people.length === 0 && <p className="py-4 text-sm text-muted-foreground">Nobody yet</p>}
+        {people.map(u => (
+          <Link key={u.id} to={`/users/${u.id}`} className="flex items-center gap-3 py-3 group">
+            <span className="w-10 h-10 rounded-full bg-accent text-primary flex items-center justify-center font-bold text-sm shrink-0">
+              {(u.full_name || '?').split(' ').slice(0, 2).map(w => w.charAt(0)).join('').toUpperCase()}
+            </span>
+            <span className="min-w-0 mr-auto">
+              <span className="block font-semibold text-[15px] truncate group-hover:text-primary">{u.full_name || 'No name'}</span>
+              <span className="block text-[13px] text-muted-foreground truncate">{fact(u)}</span>
+            </span>
+            <span className="text-[13px] text-muted-foreground whitespace-nowrap">{time(u)}</span>
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Tip({ active, payload, label, unit }: { active?: boolean; payload?: { value: number }[]; label?: string; unit: string }) {
+  if (!active || !payload?.length) return null;
+  return (
+    <div className="bg-popover rounded-xl shadow-xl px-3 py-2 text-[13px]">
+      <div className="text-muted-foreground">{label && new Date(label).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}</div>
+      <div className="font-semibold">{payload[0].value.toLocaleString()} {unit}</div>
+    </div>
+  );
+}
